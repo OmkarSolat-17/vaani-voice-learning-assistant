@@ -35,6 +35,7 @@ export function useVoice(announce: Announce, options: VoiceOptions = {}) {
   const [paused, setPaused] = useState(false);
   const [supported, setSupported] = useState<boolean | null>(null);
   const [sttSupported, setSttSupported] = useState<boolean | null>(null);
+  const [ttsSupported, setTtsSupported] = useState<boolean | null>(null);
   const [transcript, setTranscript] = useState("");
   // Final transcript plus a counter, so saying the same thing twice
   // ("next", "next") is still delivered as two separate events.
@@ -55,6 +56,7 @@ export function useVoice(announce: Announce, options: VoiceOptions = {}) {
     // eslint-disable-next-line react-hooks/set-state-in-effect
     setSupported(stt.isSupported() && tts.isSupported());
     setSttSupported(stt.isSupported());
+    setTtsSupported(tts.isSupported());
     return () => {
       try {
         stt.stop();
@@ -181,6 +183,7 @@ export function useVoice(announce: Announce, options: VoiceOptions = {}) {
     paused,
     supported,
     sttSupported,
+    ttsSupported,
     transcript,
     finalResult,
     /** @deprecated use finalResult (kept for older callers) */
