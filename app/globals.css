@@ -1,10 +1,210 @@
 @import "tailwindcss";
 
-/* Base styles. The Create-Next-App template shipped an unlayered `body {}` rule
-   with dark-mode colour variables. Unlayered CSS beats Tailwind v4's layered
-   utilities, so in OS dark mode the page went dark while cards stayed white
-   with light text — headings became nearly invisible. Colours now come only
-   from utility classes on <body>. */
+/* ------------------------------------------------------------------
+   VaaNi design system
+   Calm, high-contrast, large touch targets. Colours are CSS variables so
+   the student can switch theme (light / dark / high contrast) and text
+   size in Settings. All text colours meet WCAG 2.2 AA (4.5:1) on their
+   backgrounds; the high-contrast theme exceeds AAA.
+   ------------------------------------------------------------------ */
+
+:root,
+[data-theme="light"] {
+  --bg: #f6f7fb;
+  --surface: #ffffff;
+  --ink: #0f172a;
+  --muted: #475569;
+  --line: #cbd5e1;
+  --accent: #1d4ed8;
+  --accent-ink: #ffffff;
+  --accent-soft: #e0e8ff;
+  --ok: #166534;
+  --ok-soft: #dcfce7;
+  --warn: #854d0e;
+  --warn-soft: #fef3c7;
+  --bad: #b91c1c;
+  --bad-soft: #fee2e2;
+  --focus: #c2410c;
+}
+
+[data-theme="dark"] {
+  --bg: #0b1220;
+  --surface: #131c2e;
+  --ink: #e8edf5;
+  --muted: #a9b6c9;
+  --line: #334155;
+  --accent: #8fb8ff;
+  --accent-ink: #0b1220;
+  --accent-soft: #1c2f52;
+  --ok: #86efac;
+  --ok-soft: #12351f;
+  --warn: #fcd34d;
+  --warn-soft: #3a2c07;
+  --bad: #fca5a5;
+  --bad-soft: #3d1414;
+  --focus: #fbbf24;
+}
+
+[data-theme="contrast"] {
+  --bg: #000000;
+  --surface: #000000;
+  --ink: #ffffff;
+  --muted: #ffffff;
+  --line: #ffffff;
+  --accent: #ffff00;
+  --accent-ink: #000000;
+  --accent-soft: #000000;
+  --ok: #00ff7f;
+  --ok-soft: #000000;
+  --warn: #ffff00;
+  --warn-soft: #000000;
+  --bad: #ff8080;
+  --bad-soft: #000000;
+  --focus: #00ffff;
+}
+
+[data-text-size="large"] {
+  font-size: 118.75%;
+}
+[data-text-size="xlarge"] {
+  font-size: 137.5%;
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-accent: var(--accent);
+  --color-accent-ink: var(--accent-ink);
+  --color-accent-soft: var(--accent-soft);
+  --color-ok: var(--ok);
+  --color-ok-soft: var(--ok-soft);
+  --color-warn: var(--warn);
+  --color-warn-soft: var(--warn-soft);
+  --color-bad: var(--bad);
+  --color-bad-soft: var(--bad-soft);
+  --color-focus: var(--focus);
+}
+
+html {
+  background: var(--bg);
+  color: var(--ink);
+}
+
 body {
-  font-family: ui-sans-serif, system-ui, "Segoe UI", Roboto, Arial, sans-serif;
+  font-family: ui-sans-serif, system-ui, "Segoe UI", Roboto, "Noto Sans", Arial, sans-serif;
+  line-height: 1.6;
+}
+
+/* One strong, consistent focus indicator everywhere (WCAG 2.4.7 / 2.4.11). */
+:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 3px;
+  border-radius: 6px;
+}
+
+@layer components {
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    min-height: 44px; /* WCAG 2.5.8 target size */
+    padding: 0.5rem 1rem;
+    border-radius: 0.6rem;
+    border: 2px solid var(--line);
+    background: var(--surface);
+    color: var(--ink);
+    font-weight: 600;
+    line-height: 1.2;
+    cursor: pointer;
+  }
+  .btn:hover:not(:disabled) {
+    border-color: var(--accent);
+  }
+  .btn:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+  .btn-primary {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: var(--accent-ink);
+  }
+  .btn-lg {
+    min-height: 56px;
+    padding: 0.75rem 1.5rem;
+    font-size: 1.125rem;
+  }
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 0.9rem;
+    padding: 1rem 1.25rem;
+  }
+  .link {
+    color: var(--accent);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    font-weight: 600;
+  }
+  .kbd {
+    display: inline-block;
+    min-width: 1.6em;
+    padding: 0 0.4em;
+    border: 1px solid var(--line);
+    border-bottom-width: 2px;
+    border-radius: 0.35rem;
+    background: var(--bg);
+    font-family: ui-monospace, monospace;
+    font-size: 0.875em;
+    text-align: center;
+    color: var(--ink);
+  }
+  .btn-primary .kbd {
+    border-color: currentColor;
+    background: transparent;
+    color: inherit;
+  }
+  .field {
+    width: 100%;
+    min-height: 48px;
+    padding: 0.5rem 0.75rem;
+    border: 2px solid var(--line);
+    border-radius: 0.6rem;
+    background: var(--surface);
+    color: var(--ink);
+  }
+  .field:focus-visible {
+    border-color: var(--accent);
+  }
+}
+
+/* Listening indicator pulse (disabled for reduced motion). */
+@keyframes vaani-pulse {
+  0%,
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+  50% {
+    transform: scale(1.35);
+    opacity: 0.55;
+  }
+}
+.pulse {
+  animation: vaani-pulse 1.2s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }
