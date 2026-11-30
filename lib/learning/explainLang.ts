@@ -18,7 +18,8 @@ export function sectionTextLocal(lesson: Lesson, index: number, t: LessonTransla
   const sec = lesson.sections[index];
   const tr = t.sections[sec.id];
   const tip = index === 0 ? " आगे बढ़ने के लिए आगे बोलो, या कुछ भी पूछो।" : "";
-  return `भाग ${index + 1}, ${lesson.sections.length} में से: ${tr.title}। ${tr.narration}${tip}`;
+  const title = /[?!।.]$/.test(tr.title) ? tr.title : `${tr.title}।`;
+  return `भाग ${index + 1}, ${lesson.sections.length} में से: ${title} ${tr.narration}${tip}`;
 }
 
 export function simplerLocal(lesson: Lesson, sectionId: string, t: LessonTranslation): string | undefined {

@@ -24,7 +24,8 @@ describe("explaining in Hindi mid-lesson", () => {
   });
   it("reads a section in Hindi with its English term", () => {
     const t = sectionTextLocal(lesson, 0, hi);
-    expect(t).toMatch(/^भाग 1, 4 में से: प्रतिशत क्या है\?।/);
+    expect(t).toMatch(/^भाग 1, 4 में से: प्रतिशत क्या है\? प्रतिशत/);
+    expect(sectionTextLocal(lesson, 2, hi)).toMatch(/^भाग 3, 4 में से: किसी संख्या का प्रतिशत निकालना। /);
     expect(t).toContain("प्रतिशत (percent)");
     expect(t).toContain("आगे बोलो");
     expect(sectionTextLocal(lesson, 1, hi)).not.toContain("आगे बोलो");

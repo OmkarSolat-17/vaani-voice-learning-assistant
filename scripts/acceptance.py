@@ -1,7 +1,8 @@
 """End-to-end acceptance walk-through (keyboard only, no microphone, no AI key).
 
 open -> percentages -> listen -> ask "why" -> simpler explanation ->
-answer a verification question by typing -> feedback -> close -> resume.
+answer a verification question by typing -> feedback -> close -> resume,
+plus the same core loop in Hindi, the Maths Lab and screen-reader mode.
 
 Usage: start the app (`LLM_PROVIDER=offline npm start`), then
     pip install playwright && python -m playwright install chromium
@@ -385,6 +386,32 @@ def main():
         expect(reply).to_contain_text("Mental maths tricks.")
         print("ok  maths lab: number line by keys and voice, pizza, percent bar, calculator steps, trick streak")
         lb.close()
+
+        # 10h. Indian languages: Hindi page command, mid-lesson switch, Hindi answer
+        hi = browser.new_context()
+        hi.add_init_script("localStorage.setItem('vaani-settings', JSON.stringify({onboarded: true}))")
+        hp = hi.new_page()
+        hp.on("pageerror", lambda e: errors.append(str(e)))
+        hp.goto(BASE + "/")
+        tell(hp, "प्रतिशत खोलो")
+        expect(hp).to_have_url(BASE + "/learn/math-percentages")
+        hp.get_by_role("button", name="Start lesson").click()
+        say(hp, "Hindi mein samjhao")
+        expect(transcript(hp)).to_contain_text("हिंदी में समझाया जाएगा")
+        expect(hp.get_by_role("button", name="हिन्दी")).to_have_attribute("aria-pressed", "true")
+        say(hp, "आगे")
+        expect(hp.get_by_role("heading", name="Section 1 of 4: What is a percentage?")).to_be_visible()
+        expect(transcript(hp)).to_contain_text("प्रतिशत (percent)")
+        expect(transcript(hp).locator('li[lang="hi-IN"]').first).to_be_visible()
+        say(hp, "समझ नहीं आया")
+        expect(transcript(hp)).to_contain_text("100 मिठाइयाँ")
+        expect(hp.get_by_test_id("question-prompt")).to_contain_text("40 percent mean")
+        say(hp, "सौ में से चालीस")
+        expect(transcript(hp).locator("li").filter(has_text="Correct").first).to_be_visible()
+        hp.get_by_role("button", name="English").click()
+        expect(transcript(hp)).to_contain_text("Okay, I'll explain in English again.")
+        print("ok  Hindi: 'प्रतिशत खोलो', 'Hindi mein samjhao', 'आगे', 'समझ नहीं आया', answer 'सौ में से चालीस'")
+        hi.close()
 
         # 11. screen-reader mode: tutor output goes to the live region
         sr = browser.new_context()

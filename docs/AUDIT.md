@@ -59,7 +59,7 @@ pushed by an AI coding agent under the author `VaaNi Dev <dev@vaani.local>`.
 | Build, lint, CI | tsc, ESLint (0 warnings), Vitest, build; CI with e2e + axe job | | | Watch the first CI run of the e2e job |
 | Adaptive learning loop | explain → ask → intent → simplify/example → verification check → evaluate → mastery → remediation/next → save | | | User testing |
 | Voice I/O | browser STT/TTS adapters, sentence streaming, pause/resume, stop, speed, earcons, haptics | hands-free auto-listen (experimental) | server STT/TTS, Indian-language voices | Evaluate Bhashini / cloud TTS |
-| Commands | 19 lesson commands (incl. go back, where am I, read the question, spell it, louder/quieter) plus page commands on every page, answer-mode aware | Hindi commands | | Add Hindi/Gujarati phrase lists |
+| Commands | 19 lesson commands (incl. go back, where am I, read the question, spell it, louder/quieter) plus page commands on every page, answer-mode aware; Hinglish, Hindi and Gujarati phrase lists | phrase lists need native-speaker review | | Review with students |
 | Trust & independence | misheard-answer confirmation from recogniser alternatives, Alt+Shift shortcuts, Space push-to-talk, audio tour + mic coach, "your turn" cue, break reminders | | | Validate with blind students (pilot) |
 | AI tutor | grounded prompts, NDJSON streaming, abort, timeout, rate limit, strict validation, injection defences, structured `KIND`, offline fallback | | content moderation API, persistent rate limit store | Add moderation for production; Redis/Upstash limiter for multi-instance |
 | Grading | deterministic numeric/fraction/phrase grading, tolerance, misconceptions | conceptual free text (keyword based) | | More accepted phrasings from real answers |
@@ -69,7 +69,7 @@ pushed by an AI coding agent under the author `VaaNi Dev <dev@vaani.local>`.
 | UI | home with Continue Learning, lesson list, player, tutor transcript, voice state, quiz, progress & revision, settings | | | |
 | Accessibility | landmarks, focus, live regions, shortcuts, screen-reader mode, themes, text sizes; axe 0 violations | | **real screen-reader testing** | See ACCESSIBILITY.md |
 | Privacy | local-only progress, VaaNi stores no audio, server-side keys, honest voice-privacy notice | browser STT sends audio to Google/Microsoft (disclosed) | privacy policy page, on-device STT | Prefer on-device recognition where available; add a policy page |
-| i18n | catalogue + fallback (home page) | Hindi UI strings; other pages inline English | Hindi lessons | Move remaining strings into the catalogue |
+| i18n | catalogue + fallback (home page); Hindi explanations for all lessons; mid-lesson switch | Hindi/Gujarati UI strings; other pages inline English | Gujarati lessons | Native-speaker review; move remaining strings into the catalogue |
 
 ## 5. Commit history
 
@@ -151,3 +151,24 @@ Bugs the new checks caught before commit:
 
 State after this batch: 681 unit tests, 24/24 acceptance checks, axe 0 violations in
 every state listed in ACCESSIBILITY.md, in all three themes.
+
+
+## 9. Indian languages
+
+| Gap | Fix | Verified by |
+| --- | --- | --- |
+| "two lakh fifty thousand" and "1,50,000" were graded wrong; big numbers were spoken in millions | Indian number system in grading, the lab calculator and speech ("1 lakh 50 thousand") | 13 unit tests |
+| With Hindi recognition, Chrome returns Devanagari, and the command parser deleted every non a-z letter, so **every command and answer was lost** | Unicode-aware parsing; Hindi/Gujarati numbers, commands, questions, yes/no | 60 unit tests |
+| Lessons only in English | Hindi explanations for all 4 lessons, English terms kept; "Hindi mein samjhao" switches mid-lesson | 15 unit tests; the build checks every translated number |
+| The browser read Hindi with an English voice on many devices (setting the language alone doesn't choose a voice) | The voice is picked explicitly from the script of the text; missing voices are reported aloud | unit tests |
+
+Bugs the new checks caught before commit:
+
+- "5 million in lakh" answered "50 lakh is 50 lakh": the conversion repeated the result
+  instead of the source.
+- A test that changed "30" in a Hindi section still passed, because the number appeared
+  twice. The test now changes every occurrence, and the check compares every number.
+
+State after this batch: 769 unit tests, 25/25 acceptance checks, axe 0 violations in
+66 scans (including the lesson explaining in Hindi), in all three themes.
+

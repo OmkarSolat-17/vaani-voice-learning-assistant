@@ -346,11 +346,13 @@ export function LearnClient({
                   <button
                     key={l}
                     type="button"
-                    className="btn"
+                    className={session.explainLang === l ? "btn btn-primary" : "btn"}
                     lang={EXPLAIN_NAMES[l].lang}
                     aria-pressed={session.explainLang === l}
                     onClick={() => session.switchExplain(l)}
                   >
+                    {/* Shape as well as colour shows the choice (WCAG 1.4.1). */}
+                    {session.explainLang === l ? <span aria-hidden="true">✓ </span> : null}
                     {EXPLAIN_NAMES[l].label}
                   </button>
                 ))}

@@ -8,8 +8,8 @@ the problems; VaaNi is not "accessible" until blind students have used it.
 
 | Check | Tool | Result | How to re-run |
 | --- | --- | --- | --- |
-| WCAG 2.0/2.1/2.2 A + AA and best-practice rules on `/` (also with revision due), `/learn/…` (before and during a lesson, refresher offered, refresher, warm-up, undo available, restart confirmation), `/progress` (empty and with data), `/revise` (empty, question, done), `/settings`, `/lab` (fresh, and after using each of the five activities) | axe-core 4 in headless Chromium | **0 violations** in light, dark and high-contrast themes | `npm run a11y` |
-| Full lesson by keyboard only, no microphone, no AI key: audio tour (focus moves per step), Tell VaaNi bar ("how am I doing", "go home", "continue", "open ratios"), start, next, ask "why", simplify, wrong answer → hint → correct, Alt+Shift+N (bare N is just typing), "where am I", "more practice", reload, resume, progress page; daily revision by voice; prerequisite refresher (offer, yes, where am I, skip, back with a new question, "back to basics", "go back"); warm-up (no hints, known idea skipped, before/after comparison); focus moves to the new page's heading on navigation; "undo" a wrong and a right answer; restart asks first; Maths Lab by voice bar, typing and keyboard (slider arrows, Enter "At 2.", pizza, percent bar, calculator steps and "why", a trick streak); screen-reader mode sends speech to the live region | Playwright | **Passes** (24 checks) | `npm run e2e` |
+| WCAG 2.0/2.1/2.2 A + AA and best-practice rules on `/` (also with revision due), `/learn/…` (before and during a lesson, explaining in Hindi, refresher offered, refresher, warm-up, undo available, restart confirmation), `/progress` (empty and with data), `/revise` (empty, question, done), `/settings`, `/lab` (fresh, and after using each of the five activities) | axe-core 4 in headless Chromium | **0 violations** in light, dark and high-contrast themes | `npm run a11y` |
+| Full lesson by keyboard only, no microphone, no AI key: audio tour (focus moves per step), Tell VaaNi bar ("how am I doing", "go home", "continue", "open ratios"), start, next, ask "why", simplify, wrong answer → hint → correct, Alt+Shift+N (bare N is just typing), "where am I", "more practice", reload, resume, progress page; daily revision by voice; prerequisite refresher (offer, yes, where am I, skip, back with a new question, "back to basics", "go back"); warm-up (no hints, known idea skipped, before/after comparison); focus moves to the new page's heading on navigation; "undo" a wrong and a right answer; restart asks first; Maths Lab by voice bar, typing and keyboard (slider arrows, Enter "At 2.", pizza, percent bar, calculator steps and "why", a trick streak); the same loop in Hindi ("प्रतिशत खोलो", "Hindi mein samjhao", "आगे", "समझ नहीं आया", answer "सौ में से चालीस"); screen-reader mode sends speech to the live region | Playwright | **Passes** (25 checks) | `npm run e2e` |
 | Shortcut rules: Alt+Shift chords by physical key (macOS Option safe), bare letters ignored by default, single-letter scheme never fires while typing, Esc always stops, no duplicates | Vitest | Passes | `npm test` |
 | Misheard-answer confirmation, orientation text, digit-by-digit numbers, mic-permission steps per platform | Vitest | Passes | `npm test` |
 | Friendly messages for every speech-recognition and speech-synthesis error | Vitest | Passes | `npm test` |
@@ -70,6 +70,12 @@ not be reached by keyboard — which was fixed (`scrollable-region-focusable`).
   mono speakers still work. Sounds play first, then words, so speech never covers the
   sound. Every sound has a spoken or written equivalent; every activity works by typing.
 
+- **Language of parts (WCAG 3.1.2)**: Hindi and Gujarati text carries `lang`
+  (transcript entries, the "Explain in" buttons, language names in Settings, translated
+  home strings), so screen readers switch voice. VaaNi's own voice also follows the
+  script, so Devanagari is never read by an English voice. The "Explain in" toggle uses
+  `aria-pressed`. Every voice language command also has a button.
+
 ## Needs human testing (not done yet)
 
 - Audio Maths Lab with blind students: are the pitch range, step speed and chime useful
@@ -85,6 +91,7 @@ not be reached by keyboard — which was fixed (`scrollable-region-focusable`).
 | TalkBack (Android) | Chrome | **Not tested** |
 | Braille display | any | **Not tested** |
 | Voice input with real Indian-English accents in a classroom | Chrome | **Not tested** |
+| Hindi / Gujarati recognition and voices (Android Chrome, Windows Edge) | Chrome, Edge | **Not tested** |
 
 Things to watch for in those tests:
 
