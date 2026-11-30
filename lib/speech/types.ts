@@ -45,4 +45,9 @@ export interface TtsEngine {
   speak(text: string, opts?: TtsOptions, handlers?: TtsHandlers): void;
   cancel(): void;
   isSpeaking(): boolean;
+  /** Pause in-progress speech (optional; not every engine supports it). */
+  pause?(): void;
+  /** Resume paused speech. */
+  resume?(): void;
+  isPaused?(): boolean;
 }

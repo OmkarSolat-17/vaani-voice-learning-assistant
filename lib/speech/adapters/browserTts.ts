@@ -35,8 +35,15 @@ export class BrowserTtsEngine implements TtsEngine {
       if (v) u.voice = v;
     }
     u.onend = () => handlers?.onEnd?.();
-    u.onerror = (e: SpeechSynthesisErrorEvent) =>
+    u.onerror = (e: SpeechSynthesisErrorEvent) => {
+      // Cancelling speech (interrupt, new utterance) fires these; they are
+      // expected and must not surface as errors to the student.
+      if (e?.error === "interrupted" || e?.error === "canceled") {
+        handlers?.onEnd?.();
+        return;
+      }
       handlers?.onError?.(new Error(e?.error ?? "tts-error"));
+    };
     this.current = u;
     this.synth.speak(u);
   }
@@ -48,5 +55,17 @@ export class BrowserTtsEngine implements TtsEngine {
 
   isSpeaking(): boolean {
     return Boolean(this.synth?.speaking);
+  }
+
+  pause(): void {
+    this.synth?.pause();
+  }
+
+  resume(): void {
+    this.synth?.resume();
+  }
+
+  isPaused(): boolean {
+    return Boolean(this.synth?.paused);
   }
 }
