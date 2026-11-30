@@ -37,7 +37,13 @@ export function TranscriptLog({ entries }: { entries: TranscriptEntry[] }) {
       {entries.length === 0 ? (
         <p className="mt-2 text-muted">Everything VaaNi says and everything you say will appear here as text.</p>
       ) : (
-        <ol className="mt-3 flex max-h-96 flex-col gap-2 overflow-y-auto pr-1" data-testid="transcript">
+        // Focusable so keyboard users can scroll it with the arrow keys (WCAG 2.1.1).
+        <ol
+          className="mt-3 flex max-h-96 flex-col gap-2 overflow-y-auto rounded-lg pr-1"
+          data-testid="transcript"
+          tabIndex={0}
+          aria-labelledby="transcript-heading"
+        >
           {entries.map((e) => (
             <li
               key={e.id}
