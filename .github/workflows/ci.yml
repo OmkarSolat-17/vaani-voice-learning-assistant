@@ -26,3 +26,25 @@ jobs:
       - run: npm run typecheck
       - run: npm test
       - run: npm run build
+
+  e2e:
+    # Keyboard-only acceptance walk-through + axe-core WCAG scan against the
+    # production build, with no AI provider (offline tutor).
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: npm install --no-audit --no-fund
+      - run: npm run build
+      - run: pip install playwright && python -m playwright install --with-deps chromium
+      - name: Start app
+        run: LLM_PROVIDER=offline npx next start -p 3000 &
+      - run: npx --yes wait-on@8 http://localhost:3000 --timeout 60000
+      - run: npm run e2e
+      - run: npm run a11y

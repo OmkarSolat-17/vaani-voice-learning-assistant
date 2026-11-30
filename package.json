@@ -10,7 +10,9 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "test:watch": "vitest",
-    "check": "npm run lint && npm run typecheck && npm test && npm run build"
+    "check": "npm run lint && npm run typecheck && npm test && npm run build",
+    "e2e": "python3 scripts/acceptance.py",
+    "a11y": "python3 scripts/axe_audit.py"
   },
   "dependencies": {
     "next": "16.4.6",
