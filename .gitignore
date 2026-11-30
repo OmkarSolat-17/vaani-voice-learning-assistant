@@ -40,3 +40,7 @@ yarn-error.log*
 *.tsbuildinfo
 next-env.d.ts
 /.next
+
+# OS-specific lockfile (regenerate per platform to avoid the npm optional-dep bug)
+package-lock.json
+tsconfig.tsbuildinfo
