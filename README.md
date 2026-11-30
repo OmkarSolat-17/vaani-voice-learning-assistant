@@ -115,7 +115,7 @@ Verified by running it — not by the presence of files. Details in
 | Progress | IndexedDB v2 with migration from v1, memory fallback + warning, clear data | | cross-device sync | unit tests, e2e reload |
 | Curriculum | 4 lessons (fractions & decimals, percentages, ratio & proportion, profit/loss/discount), zod-validated | | teacher review | schema tests + every answer checked against the evaluator |
 | Accessibility | landmarks, skip link, focus management, live regions, shortcuts, screen-reader mode, themes, text sizes | | | axe (0 violations, 3 themes); **screen-reader testing still needed** |
-| i18n | string catalogue with fallback | Hindi UI (experimental) | Hindi lessons | unit tests |
+| i18n | string catalogue with fallback (home page) | Hindi UI (experimental), other pages inline | Hindi lessons | unit tests |
 
 ## Accessibility
 

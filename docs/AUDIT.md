@@ -1,0 +1,92 @@
+# Audit
+
+An honest audit of the repository: where it started, what was broken, what was done,
+and what is still missing. Every "implemented" claim was **verified by running it**
+(type check, lint, unit/API tests, production build, Playwright walk-through, axe scan),
+not by the presence of a file.
+
+## 1. Starting point — commit `a4be9ac`
+
+The last four commits before this work (`0e17ad0`, `deb8e9e`, `15dd5bb`, `a4be9ac`) were
+pushed by an AI coding agent under the author `VaaNi Dev <dev@vaani.local>`.
+
+| Check | Result at `a4be9ac` |
+| --- | --- |
+| `tsc --noEmit` | **Failed** — `TS1005` (a stray `[]n` typo in `app/learn/LearnClient.tsx`), `TS2686` (`Announcer.tsx` used React without importing it), `TS2305` (`QuizItem` imported but not exported in `Quiz.tsx`) |
+| `next lint` / ESLint | **Failed** |
+| `next build` | **Failed** |
+| GitHub Actions | **Failed every run** at `actions/setup-node` — `cache: npm` needs `package-lock.json`, which is deliberately untracked |
+| Tests | None |
+| Commits | Large mixed commits, duplicate/orphan files (`app/learn/LearnClient.tsx` next to `app/learn/[id]/LearnClient.tsx`), a generic author identity |
+
+## 2. Known bugs found in review
+
+| ID | Problem | Status |
+| --- | --- | --- |
+| B1 | Interrupt stopped speech but the LLM stream kept arriving, so VaaNi started talking again | **Fixed** — `useTutor.abort()`; Stop/Esc cancel the stream, speech and listening |
+| B2 | Browser sent the whole message list including the system prompt — the API key was an open chatbot; no limits | **Fixed** — server builds prompts from `{lessonId, mode, text, conceptId, history}`; strict zod schema; length caps; rate limit; 20 s timeout; offline fallback |
+| B3 | Greedy intent regexes ("what is the next step?" → next; answers containing "stop" → stop) | **Fixed** — anchored `parseCommand`, answer-mode aware, 27 tests |
+| B4 | STT/TTS hard-coded to `en-US` | **Fixed** — `en-IN` default + language setting |
+| B5 | "Speaking." announced for every chunk; app voice and screen reader talked over each other | **Fixed** — state-change announcements only (batched) + screen-reader mode |
+| B6 | `speaking` became false after each queued sentence | **Fixed** — pending-utterance counter |
+| B7 | Decimals split when streaming ("12." pause "5 percent") | **Fixed** — sentence splitter aware of decimals |
+| B8 | Practice items had no expected answers; the LLM guessed grades | **Fixed** — every question has expected/accepted answers, hints, misconceptions; deterministic grading; spoken numbers |
+| B9 | No resume; progress saved only at the summary | **Fixed** — saved every step, exact resume, v1 migration |
+| B10 | No keyboard shortcuts | **Fixed** — single-key shortcuts, `?` help, can be disabled (Space was not used because it activates buttons; M = talk) |
+| B11 | Dark mode made headings nearly invisible | **Fixed** — design tokens and light/dark/high-contrast themes |
+| B12 | `lib/i18n/strings.ts` unused | **Partly fixed** — catalogue with `t()` + fallback used on the home page; other pages still have inline English |
+| B13 | Only lesson was a stub | **Fixed** — 4 full lessons |
+| B14 | README promised tests that didn't exist | **Fixed** — 439 Vitest tests, Playwright walk-through, axe scan |
+| — | Progress page showed raw lesson ids | **Fixed** — titles and per-concept text |
+
+## 3. Bugs found *by* the new tests during this work
+
+| Found by | Problem | Fix |
+| --- | --- | --- |
+| Unit test | `"  ...  "` treated as an answer by the number normaliser | Lookbehind regex |
+| Production build | `new Date()` during render broke the Cache Components prerender | Clock read moved to the Start handler |
+| Production build | Theme script read `undefined` (string exported from a `"use client"` module) | Constant moved to a shared module, verified in built HTML |
+| E2E walk-through | Wrong → right-with-hint was flagged "needs revision" | Mastery rule changed and documented |
+| E2E walk-through | Double punctuation in spoken section titles; screen readers said "Correct. Correct!" | Fixed |
+| Screenshots | Raw `synthesis-failed` banner; invisible key badge on primary buttons | Friendly TTS errors + live-region fallback; CSS fix |
+| axe-core | Conversation history not keyboard-scrollable (serious) | Focusable region |
+| Demo with `LLM_PROVIDER=mock` | Mock reply leaked `<student` tag fragments | Mock extracts the question cleanly |
+
+## 4. Feature audit
+
+| Area | Implemented | Partial | Missing | Action |
+| --- | --- | --- | --- | --- |
+| Build, lint, CI | tsc, ESLint (0 warnings), Vitest, build; CI with e2e + axe job | | | Watch the first CI run of the e2e job |
+| Adaptive learning loop | explain → ask → intent → simplify/example → verification check → evaluate → mastery → remediation/next → save | | | User testing |
+| Voice I/O | browser STT/TTS adapters, sentence streaming, pause/resume, stop, speed, earcons, haptics | hands-free auto-listen (experimental) | server STT/TTS, Indian-language voices | Evaluate Bhashini / cloud TTS |
+| Commands | 13 commands by voice or typing, answer-mode aware | Hindi commands | | Add Hindi/Gujarati phrase lists |
+| AI tutor | grounded prompts, NDJSON streaming, abort, timeout, rate limit, strict validation, injection defences, structured `KIND`, offline fallback | | content moderation API, persistent rate limit store | Add moderation for production; Redis/Upstash limiter for multi-instance |
+| Grading | deterministic numeric/fraction/phrase grading, tolerance, misconceptions | conceptual free text (keyword based) | | More accepted phrasings from real answers |
+| Mastery & recommendations | per-concept score/status/misconceptions, revision, explained next step | | spaced repetition | Add review scheduling |
+| Progress | IndexedDB v2, migration, memory fallback + warning, clear data | | sync across devices, teacher view | Optional account + export |
+| Curriculum | 4 NCERT-aligned lessons, zod schema, every answer tested | | teacher review | Teacher review checklist in CURRICULUM.md |
+| UI | home with Continue Learning, lesson list, player, tutor transcript, voice state, quiz, progress & revision, settings | | | |
+| Accessibility | landmarks, focus, live regions, shortcuts, screen-reader mode, themes, text sizes; axe 0 violations | | **real screen-reader testing** | See ACCESSIBILITY.md |
+| Privacy | local-only progress, no audio stored, server-side keys | | privacy policy page | Add before public launch |
+| i18n | catalogue + fallback (home page) | Hindi UI strings; other pages inline English | Hindi lessons | Move remaining strings into the catalogue |
+
+## 5. Commit history
+
+- Kept the original history intact (no force-push needed). The four `dev@vaani.local`
+  commits remain as they were; rewriting them would require a force-push and break
+  anyone who has cloned the repo.
+- All new work is in small, single-purpose commits with conventional-commit subjects and
+  explanatory bodies, authored with the repository owner's GitHub identity. Each one
+  passed type check, lint and the unit tests before committing.
+
+## 6. How to verify this audit yourself
+
+```bash
+npm install
+npm run check          # typecheck + lint + 439 tests
+npm run build
+LLM_PROVIDER=offline npm start &
+pip install playwright && python -m playwright install --with-deps chromium
+npm run e2e            # keyboard-only acceptance walk-through
+npm run a11y           # axe-core WCAG 2.2 AA, three themes
+```
