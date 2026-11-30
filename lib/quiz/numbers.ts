@@ -102,7 +102,7 @@ export function normalizeAnswer(text: string): string {
   s = s.replace(/(\d),(?=\d{3}\b)/g, "$1"); // 1,200 -> 1200
   s = s.replace(/(\d)\s*([:/])\s*(\d)/g, "$1$2$3");
   s = s.replace(/[^a-z0-9.:/\s]/g, " ");
-  s = s.replace(/(^|[^\d])[.:/]|[.:/](?!\d)/g, "$1 "); // keep . : / only inside numbers
+  s = s.replace(/(?<!\d)[.:/]|[.:/](?!\d)/g, " "); // keep . : / only inside numbers
   s = s.replace(/\s+/g, " ").trim();
   s = wordsToDigits(s);
   s = fractionWords(s);
