@@ -6,6 +6,7 @@ import { getTtsEngine } from "@/lib/speech/tts";
 import type { SttEngine, TtsEngine } from "@/lib/speech/types";
 import { friendlySpeechError } from "@/lib/speech/errors";
 import { playEarcon } from "@/lib/audio/earcons";
+import type { Announce } from "@/components/AccessibleUI/Announcer";
 
 export interface VoiceOptions {
   /** BCP-47 language for both recognition and synthesis. */
@@ -20,7 +21,7 @@ export interface VoiceOptions {
 // voice API: start/stop listening, speak (queued or interrupting), pause,
 // resume, interrupt. Only *state changes* are announced to screen readers —
 // never every spoken sentence — so assistive tech is not flooded.
-export function useVoice(announce: (m: string) => void, options: VoiceOptions = {}) {
+export function useVoice(announce: Announce, options: VoiceOptions = {}) {
   const sttRef = useRef<SttEngine | null>(null);
   const ttsRef = useRef<TtsEngine | null>(null);
   const optsRef = useRef(options);
@@ -98,7 +99,7 @@ export function useVoice(announce: (m: string) => void, options: VoiceOptions = 
           const friendly = friendlySpeechError(e.message);
           if (!friendly.show) return;
           setError(friendly.message);
-          announce(friendly.message);
+          announce(friendly.message, { assertive: true });
         },
         onEnd: () => setListening(false),
       },
