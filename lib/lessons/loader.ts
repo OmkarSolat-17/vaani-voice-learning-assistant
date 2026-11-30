@@ -1,11 +1,21 @@
 import type { Lesson } from "./types";
+import { parseLesson } from "./schema";
 import percentages from "@/content/lessons/math/percentages.json";
 
-// Registry of available lessons. Add new lessons by dropping a JSON file in
-// content/lessons/<subject>/ and registering it here.
-const lessons: Record<string, Lesson> = {
-  "math-percentages": percentages as Lesson,
-};
+// Registry of available lessons. Every lesson is validated against the schema
+// when this module loads — during `next build` that means a malformed lesson
+// fails the build instead of breaking a student's session at runtime.
+// Add a lesson: drop a JSON file in content/lessons/<subject>/ and list it here.
+const sources: [file: string, raw: unknown][] = [
+  ["content/lessons/math/percentages.json", percentages],
+];
+
+const lessons: Record<string, Lesson> = {};
+for (const [file, raw] of sources) {
+  const lesson = parseLesson(raw, file);
+  if (lessons[lesson.id]) throw new Error(`Duplicate lesson id "${lesson.id}" in ${file}`);
+  lessons[lesson.id] = lesson;
+}
 
 export function getLesson(id: string): Lesson | undefined {
   return lessons[id];
@@ -13,4 +23,8 @@ export function getLesson(id: string): Lesson | undefined {
 
 export function listLessonIds(): string[] {
   return Object.keys(lessons);
+}
+
+export function listLessons(): Lesson[] {
+  return Object.values(lessons);
 }

@@ -1,12 +1,39 @@
 {
+  "schemaVersion": 2,
   "id": "math-percentages",
   "subject": "Mathematics",
   "topic": "Understanding Percentages",
   "classLevel": "8-10",
-  "language": "en",
+  "language": "en-IN",
   "verified": false,
-  "status": "stub",
-  "note": "Demo lesson skeleton. Narration sections are placeholders; full vetted authoring happens in Phase 3. Quiz questions/answers are correct and usable for testing the pipeline now.",
+  "status": "draft",
+  "note": "Migrated to schema v2. Content expansion follows in the next commit.",
+  "estimatedMinutes": 10,
+  "curriculum": {
+    "board": "NCERT (CBSE)",
+    "source": "NCERT Mathematics, 'Comparing Quantities' chapters (Classes 7 and 8)",
+    "topics": [
+      "Meaning of percentage"
+    ],
+    "mappingVerified": false
+  },
+  "objectives": [
+    "Explain what a percentage means.",
+    "Express a score as a percentage."
+  ],
+  "prerequisites": [],
+  "concepts": [
+    {
+      "id": "meaning",
+      "title": "What percent means",
+      "description": "Percent means out of one hundred."
+    },
+    {
+      "id": "as-percent",
+      "title": "Scores as percentages",
+      "description": "Writing a score out of a total as a percentage."
+    }
+  ],
   "sections": [
     {
       "id": "intro",
@@ -15,57 +42,71 @@
       "examples": [
         "50 percent means 50 out of 100, or half.",
         "25 percent means 25 out of 100, or one quarter."
-      ]
+      ],
+      "conceptId": "meaning"
     },
     {
       "id": "everyday",
       "title": "Percentages in everyday life",
       "narration": "We see percentages in discounts at shops, in exam scores, and in weather forecasts. If you score 80 out of 100 on a test, that is 80 percent.",
-      "examples": []
+      "examples": [],
+      "conceptId": "as-percent"
     }
   ],
-  "practice": [
-    { "id": "p1", "prompt": "If a shirt costs 200 rupees and is 25 percent off, how much do you pay?" },
-    { "id": "p2", "prompt": "What is 25 percent of 80?" },
-    { "id": "p3", "prompt": "A test has 20 questions. If you got 18 right, what is your percentage?" }
-  ],
+  "misconceptions": [],
+  "faq": [],
+  "checks": [],
+  "practice": [],
   "quiz": [
     {
       "id": "q1",
       "prompt": "What does the symbol percent mean?",
       "expected": "out of one hundred",
-      "accept": ["per hundred", "out of 100", "per 100"],
+      "accept": [
+        "per hundred",
+        "out of 100",
+        "per 100"
+      ],
       "type": "conceptual",
-      "explanation": "Percent means 'out of one hundred'."
+      "explanation": "Percent means 'out of one hundred'.",
+      "conceptId": "meaning"
     },
     {
       "id": "q2",
       "prompt": "What is 50 percent of 100?",
       "expected": "50",
       "type": "numeric",
-      "explanation": "50 percent of 100 is 50, because 50 out of 100 is half."
+      "explanation": "50 percent of 100 is 50, because 50 out of 100 is half.",
+      "conceptId": "as-percent"
     },
     {
       "id": "q3",
       "prompt": "If you score 80 out of 100, what is your percentage?",
       "expected": "80",
       "type": "numeric",
-      "explanation": "80 out of 100 equals 80 percent."
+      "explanation": "80 out of 100 equals 80 percent.",
+      "conceptId": "as-percent"
     },
     {
       "id": "q4",
       "prompt": "What fraction is 25 percent?",
       "expected": "one quarter",
-      "accept": ["1/4", "a quarter", "quarter"],
+      "accept": [
+        "1/4",
+        "a quarter",
+        "quarter"
+      ],
       "type": "conceptual",
-      "explanation": "25 percent equals one quarter."
+      "explanation": "25 percent equals one quarter.",
+      "conceptId": "meaning"
     },
     {
       "id": "q5",
       "prompt": "What is 10 percent of 200?",
       "expected": "20",
       "type": "numeric",
-      "explanation": "10 percent of 200 is 20."
+      "explanation": "10 percent of 200 is 20.",
+      "conceptId": "as-percent"
     }
   ]
 }

@@ -2,7 +2,10 @@ import { describe, expect, it } from "vitest";
 import { evaluateAnswer, normalizeAnswer } from "@/lib/quiz/evaluate";
 import type { QuizQuestion } from "@/lib/lessons/types";
 
+const base = { conceptId: "c", accept: [], hints: [], misconceptionAnswers: [] };
+
 const numeric: QuizQuestion = {
+  ...base,
   id: "n",
   prompt: "What is 50 percent of 100?",
   expected: "50",
@@ -11,6 +14,7 @@ const numeric: QuizQuestion = {
 };
 
 const concept: QuizQuestion = {
+  ...base,
   id: "c",
   prompt: "What does percent mean?",
   expected: "out of one hundred",

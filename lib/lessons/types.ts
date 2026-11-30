@@ -1,32 +1,8 @@
-// Shapes for vetted, curriculum-aligned lesson content (the source of truth).
-// Lesson JSON files in content/lessons/*.json conform to these types.
+// Lesson types are inferred from the zod schema (lib/lessons/schema.ts), so
+// the runtime validation and the TypeScript types can never drift apart.
+import type { LessonV2, Question, Section } from "./schema";
 
-export interface LessonSection {
-  id: string;
-  title: string;
-  narration: string;
-  examples?: string[];
-}
-
-export interface QuizQuestion {
-  id: string;
-  prompt: string;
-  expected: string;
-  accept?: string[];
-  type?: string; // "numeric" | "conceptual" | "short-answer"
-  explanation: string;
-}
-
-export interface Lesson {
-  id: string;
-  subject: string;
-  topic: string;
-  classLevel: string;
-  language: string;
-  verified: boolean;
-  status?: string;
-  note?: string;
-  sections: LessonSection[];
-  practice?: { id: string; prompt: string }[];
-  quiz: QuizQuestion[];
-}
+export type Lesson = LessonV2;
+export type LessonSection = Section;
+export type QuizQuestion = Question;
+export type { Concept, Faq, Misconception, Question } from "./schema";
