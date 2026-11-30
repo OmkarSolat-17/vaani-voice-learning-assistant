@@ -1,0 +1,83 @@
+// Student preferences. Stored only on this device (localStorage) — no account,
+// no server. Everything is sanitised on read so a corrupted or older value can
+// never break the app.
+
+export type Theme = "light" | "dark" | "contrast";
+export type TextSize = "normal" | "large" | "xlarge";
+
+export interface Settings {
+  /** Speech recognition + synthesis language (BCP-47). */
+  lang: string;
+  /** TTS rate, 0.6 – 1.6. */
+  rate: number;
+  /** Speak tutor output aloud with the app's own voice. */
+  autoSpeak: boolean;
+  /**
+   * Screen-reader mode: the app's voice is silenced and tutor output is sent
+   * to an aria-live region instead, so NVDA / VoiceOver / TalkBack read it in
+   * the student's own screen-reader voice and the two never talk over each other.
+   */
+  screenReaderMode: boolean;
+  /** Short sound cues (listening, correct, try again…). */
+  earcons: boolean;
+  /** Vibration feedback on supported phones. */
+  haptics: boolean;
+  /** Single-key shortcuts (M, R, S…). Can be turned off (WCAG 2.1.4). */
+  shortcuts: boolean;
+  /** Experimental: start listening automatically after VaaNi finishes speaking. */
+  handsFree: boolean;
+  theme: Theme;
+  textSize: TextSize;
+}
+
+export const DEFAULT_SETTINGS: Settings = {
+  lang: "en-IN",
+  rate: 1,
+  autoSpeak: true,
+  screenReaderMode: false,
+  earcons: true,
+  haptics: true,
+  shortcuts: true,
+  handsFree: false,
+  theme: "light",
+  textSize: "normal",
+};
+
+export const SUPPORTED_LANGS: { code: string; label: string; experimental?: boolean }[] = [
+  { code: "en-IN", label: "English (India)" },
+  { code: "en-US", label: "English (US)" },
+  { code: "en-GB", label: "English (UK)" },
+  { code: "hi-IN", label: "Hindi — experimental (lessons are in English)", experimental: true },
+];
+
+export const RATE_MIN = 0.6;
+export const RATE_MAX = 1.6;
+
+const bool = (v: unknown, d: boolean) => (typeof v === "boolean" ? v : d);
+const oneOf = <T extends string>(v: unknown, opts: readonly T[], d: T): T =>
+  typeof v === "string" && (opts as readonly string[]).includes(v) ? (v as T) : d;
+
+export function clampRate(r: number): number {
+  if (!Number.isFinite(r)) return DEFAULT_SETTINGS.rate;
+  return Math.round(Math.min(RATE_MAX, Math.max(RATE_MIN, r)) * 10) / 10;
+}
+
+/** Turn any stored value into a complete, valid Settings object. */
+export function sanitizeSettings(raw: unknown): Settings {
+  const r = (raw && typeof raw === "object" ? raw : {}) as Record<string, unknown>;
+  const d = DEFAULT_SETTINGS;
+  const screenReaderMode = bool(r.screenReaderMode, d.screenReaderMode);
+  return {
+    lang: oneOf(r.lang, SUPPORTED_LANGS.map((l) => l.code), d.lang),
+    rate: clampRate(typeof r.rate === "number" ? r.rate : d.rate),
+    // Screen-reader mode always silences the app voice.
+    autoSpeak: screenReaderMode ? false : bool(r.autoSpeak, d.autoSpeak),
+    screenReaderMode,
+    earcons: bool(r.earcons, d.earcons),
+    haptics: bool(r.haptics, d.haptics),
+    shortcuts: bool(r.shortcuts, d.shortcuts),
+    handsFree: bool(r.handsFree, d.handsFree),
+    theme: oneOf(r.theme, ["light", "dark", "contrast"] as const, d.theme),
+    textSize: oneOf(r.textSize, ["normal", "large", "xlarge"] as const, d.textSize),
+  };
+}

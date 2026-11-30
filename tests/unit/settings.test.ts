@@ -1,0 +1,36 @@
+import { describe, expect, it } from "vitest";
+import { DEFAULT_SETTINGS, clampRate, sanitizeSettings } from "@/lib/settings/settings";
+
+describe("settings", () => {
+  it("returns defaults for garbage input", () => {
+    expect(sanitizeSettings(null)).toEqual(DEFAULT_SETTINGS);
+    expect(sanitizeSettings("nope")).toEqual(DEFAULT_SETTINGS);
+  });
+
+  it("defaults to Indian English", () => {
+    expect(DEFAULT_SETTINGS.lang).toBe("en-IN");
+  });
+
+  it("rejects unknown languages and themes", () => {
+    const s = sanitizeSettings({ lang: "xx-YY", theme: "neon" });
+    expect(s.lang).toBe("en-IN");
+    expect(s.theme).toBe("light");
+  });
+
+  it("clamps speech rate", () => {
+    expect(clampRate(5)).toBe(1.6);
+    expect(clampRate(0.1)).toBe(0.6);
+    expect(clampRate(Number.NaN)).toBe(1);
+    expect(sanitizeSettings({ rate: 1.25 }).rate).toBe(1.3);
+  });
+
+  it("screen-reader mode always silences the app voice", () => {
+    const s = sanitizeSettings({ screenReaderMode: true, autoSpeak: true });
+    expect(s.autoSpeak).toBe(false);
+  });
+
+  it("keeps valid values", () => {
+    const s = sanitizeSettings({ theme: "contrast", textSize: "xlarge", handsFree: true });
+    expect(s).toMatchObject({ theme: "contrast", textSize: "xlarge", handsFree: true });
+  });
+});
