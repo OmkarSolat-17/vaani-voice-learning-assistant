@@ -268,6 +268,12 @@ export function SettingsForm() {
           </fieldset>
         ) : null}
         <Toggle
+          label="Say where I am when a page opens"
+          description="When you move to another page, VaaNi says which page it is and what you can do next. Not used in screen-reader mode, where your screen reader reads the page heading."
+          checked={s.announcePages}
+          onChange={(v) => set({ announcePages: v })}
+        />
+        <Toggle
           label="Hands-free listening (experimental)"
           description="Start listening automatically after VaaNi finishes speaking. Works best with headphones."
           checked={s.handsFree}

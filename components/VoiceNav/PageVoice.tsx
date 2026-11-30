@@ -11,7 +11,14 @@ import { ariaShortcut, shortcutLabel } from "@/lib/a11y/shortcuts";
 import { recommendNext, type LessonMeta } from "@/lib/learning/recommend";
 import { getProgressRepository, getStudentId } from "@/lib/progress/store";
 import { dueCards, revisionInvite } from "@/lib/learning/revision";
-import { PAGE_HELP, lessonsList, pageOrientation, parsePageCommand, progressSummary } from "@/lib/voice/pageCommands";
+import {
+  PAGE_HELP,
+  arrivalText,
+  lessonsList,
+  pageOrientation,
+  parsePageCommand,
+  progressSummary,
+} from "@/lib/voice/pageCommands";
 
 const ACTION_WORD = { continue: "Continuing", start: "Starting", revise: "Revising", review: "Reviewing", done: "Reviewing" };
 
@@ -39,15 +46,21 @@ export function PageVoice({ catalog }: { catalog: LessonMeta[] }) {
   });
 
   const say = useCallback(
-    (msg: string) => {
+    (msg: string, opts: { queue?: boolean } = {}) => {
       lastSpoken.current = msg;
       setReply(msg);
       const s = settingsRef.current;
-      if (s.autoSpeak && !s.screenReaderMode && voice.ttsSupported !== false) voice.speak(msg);
+      if (s.autoSpeak && !s.screenReaderMode && voice.ttsSupported !== false) voice.speak(msg, { queue: opts.queue });
       else announce(msg);
     },
     [announce, voice],
   );
+
+  /** True when the next page will introduce itself out loud (so commands can be brief). */
+  const arrivalOn = useCallback(() => {
+    const s = settingsRef.current;
+    return s.announcePages && s.autoSpeak && !s.screenReaderMode && voice.ttsSupported !== false;
+  }, [voice.ttsSupported]);
 
   const progressRows = useCallback(async () => {
     try {
@@ -72,23 +85,27 @@ export function PageVoice({ catalog }: { catalog: LessonMeta[] }) {
           return router.push(`/learn/${rec.lessonId}`);
         }
         case "progress":
-          if (!pathname.startsWith("/progress")) router.push("/progress");
+          if (!pathname.startsWith("/progress")) {
+            router.push("/progress");
+            if (arrivalOn()) return say("Opening your progress.");
+          }
           return say(progressSummary(catalog, await progressRows(), new Date().toISOString()));
         case "settings":
           router.push("/settings");
-          return say(pageOrientation("/settings"));
+          return say(arrivalOn() ? "Opening settings." : pageOrientation("/settings"));
         case "home":
           router.push("/");
-          return say(pageOrientation("/"));
+          return say(arrivalOn() ? "Going home." : pageOrientation("/"));
         case "lessons":
           return say(lessonsList(catalog));
         case "revise": {
           const due = dueCards(catalog, await progressRows(), new Date().toISOString()).length;
           router.push("/revise");
+          if (arrivalOn()) return say("Opening revision.");
           return say(due ? `${revisionInvite(due)} Press Start revision.` : "No revision due today. Well done!");
         }
         case "where":
-          return say(pageOrientation(pathname));
+          return say(arrivalText(pathname, catalog, await progressRows(), new Date().toISOString()));
         case "help":
           return say(PAGE_HELP);
         case "stop":
@@ -119,8 +136,30 @@ export function PageVoice({ catalog }: { catalog: LessonMeta[] }) {
           return say(`I heard: ${cmd.text}. I didn't understand that. Say help to hear what you can say.`);
       }
     },
-    [catalog, pathname, progressRows, router, say, updateSettings, voice],
+    [arrivalOn, catalog, pathname, progressRows, router, say, updateSettings, voice],
   );
+
+  // Arriving on a page: say where you are and what's next. Only after the
+  // student has interacted (browsers block speech before that), never on top
+  // of the first-run tour, and not in screen-reader mode (the heading gets
+  // focus instead; see RouteFocus).
+  const firstPath = useRef(true);
+  useEffect(() => {
+    const first = firstPath.current;
+    firstPath.current = false;
+    const activated = typeof navigator !== "undefined" && navigator.userActivation?.hasBeenActive;
+    if (first && !activated) return;
+    if (!arrivalOn() || !settingsRef.current.onboarded) return;
+    let alive = true;
+    void progressRows().then((rows) => {
+      if (alive) say(arrivalText(pathname, catalog, rows, new Date().toISOString()), { queue: true });
+    });
+    return () => {
+      alive = false;
+    };
+    // Only on navigation.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [pathname]);
 
   // Finalised speech -> command.
   const lastResult = useRef(0);
@@ -150,7 +189,7 @@ export function PageVoice({ catalog }: { catalog: LessonMeta[] }) {
     !inLesson && settings.shortcuts,
     {
       toggleMic: voice.sttSupported ? toggleMic : undefined,
-      where: () => say(pageOrientation(pathname)),
+      where: () => void act("where am I"),
       help: () => say(`${PAGE_HELP} Press ${shortcutLabel("toggleMic", settings.shortcutKeys)} to talk.`),
       stop: () => voice.cancelSpeech(),
     },

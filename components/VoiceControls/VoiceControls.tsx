@@ -22,6 +22,8 @@ interface VoiceControlsProps {
   onBack: () => void;
   onWhere: () => void;
   onMore: () => void;
+  /** Present only when the last answer can be undone. */
+  onUndo?: () => void;
   /** Keyboard scheme in use, or null when shortcuts are off. */
   keys: ShortcutScheme | null;
   /** More practice stays available on the summary. */
@@ -69,6 +71,11 @@ export function VoiceControls(p: VoiceControlsProps) {
         <button type="button" className="btn" onClick={p.onMore} disabled={p.disabled && !p.allowMore} aria-keyshortcuts={ks("more")}>
           More practice <Key a="more" scheme={p.keys} />
         </button>
+        {p.onUndo ? (
+          <button type="button" className="btn" onClick={p.onUndo} aria-keyshortcuts={ks("undo")}>
+            Undo answer <Key a="undo" scheme={p.keys} />
+          </button>
+        ) : null}
         {p.showQuiz ? (
           <button type="button" className="btn" onClick={p.onQuiz} disabled={p.disabled} aria-keyshortcuts={ks("quiz")}>
             Quiz me <Key a="quiz" scheme={p.keys} />

@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { listLessons } from "@/lib/lessons/loader";
 import { toLessonMeta } from "@/lib/learning/recommend";
 import { emptyMastery } from "@/lib/learning/mastery";
-import { lessonsList, matchLesson, pageOrientation, parsePageCommand, progressSummary } from "@/lib/voice/pageCommands";
+import { arrivalText, lessonsList, matchLesson, pageOrientation, parsePageCommand, progressSummary } from "@/lib/voice/pageCommands";
 
 const catalog = listLessons().map(toLessonMeta);
 
@@ -92,5 +92,35 @@ describe("speech helpers", () => {
     expect(pageOrientation("/progress")).toMatch(/^Progress page/);
     expect(pageOrientation("/settings")).toMatch(/^Settings page/);
     expect(pageOrientation("/revise")).toMatch(/^Daily revision page/);
+  });
+});
+
+describe("arrivalText (spoken when a page opens)", () => {
+  const NOW = "2026-11-30T12:00:00Z";
+  const pct = catalog.find((l) => l.id === "math-percentages")!;
+  const started = [
+    {
+      lessonId: pct.id,
+      completed: false,
+      lastVisited: "2026-11-30T10:00:00Z",
+      concepts: { [pct.concepts[1].id]: { ...emptyMastery(pct.concepts[1].id), attempts: 2, status: "needs-revision" as const } },
+    },
+  ];
+  it("home: suggestion, revision, what to say", () => {
+    expect(arrivalText("/", catalog, [], NOW)).toMatch(/^Home page\. Suggested next: .*Fractions and Decimals.* Say continue to start, or list lessons\.$/);
+    expect(arrivalText("/", catalog, started, NOW)).toMatch(/You have 1 quick revision question today\. About 1 minute\. Say continue, or revision\.$/);
+  });
+  it("lesson: position in the path and the next key press", () => {
+    expect(arrivalText("/learn/math-percentages", catalog, [], NOW)).toBe(
+      "Understanding Percentages, lesson 2 of 4. The Start lesson button is next: press Tab, then Enter.",
+    );
+    expect(arrivalText("/learn/math-percentages", catalog, started, NOW)).toMatch(/You have started this lesson\. The Continue button is next/);
+    expect(arrivalText("/learn/nope", catalog, [], NOW)).toBe("Lesson page.");
+  });
+  it("progress, revision and settings", () => {
+    expect(arrivalText("/progress", catalog, [], NOW)).toMatch(/^Progress page\. You haven't started any lessons yet\./);
+    expect(arrivalText("/revise", catalog, [], NOW)).toBe("Daily revision page. No revision due today. Well done!");
+    expect(arrivalText("/revise", catalog, started, NOW)).toMatch(/1 quick revision question today\. About 1 minute\. Press Tab to reach Start revision\.$/);
+    expect(arrivalText("/settings", catalog, [], NOW)).toMatch(/^Settings page/);
   });
 });

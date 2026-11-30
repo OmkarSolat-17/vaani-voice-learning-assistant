@@ -145,6 +145,47 @@ export const PAGE_HELP =
   "You can say: continue, revision, open and a lesson name like open percentages, list lessons, how am I doing, settings, home, where am I, louder, quieter, slower, or faster.";
 
 /** Spoken orientation for non-lesson pages. */
+/**
+ * What VaaNi says when a page opens (and for "where am I"): the page, then
+ * what matters right now, then what to do.
+ */
+export function arrivalText(
+  pathname: string,
+  catalog: LessonMeta[],
+  rows: (ProgressLike & ReviewSource)[],
+  nowIso: string,
+): string {
+  if (pathname === "/") {
+    const rec = recommendNext(catalog, rows);
+    const due = dueCards(catalog, rows, nowIso).length;
+    return [
+      "Home page.",
+      rec ? `Suggested next: ${rec.reason}` : "",
+      due ? revisionInvite(due) : "",
+      due ? "Say continue, or revision." : "Say continue to start, or list lessons.",
+    ]
+      .filter(Boolean)
+      .join(" ");
+  }
+  if (pathname.startsWith("/learn/")) {
+    const id = pathname.split("/")[2];
+    const pos = catalog.findIndex((l) => l.id === id);
+    if (pos < 0) return pageOrientation(pathname);
+    const row = rows.find((r) => r.lessonId === id);
+    const next =
+      row && !row.completed
+        ? "You have started this lesson. The Continue button is next: press Tab, then Enter, to pick up where you left off."
+        : "The Start lesson button is next: press Tab, then Enter.";
+    return `${catalog[pos].topic}, lesson ${pos + 1} of ${catalog.length}. ${next}`;
+  }
+  if (pathname.startsWith("/progress")) return `Progress page. ${progressSummary(catalog, rows, nowIso)}`;
+  if (pathname.startsWith("/revise")) {
+    const due = dueCards(catalog, rows, nowIso).length;
+    return `Daily revision page. ${revisionInvite(due)}${due ? " Press Tab to reach Start revision." : ""}`;
+  }
+  return pageOrientation(pathname);
+}
+
 export function pageOrientation(pathname: string): string {
   if (pathname === "/") return "Home page. Your next lesson is suggested at the top. Say continue to start it, or list lessons.";
   if (pathname.startsWith("/progress"))

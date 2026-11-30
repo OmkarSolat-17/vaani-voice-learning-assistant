@@ -3,7 +3,7 @@
 import { warmupQuestions } from "@/lib/learning/pretest";
 import type { Refresher } from "@/lib/learning/repair";
 import Link from "next/link";
-import { useEffect, useMemo, useRef } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import type { Lesson } from "@/lib/lessons/types";
 import { useLearningSession } from "@/lib/learning/useLearningSession";
 import { currentQuestion, isAnswering, phaseLabel } from "@/lib/learning/flow";
@@ -60,6 +60,7 @@ export function LearnClient({
       back: session.back,
       where: session.whereAmI,
       more: session.more,
+      undo: session.undo,
       focusInput: () => inputRef.current?.focus(),
       help: () => {
         helpRef.current?.showModal();
@@ -319,6 +320,7 @@ export function LearnClient({
             onBack={session.back}
             onWhere={session.whereAmI}
             onMore={session.more}
+            onUndo={session.canUndo ? session.undo : undefined}
             allowMore={!repair}
             keys={keys}
           />
@@ -372,7 +374,7 @@ export function LearnClient({
             </div>
           ))}
         </dl>
-        <p className="mt-3">You can also say or type: next, go back, where am I, repeat, read the question, spell it, more practice, back to basics, simplify, example, hint, skip, quiz me, slower, faster, louder, quieter. At the welcome, say warm up to skip what you already know.</p>
+        <p className="mt-3">You can also say or type: next, go back, where am I, repeat, read the question, spell it, more practice, undo, back to basics, simplify, example, hint, skip, quiz me, slower, faster, louder, quieter. At the welcome, say warm up to skip what you already know.</p>
         <form method="dialog" className="mt-4">
           <button className="btn btn-primary" autoFocus>
             Close
@@ -396,6 +398,12 @@ function StartPanel(props: {
   warmupCount: number;
 }) {
   const { lesson } = props;
+  // Restarting loses the saved place, so it asks first (mastery is kept).
+  const [confirmRestart, setConfirmRestart] = useState(false);
+  const confirmRef = useRef<HTMLParagraphElement>(null);
+  useEffect(() => {
+    if (confirmRestart) confirmRef.current?.focus();
+  }, [confirmRestart]);
   return (
     <section aria-labelledby="start-heading" className="card flex flex-col gap-4">
       <h2 id="start-heading" className="text-xl font-semibold">
@@ -415,7 +423,13 @@ function StartPanel(props: {
             <button type="button" className="btn btn-primary btn-lg" onClick={props.onResume} disabled={!props.loaded}>
               Continue: {props.savedLabel}
             </button>
-            <button type="button" className="btn btn-lg" onClick={props.onStart} disabled={!props.loaded}>
+            <button
+              type="button"
+              className="btn btn-lg"
+              onClick={() => setConfirmRestart(true)}
+              disabled={!props.loaded}
+              aria-expanded={confirmRestart}
+            >
               Start from the beginning
             </button>
           </>
@@ -432,6 +446,21 @@ function StartPanel(props: {
           </>
         )}
       </div>
+      {confirmRestart ? (
+        <div role="group" aria-labelledby="restart-q" className="card flex flex-col gap-2 border-warn bg-warn-soft" data-testid="restart-confirm">
+          <p id="restart-q" ref={confirmRef} tabIndex={-1}>
+            Start again from the beginning? You will lose your place ({props.savedLabel}). What you have learned is kept.
+          </p>
+          <p className="flex flex-wrap gap-2">
+            <button type="button" className="btn btn-primary" onClick={props.onStart}>
+              Yes, start again
+            </button>
+            <button type="button" className="btn" onClick={() => setConfirmRestart(false)}>
+              No, keep my place
+            </button>
+          </p>
+        </div>
+      ) : null}
       <p className="text-sm text-muted">
         {props.warmupCount >= 2 && !props.hasSaved
           ? "The warm-up finds what you already know, so the lesson can skip it. "

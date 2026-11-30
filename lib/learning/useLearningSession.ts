@@ -160,6 +160,14 @@ export function useLearningSession(
     return next;
   }, []);
 
+  // Undo: the state just before the last graded answer (one level).
+  const undoRef = useRef<SessionState | null>(null);
+  const [canUndo, setCanUndo] = useState(false);
+  const keepUndo = useCallback((st: SessionState | null) => {
+    undoRef.current = st;
+    setCanUndo(st !== null);
+  }, []);
+
   const [loaded, setLoaded] = useState(false);
   const [saved, setSaved] = useState<LessonProgressV2 | null>(null);
   const [persistent, setPersistent] = useState(true);
@@ -216,14 +224,16 @@ export function useLearningSession(
       switch (step.kind) {
         case "welcome": {
           const n = warmupQuestions(lesson, 1).length;
-          return `Welcome to ${lesson.topic}. In this lesson you will learn to: ${lesson.objectives
+          const pos = catalog.findIndex((l) => l.id === lesson.id);
+          const where = pos >= 0 ? `, lesson ${pos + 1} of ${catalog.length}` : "";
+          return `Welcome to ${lesson.topic}${where}. In this lesson you will learn to: ${lesson.objectives
             .map((o) => o.replace(/\.$/, ""))
             .join("; ")}. Say next to begin. ${n >= 2 ? `${warmupOffer(n)} ` : ""}You can ask me a question at any time.`;
         }
         case "section": {
           const sec = lesson.sections[step.index];
           const tip = step.index === 0 ? " Say next to continue, or ask me anything." : "";
-          return `${withStop(sec.title)} ${sec.narration}${tip}`;
+          return `Section ${step.index + 1} of ${lesson.sections.length}: ${withStop(sec.title)} ${sec.narration}${tip}`;
         }
         case "check": {
           const q = currentQuestion(step, lesson);
@@ -243,7 +253,7 @@ export function useLearningSession(
         }
       }
     },
-    [lesson],
+    [catalog, lesson],
   );
 
   // "Your turn" cue: played once VaaNi has finished asking a question (or at
@@ -423,6 +433,7 @@ export function useLearningSession(
   const begin = useCallback(
     (step: LessonStep, opts: { fresh: boolean; prefix?: string }) => {
       setSummary(null);
+      keepUndo(null);
       const base = sRef.current;
       update(() => ({
         ...base,
@@ -438,7 +449,7 @@ export function useLearningSession(
       lastBreakMs.current = null;
       present(step, { prefix: opts.prefix });
     },
-    [present, saved, update],
+    [keepUndo, present, saved, update],
   );
 
   // ---------- warm-up (pretest) ----------
@@ -617,16 +628,23 @@ export function useLearningSession(
   );
 
   // Refresher answers count towards the earlier lesson (mastery + revision box).
-  const saveRepair = useCallback(async (r: Refresher, correct: boolean, misconceptionId?: string) => {
-    try {
-      const repo = getProgressRepository();
-      const sid = getStudentId();
-      const now = new Date().toISOString();
-      const rec = (await repo.get(r.lessonId, sid)) ?? newProgress(r.lessonId, sid, now);
-      await repo.save(applyRevisionResult(rec, r.conceptId, { correct, misconceptionId }, now));
-    } catch {
-      /* storage unavailable: the refresher still works */
-    }
+  // Saves are queued: each one reads the record the previous one wrote, so
+  // quick answers can't overwrite each other.
+  const saveQueue = useRef<Promise<void>>(Promise.resolve());
+  const saveRepair = useCallback((r: Refresher, correct: boolean, misconceptionId?: string) => {
+    const run = async () => {
+      try {
+        const repo = getProgressRepository();
+        const sid = getStudentId();
+        const now = new Date().toISOString();
+        const rec = (await repo.get(r.lessonId, sid)) ?? newProgress(r.lessonId, sid, now);
+        await repo.save(applyRevisionResult(rec, r.conceptId, { correct, misconceptionId }, now));
+      } catch {
+        /* storage unavailable: the refresher still works */
+      }
+    };
+    saveQueue.current = saveQueue.current.then(run);
+    return saveQueue.current;
   }, []);
 
   const repairAnswer = useCallback(
@@ -782,6 +800,7 @@ export function useLearningSession(
         say(r.feedback);
         return;
       }
+      keepUndo(st);
       const hintUsed = (st.hints[q.id] ?? 0) > 0;
       const concepts = recordAttempt(st.concepts, q.conceptId, {
         correct: r.correct,
@@ -844,7 +863,7 @@ export function useLearningSession(
       }
       advance({ queue: true });
     },
-    [advance, appVoiceOn, conceptTitle, cue, goTo, lesson, refreshers, say, setOffer, update],
+    [advance, appVoiceOn, conceptTitle, cue, goTo, keepUndo, lesson, refreshers, say, setOffer, update],
   );
 
   const skip = useCallback(() => {
@@ -852,6 +871,7 @@ export function useLearningSession(
     const st = sRef.current;
     const q = currentQuestion(st.step, lesson);
     if (!q) return advance();
+    keepUndo(st);
     update((p) => ({
       ...p,
       concepts: recordAttempt(p.concepts, q.conceptId, { correct: false, at: new Date().toISOString() }),
@@ -860,7 +880,7 @@ export function useLearningSession(
     }));
     say(`No problem. ${q.explanation}`, { tone: "notice" });
     advance({ queue: true });
-  }, [advance, lesson, repairCommand, say, update]);
+  }, [advance, keepUndo, lesson, repairCommand, say, update]);
 
   const hint = useCallback(() => {
     if (repairCommand("hint")) return;
@@ -910,10 +930,11 @@ export function useLearningSession(
 
   const back = useCallback(() => {
     if (repairCommand("back")) return;
+    keepUndo(null);
     const prev = previousStep(sRef.current.step, lesson);
     if (!prev) return say("This is the start of the lesson. Say next to begin.");
     goTo(prev, { prefix: "Going back. " });
-  }, [goTo, lesson, repairCommand, say]);
+  }, [goTo, keepUndo, lesson, repairCommand, say]);
 
   const whereAmI = useCallback(() => {
     if (repairCommand("where")) return;
@@ -941,6 +962,7 @@ export function useLearningSession(
 
   const more = useCallback(() => {
     if (repairCommand("more")) return;
+    keepUndo(null);
     const st = sRef.current;
     // From the summary, practise the weakest concept.
     const weakest =
@@ -948,7 +970,22 @@ export function useLearningSession(
     const step = morePractice(st.step, lesson, newSeed(), weakest);
     if (!step) return say("I don't have extra practice for this part yet.");
     goTo(step, { prefix: "Here's a new one. " });
-  }, [goTo, lesson, repairCommand, say]);
+  }, [goTo, keepUndo, lesson, repairCommand, say]);
+
+  const undo = useCallback(() => {
+    if (repairRef.current || warmRef.current) {
+      return say("Undo works on lesson questions. Say go back to leave this first.");
+    }
+    const snap = undoRef.current;
+    if (!snap) return say("There's no answer to undo right now.");
+    keepUndo(null);
+    setOffer(null);
+    pendingAnswer.current = null;
+    tutor.abort();
+    update((p) => ({ ...snap, entries: p.entries, started: true }));
+    cue("notice");
+    present(snap.step, { prefix: "Undone. Your last answer doesn't count. " });
+  }, [cue, keepUndo, present, say, setOffer, tutor, update]);
 
   const repeat = useCallback(() => {
     const text = lastSpoken.current || stepText(sRef.current.step, sRef.current);
@@ -1020,10 +1057,13 @@ export function useLearningSession(
         case "skip":
           return skip();
         case "next":
-          return isAnswering(st.step) ? skip() : advance();
+          if (isAnswering(st.step)) return skip();
+          keepUndo(null);
+          return advance();
         case "repeat":
           return repeat();
         case "quiz":
+          keepUndo(null);
           return st.step.kind === "quiz" ? undefined : goTo(gotoQuiz(lesson));
         case "stop":
           return stop();
@@ -1059,6 +1099,8 @@ export function useLearningSession(
           return more();
         case "basics":
           return basics();
+        case "undo":
+          return undo();
         case "warmup":
           return st.step.kind === "welcome"
             ? startWarmup()
@@ -1074,6 +1116,7 @@ export function useLearningSession(
       cue,
       goTo,
       hint,
+      keepUndo,
       lesson,
       more,
       readQuestion,
@@ -1090,6 +1133,7 @@ export function useLearningSession(
       startRepair,
       startWarmup,
       stop,
+      undo,
       voice,
       warmAnswer,
       whereAmI,
@@ -1140,8 +1184,8 @@ export function useLearningSession(
   }, [begin]);
   const resume = useCallback(() => {
     if (!saved) return startFresh();
-    begin(saved.position, { fresh: false, prefix: "Welcome back. Let's continue. " });
-  }, [begin, saved, startFresh]);
+    begin(saved.position, { fresh: false, prefix: `Welcome back to ${lesson.topic}. Let's continue. ` });
+  }, [begin, lesson.topic, saved, startFresh]);
   const reviseConcept = useCallback(
     (conceptId: string) => {
       const index = lesson.sections.findIndex((x) => x.conceptId === conceptId);
@@ -1179,7 +1223,9 @@ export function useLearningSession(
         return goTo(o.then, { prefix: "Okay, let's carry on. " });
       }
       if (repairCommand("next")) return;
-      return isAnswering(sRef.current.step) ? skip() : advance();
+      if (isAnswering(sRef.current.step)) return skip();
+      keepUndo(null);
+      return advance();
     },
     repeat,
     simplify: () => void runTutor("simplify"),
@@ -1187,6 +1233,7 @@ export function useLearningSession(
     hint,
     quiz: () => {
       if (repairCommand("quiz")) return;
+      keepUndo(null);
       setOffer(null);
       goTo(gotoQuiz(lesson));
     },
@@ -1204,6 +1251,8 @@ export function useLearningSession(
     more,
     basics,
     startWarmup,
+    undo,
+    canUndo: canUndo && !repair && !warm,
     acceptRefresher: () => {
       const o = offerRef.current;
       if (o) startRepair(o.r, o.then, true);

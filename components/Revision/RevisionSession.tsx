@@ -59,6 +59,7 @@ export function RevisionSession({
   const lastSpoken = useRef("");
   const pending = useRef<string | null>(null);
   const turnPending = useRef(false);
+  const saveQueue = useRef<Promise<void>>(Promise.resolve());
   const st = useRef({ items, index, results });
   useEffect(() => {
     settingsRef.current = settings;
@@ -137,6 +138,7 @@ export function RevisionSession({
     const right = all.filter(Boolean).length;
     let when = "";
     try {
+      await saveQueue.current;
       const now = new Date().toISOString();
       const rows = await getProgressRepository().list(getStudentId());
       const n = nextDue(catalog, rows, now);
@@ -150,7 +152,7 @@ export function RevisionSession({
     setTimeout(() => headingRef.current?.focus(), 0);
   };
 
-  const grade = async (text: string, skipped = false) => {
+  const grade = (text: string, skipped = false) => {
     const { items: its, index: i, results: rs } = st.current;
     const item = its[i];
     if (!item) return;
@@ -168,14 +170,18 @@ export function RevisionSession({
         tone: "incorrect",
       });
     }
-    // Save: mastery and the Leitner box.
-    try {
-      const repo = getProgressRepository();
-      const rec = await repo.get(item.card.lessonId, getStudentId());
-      if (rec) await repo.save(applyRevisionResult(rec, item.card.conceptId, { correct, misconceptionId: r?.misconceptionId }, new Date().toISOString()));
-    } catch {
-      /* keep going even if storage fails */
-    }
+    // Save mastery and the Leitner box. Queued, so quick answers on two ideas
+    // from the same lesson can't overwrite each other.
+    const misconceptionId = r?.misconceptionId;
+    saveQueue.current = saveQueue.current.then(async () => {
+      try {
+        const repo = getProgressRepository();
+        const rec = await repo.get(item.card.lessonId, getStudentId());
+        if (rec) await repo.save(applyRevisionResult(rec, item.card.conceptId, { correct, misconceptionId }, new Date().toISOString()));
+      } catch {
+        /* keep going even if storage fails */
+      }
+    });
     const all = [...rs, correct];
     setResults(all);
     st.current = { ...st.current, results: all, index: i + 1 };

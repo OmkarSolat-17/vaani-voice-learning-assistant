@@ -57,3 +57,11 @@ describe("shortcut keys", () => {
     expect(sanitizeSettings({ shortcutKeys: "ctrl" }).shortcutKeys).toBe("alt-shift");
   });
 });
+
+describe("announcePages", () => {
+  it("is on by default and can be turned off", () => {
+    expect(DEFAULT_SETTINGS.announcePages).toBe(true);
+    expect(sanitizeSettings({ announcePages: false }).announcePages).toBe(false);
+    expect(sanitizeSettings({ announcePages: "yes" }).announcePages).toBe(true);
+  });
+});

@@ -34,6 +34,8 @@ export interface Settings {
   shortcutKeys: ShortcutKeys;
   /** Experimental: start listening automatically after VaaNi finishes speaking. */
   handsFree: boolean;
+  /** Say where you are (and what's next) when a page opens. */
+  announcePages: boolean;
   theme: Theme;
   textSize: TextSize;
   /** Finished or skipped the first-run audio tour. */
@@ -51,6 +53,7 @@ export const DEFAULT_SETTINGS: Settings = {
   shortcuts: true,
   shortcutKeys: "alt-shift",
   handsFree: false,
+  announcePages: true,
   theme: "light",
   textSize: "normal",
   onboarded: false,
@@ -100,6 +103,7 @@ export function sanitizeSettings(raw: unknown): Settings {
     shortcuts: bool(r.shortcuts, d.shortcuts),
     shortcutKeys: oneOf(r.shortcutKeys, ["alt-shift", "single"] as const, d.shortcutKeys),
     handsFree: bool(r.handsFree, d.handsFree),
+    announcePages: bool(r.announcePages, d.announcePages),
     theme: oneOf(r.theme, ["light", "dark", "contrast"] as const, d.theme),
     textSize: oneOf(r.textSize, ["normal", "large", "xlarge"] as const, d.textSize),
     onboarded: bool(r.onboarded, d.onboarded),

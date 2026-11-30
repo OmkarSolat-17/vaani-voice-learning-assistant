@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { isLikelyQuestion, matchCommand, parseCommand, parseConfirmation } from "@/lib/tutor/commands";
+import { COMMAND_HELP, isLikelyQuestion, matchCommand, parseCommand, parseConfirmation } from "@/lib/tutor/commands";
 
 describe("parseCommand (lesson mode)", () => {
   it.each([
@@ -107,6 +107,16 @@ describe("parseConfirmation", () => {
     ["25", null],
   ])("%s -> %s", (text, want) => {
     expect(parseConfirmation(text)).toBe(want);
+  });
+});
+
+describe("undo", () => {
+  it.each(["undo", "undo that", "undo my answer", "take that back", "that's not what I said", "I didn't say that"])("%s", (said) => {
+    expect(parseCommand(said, { answering: true }).kind).toBe("undo");
+    expect(parseCommand(said, { answering: false }).kind).toBe("undo");
+  });
+  it("is listed in the spoken help", () => {
+    expect(COMMAND_HELP).toMatch(/undo/);
   });
 });
 
