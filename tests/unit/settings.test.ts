@@ -49,3 +49,11 @@ describe("volume", () => {
     expect(sanitizeSettings({ volume: "loud" }).volume).toBe(1);
   });
 });
+
+describe("shortcut keys", () => {
+  it("defaults to the screen-reader-safe Alt+Shift scheme", () => {
+    expect(DEFAULT_SETTINGS.shortcutKeys).toBe("alt-shift");
+    expect(sanitizeSettings({ shortcutKeys: "single" }).shortcutKeys).toBe("single");
+    expect(sanitizeSettings({ shortcutKeys: "ctrl" }).shortcutKeys).toBe("alt-shift");
+  });
+});

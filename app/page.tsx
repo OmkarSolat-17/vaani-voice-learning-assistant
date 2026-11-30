@@ -62,8 +62,9 @@ export default function Home() {
             understood.
           </li>
           <li>
-            Say <strong>simplify</strong>, <strong>example</strong>, <strong>repeat</strong>, <strong>hint</strong> or{" "}
-            <strong>quiz me</strong>. Press <span className="kbd">?</span> in a lesson for keyboard shortcuts.
+            Say <strong>simplify</strong>, <strong>example</strong>, <strong>repeat</strong>, <strong>go back</strong>,{" "}
+            <strong>where am I</strong> or <strong>quiz me</strong>. Press <span className="kbd">Alt+Shift+?</span> in a
+            lesson for keyboard shortcuts.
           </li>
           <li>
             Using a screen reader? Turn on screen-reader mode in{" "}

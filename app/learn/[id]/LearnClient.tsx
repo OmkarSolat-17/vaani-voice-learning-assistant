@@ -8,7 +8,7 @@ import { currentQuestion, isAnswering, phaseLabel } from "@/lib/learning/flow";
 import { describeMastery, emptyMastery, lessonMastery } from "@/lib/learning/mastery";
 import type { LessonMeta } from "@/lib/learning/recommend";
 import { useShortcuts } from "@/lib/a11y/useShortcuts";
-import { SHORTCUTS } from "@/lib/a11y/shortcuts";
+import { SHORTCUTS, ariaShortcut, shortcutLabel } from "@/lib/a11y/shortcuts";
 import { VoiceStatus, type VoiceState } from "@/components/Learn/VoiceStatus";
 import { TranscriptLog } from "@/components/Learn/TranscriptLog";
 import { AnswerInput } from "@/components/Learn/AnswerInput";
@@ -26,25 +26,32 @@ export function LearnClient({ lesson, catalog }: { lesson: Lesson; catalog: Less
   const section = step.kind === "section" ? lesson.sections[step.index] : undefined;
   const mastery = lessonMastery(lesson, session.concepts);
   const micAvailable = voice.sttSupported === true;
+  const keys = settings.shortcuts ? settings.shortcutKeys : null;
 
-  useShortcuts(started && settings.shortcuts, {
-    toggleMic: micAvailable ? session.toggleMic : undefined,
-    stop: session.stop,
-    next: session.next,
-    repeat: session.repeat,
-    simplify: session.simplify,
-    example: session.example,
-    hint: session.hint,
-    pauseResume: session.pauseResume,
-    quiz: session.quiz,
-    faster: session.faster,
-    slower: session.slower,
-    focusInput: () => inputRef.current?.focus(),
-    help: () => {
-      helpRef.current?.showModal();
-      session.help();
+  useShortcuts(
+    started && settings.shortcuts,
+    {
+      toggleMic: micAvailable ? session.toggleMic : undefined,
+      stop: session.stop,
+      next: session.next,
+      repeat: session.repeat,
+      simplify: session.simplify,
+      example: session.example,
+      hint: session.hint,
+      pauseResume: session.pauseResume,
+      quiz: session.quiz,
+      faster: session.faster,
+      slower: session.slower,
+      back: session.back,
+      where: session.whereAmI,
+      focusInput: () => inputRef.current?.focus(),
+      help: () => {
+        helpRef.current?.showModal();
+        session.help();
+      },
     },
-  });
+    settings.shortcutKeys,
+  );
 
   // Stop speaking / listening when leaving the page.
   const stopRef = useRef(session.stop);
@@ -197,6 +204,11 @@ export function LearnClient({ lesson, catalog }: { lesson: Lesson; catalog: Less
             micAvailable={micAvailable}
             onSubmit={(t) => session.handleInput(t, "typed")}
             onToggleMic={session.toggleMic}
+            onPushToTalk={(down) => {
+              if (down && !voice.listening) voice.startListening();
+              else if (!down && voice.listening) voice.stopListening();
+            }}
+            micShortcut={keys ? ariaShortcut("toggleMic", keys) : undefined}
             inputRef={inputRef}
           />
 
@@ -217,6 +229,9 @@ export function LearnClient({ lesson, catalog }: { lesson: Lesson; catalog: Less
             onQuiz={session.quiz}
             onSlower={session.slower}
             onFaster={session.faster}
+            onBack={session.back}
+            onWhere={session.whereAmI}
+            keys={keys}
           />
 
           <TranscriptLog entries={session.entries} />
@@ -237,7 +252,7 @@ export function LearnClient({ lesson, catalog }: { lesson: Lesson; catalog: Less
 
           {settings.shortcuts ? (
             <p className="text-sm text-muted">
-              Tip: press <span className="kbd">?</span> for keyboard shortcuts.
+              Tip: press <span className="kbd">{shortcutLabel("help", settings.shortcutKeys)}</span> for keyboard shortcuts.
             </p>
           ) : null}
         </>
@@ -252,18 +267,23 @@ export function LearnClient({ lesson, catalog }: { lesson: Lesson; catalog: Less
         <h2 id="help-title" className="text-xl font-semibold">
           Keyboard shortcuts
         </h2>
-        <p className="text-muted">Shortcuts don&apos;t work while you are typing in the text box (except Escape).</p>
+        <p className="text-muted">
+          {settings.shortcutKeys === "alt-shift"
+            ? "Hold Alt and Shift with a letter. These work with NVDA, JAWS and VoiceOver, even while you type in the answer box."
+            : "Single keys. They don't work while you are typing in the text box (except Escape)."}{" "}
+          In the empty answer box, hold Space to talk.
+        </p>
         <dl className="mt-3 grid grid-cols-[auto_1fr] gap-x-4 gap-y-1">
           {SHORTCUTS.map((s) => (
             <div key={s.action} className="contents">
               <dt>
-                <span className="kbd">{s.keys[0] === "Escape" ? "Esc" : s.keys[0].toUpperCase()}</span>
+                <span className="kbd">{shortcutLabel(s.action, settings.shortcutKeys)}</span>
               </dt>
               <dd>{s.label}</dd>
             </div>
           ))}
         </dl>
-        <p className="mt-3">You can also say or type: next, repeat, simplify, example, hint, skip, quiz me, slower, faster.</p>
+        <p className="mt-3">You can also say or type: next, go back, where am I, repeat, read the question, spell it, simplify, example, hint, skip, quiz me, slower, faster, louder, quieter.</p>
         <form method="dialog" className="mt-4">
           <button className="btn btn-primary" autoFocus>
             Close

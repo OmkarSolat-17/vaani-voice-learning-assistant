@@ -484,7 +484,7 @@ export function useLearningSession(lesson: Lesson, catalog: LessonMeta[]) {
   }, [goTo, lesson, say]);
 
   const whereAmI = useCallback(() => {
-    say(orientationText(sRef.current.step, lesson, catalog), { log: false });
+    say(orientationText(sRef.current.step, lesson, catalog), { tone: "notice" });
   }, [catalog, lesson, say]);
 
   const readQuestion = useCallback(() => {
@@ -497,7 +497,7 @@ export function useLearningSession(lesson: Lesson, catalog: LessonMeta[]) {
     const q = currentQuestion(sRef.current.step, lesson);
     const source = q?.prompt ?? lastSpoken.current;
     if (!/\d/.test(source)) return say("There are no numbers to spell out here.", { log: false });
-    say(spellOut(source), { log: false });
+    say(spellOut(source), { tone: "notice" });
   }, [lesson, say]);
 
   // Misheard-answer confirmation: a wrong-sounding answer waits here until
@@ -567,7 +567,11 @@ export function useLearningSession(lesson: Lesson, catalog: LessonMeta[]) {
           return voice.resumeSpeech();
         case "help": {
           const now = contextHelp(st.step);
-          return say(source === "typed" ? `${now} ${COMMAND_HELP} ${shortcutHelpText()}` : `${now} ${COMMAND_HELP}`);
+          return say(
+            source === "typed"
+              ? `${now} ${COMMAND_HELP} ${shortcutHelpText(settingsRef.current.shortcutKeys)}`
+              : `${now} ${COMMAND_HELP}`,
+          );
         }
         case "slower":
           return setRate(-0.1);
@@ -706,7 +710,8 @@ export function useLearningSession(lesson: Lesson, catalog: LessonMeta[]) {
     slower: () => setRate(-0.1),
     faster: () => setRate(0.1),
     toggleMic: () => (voice.listening ? voice.stopListening() : voice.startListening()),
-    help: () => say(`${contextHelp(sRef.current.step)} ${COMMAND_HELP} ${shortcutHelpText()}`),
+    help: () =>
+      say(`${contextHelp(sRef.current.step)} ${COMMAND_HELP} ${shortcutHelpText(settingsRef.current.shortcutKeys)}`),
     back,
     whereAmI,
     readQuestion,

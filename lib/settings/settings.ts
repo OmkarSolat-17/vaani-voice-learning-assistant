@@ -7,6 +7,7 @@ export const SETTINGS_STORAGE_KEY = "vaani-settings";
 
 export type Theme = "light" | "dark" | "contrast";
 export type TextSize = "normal" | "large" | "xlarge";
+export type ShortcutKeys = "alt-shift" | "single";
 
 export interface Settings {
   /** Speech recognition + synthesis language (BCP-47). */
@@ -27,8 +28,10 @@ export interface Settings {
   earcons: boolean;
   /** Vibration feedback on supported phones. */
   haptics: boolean;
-  /** Single-key shortcuts (M, R, S…). Can be turned off (WCAG 2.1.4). */
+  /** Keyboard shortcuts on/off (WCAG 2.1.4). */
   shortcuts: boolean;
+  /** Alt+Shift chords (screen-reader safe, default) or bare letters. */
+  shortcutKeys: ShortcutKeys;
   /** Experimental: start listening automatically after VaaNi finishes speaking. */
   handsFree: boolean;
   theme: Theme;
@@ -44,6 +47,7 @@ export const DEFAULT_SETTINGS: Settings = {
   earcons: true,
   haptics: true,
   shortcuts: true,
+  shortcutKeys: "alt-shift",
   handsFree: false,
   theme: "light",
   textSize: "normal",
@@ -91,6 +95,7 @@ export function sanitizeSettings(raw: unknown): Settings {
     earcons: bool(r.earcons, d.earcons),
     haptics: bool(r.haptics, d.haptics),
     shortcuts: bool(r.shortcuts, d.shortcuts),
+    shortcutKeys: oneOf(r.shortcutKeys, ["alt-shift", "single"] as const, d.shortcutKeys),
     handsFree: bool(r.handsFree, d.handsFree),
     theme: oneOf(r.theme, ["light", "dark", "contrast"] as const, d.theme),
     textSize: oneOf(r.textSize, ["normal", "large", "xlarge"] as const, d.textSize),

@@ -69,15 +69,22 @@ def main():
         expect(transcript(page).locator("li").filter(has_text="Correct").first).to_be_visible()
         print("ok  typed answer evaluated: incorrect -> hint -> correct")
 
-        # 7. shortcut: N for next (focus outside the text box). The concept
-        #    ends here, so VaaNi asks a second, end-of-concept check first.
-        page.get_by_role("heading", level=1).click()
-        page.keyboard.press("n")
+        # 7. shortcut: Alt+Shift+N for next (the screen-reader-safe default;
+        #    works even with focus in the answer box). The concept ends here,
+        #    so VaaNi asks a second, end-of-concept check first.
+        page.get_by_test_id("answer-input").focus()
+        page.keyboard.press("n")  # a bare letter is just typing, never a command
+        expect(page.get_by_test_id("answer-input")).to_have_value("n")
+        page.get_by_test_id("answer-input").fill("")
+        page.keyboard.press("Alt+Shift+KeyN")
         expect(page.get_by_test_id("question-prompt")).to_contain_text("60 of them are girls")
-        print("ok  keyboard shortcut N -> end-of-concept check")
+        print("ok  keyboard shortcut Alt+Shift+N -> end-of-concept check (bare N ignored)")
         say(page, "sixty")
         expect(page.get_by_role("heading", name="Section 2 of 4", exact=False)).to_be_visible()
         print("ok  spoken-style number 'sixty' accepted, moved to section 2")
+        say(page, "where am I")
+        expect(transcript(page).locator("li").filter(has_text="Section 2 of 4:").last).to_be_visible()
+        print("ok  'where am I' gives spoken orientation")
         expect(page.get_by_text("What percent means: Learning", exact=False)).to_be_visible()
         print("ok  mastery shown as text ('Learning')")
 

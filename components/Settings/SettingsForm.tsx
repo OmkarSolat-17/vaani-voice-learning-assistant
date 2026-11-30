@@ -207,11 +207,41 @@ export function SettingsForm() {
           onChange={(v) => set({ haptics: v })}
         />
         <Toggle
-          label="Single-key keyboard shortcuts"
-          description="M to talk, N for next, R to repeat, and more. Turn off if they clash with your assistive technology."
+          label="Keyboard shortcuts"
+          description="Talk, next, repeat, go back and more from the keyboard. Turn off if they clash with your assistive technology."
           checked={s.shortcuts}
           onChange={(v) => set({ shortcuts: v })}
         />
+        {s.shortcuts ? (
+          <fieldset className="flex flex-col gap-2">
+            <legend className="font-semibold">Shortcut keys</legend>
+            <label className="flex items-start gap-2">
+              <input
+                type="radio"
+                name="shortcutKeys"
+                value="alt-shift"
+                checked={s.shortcutKeys === "alt-shift"}
+                onChange={() => set({ shortcutKeys: "alt-shift" }, "Alt Shift shortcuts.")}
+                className="mt-1"
+              />
+              <span>
+                Alt + Shift + letter (recommended with a screen reader). Alt+Shift+M to talk, Alt+Shift+N for next. Works
+                in NVDA and JAWS browse mode and while typing.
+              </span>
+            </label>
+            <label className="flex items-start gap-2">
+              <input
+                type="radio"
+                name="shortcutKeys"
+                value="single"
+                checked={s.shortcutKeys === "single"}
+                onChange={() => set({ shortcutKeys: "single" }, "Single-key shortcuts.")}
+                className="mt-1"
+              />
+              <span>Single letters. M to talk, N for next. Fastest without a screen reader.</span>
+            </label>
+          </fieldset>
+        ) : null}
         <Toggle
           label="Hands-free listening (experimental)"
           description="Start listening automatically after VaaNi finishes speaking. Works best with headphones."
