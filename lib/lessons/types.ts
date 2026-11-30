@@ -5,4 +5,4 @@ import type { LessonV2, Question, Section } from "./schema";
 export type Lesson = LessonV2;
 export type LessonSection = Section;
 export type QuizQuestion = Question;
-export type { Concept, Faq, Misconception, Question } from "./schema";
+export type { Concept, Faq, Misconception, Question, Section } from "./schema";
