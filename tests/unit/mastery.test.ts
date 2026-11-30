@@ -72,3 +72,22 @@ describe("mastery engine", () => {
     expect(describeMastery(emptyMastery("x"))).toBe("Not started yet.");
   });
 });
+
+describe("recovery is not revision", () => {
+  it("wrong then right-with-hint stays 'learning'", () => {
+    let m = emptyMastery("c");
+    m = applyAttempt(m, { correct: false });
+    m = applyAttempt(m, { correct: true, hintUsed: true });
+    expect(m.status).toBe("learning");
+  });
+
+  it("weak after three tries with a wrong last answer needs revision", () => {
+    let m = emptyMastery("c");
+    m = applyAttempt(m, { correct: true, hintUsed: true });
+    m = applyAttempt(m, { correct: false });
+    m = applyAttempt(m, { correct: true, hintUsed: true });
+    m = applyAttempt(m, { correct: false });
+    expect(m.score).toBeLessThan(40);
+    expect(m.status).toBe("needs-revision");
+  });
+});

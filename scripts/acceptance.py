@@ -1,0 +1,109 @@
+"""End-to-end acceptance walk-through (keyboard only, no microphone, no AI key).
+
+open -> percentages -> listen -> ask "why" -> simpler explanation ->
+answer a verification question by typing -> feedback -> close -> resume.
+
+Usage: start the app (`LLM_PROVIDER=offline npm start`), then
+    pip install playwright && python -m playwright install chromium
+    python scripts/acceptance.py [base_url]
+"""
+
+import sys
+
+from playwright.sync_api import expect, sync_playwright
+
+BASE = sys.argv[1] if len(sys.argv) > 1 else "http://localhost:3000"
+
+
+def say(page, text):
+    """Type into the single input, exactly as a keyboard user would."""
+    box = page.get_by_test_id("answer-input")
+    box.fill(text)
+    box.press("Enter")
+
+
+def transcript(page):
+    return page.get_by_test_id("transcript")
+
+
+def main():
+    with sync_playwright() as p:
+        browser = p.chromium.launch()
+        ctx = browser.new_context()
+        page = ctx.new_page()
+        errors = []
+        page.on("pageerror", lambda e: errors.append(str(e)))
+
+        # 1. open, Continue Learning card is shown
+        page.goto(BASE + "/")
+        expect(page.get_by_test_id("continue-card")).to_contain_text("Fractions and Decimals")
+        print("ok  home: Continue Learning recommends the first lesson in the path")
+
+        # 2. choose percentages from the lesson list (keyboard-reachable link)
+        page.get_by_role("link", name="Percentages").first.click()
+        expect(page.get_by_role("heading", level=1)).to_have_text("Understanding Percentages")
+        page.get_by_role("button", name="Start lesson").click()
+        expect(page.get_by_role("heading", name="Introduction")).to_be_visible()
+        print("ok  lesson started (welcome + objectives)")
+
+        # 3. listen: next -> first section
+        say(page, "next")
+        expect(page.get_by_role("heading", name="Section 1 of 4: What is a percentage?")).to_be_visible()
+        print("ok  'next' moves to section 1")
+
+        # 4. ask why -> grounded answer + verification question
+        say(page, "why do we divide by 100?")
+        expect(transcript(page)).to_contain_text("hundred", ignore_case=True)
+        expect(page.get_by_test_id("question-prompt")).to_contain_text("40 percent mean")
+        print("ok  'why' question answered from the lesson, followed by a verification check")
+
+        # 5. ask for a simpler explanation
+        say(page, "explain it more simply")
+        expect(transcript(page).locator("li").filter(has_text="VaaNi").last).not_to_be_empty()
+        print("ok  'simplify' gives a simpler explanation")
+
+        # 6. wrong answer -> hint, then right answer -> feedback
+        say(page, "4")
+        expect(transcript(page)).to_contain_text("Not quite")
+        say(page, "40 out of 100")
+        expect(transcript(page).locator("li").filter(has_text="Correct").first).to_be_visible()
+        print("ok  typed answer evaluated: incorrect -> hint -> correct")
+
+        # 7. shortcut: N for next (focus outside the text box)
+        page.get_by_role("heading", level=1).click()
+        page.keyboard.press("n")
+        expect(page.get_by_role("heading", name="Section 2 of 4", exact=False)).to_be_visible()
+        print("ok  keyboard shortcut N")
+
+        # mastery text is visible
+        expect(page.get_by_role("heading", name="Your understanding", exact=False)).to_be_visible()
+
+        # 8. close and come back -> resume the saved concept
+        page.wait_for_timeout(500)
+        page.goto(BASE + "/learn/math-percentages")
+        resume = page.get_by_role("button", name="Continue: Section 2 of 4", exact=False)
+        expect(resume).to_be_visible()
+        resume.click()
+        expect(page.get_by_role("heading", name="Section 2 of 4", exact=False)).to_be_visible()
+        print("ok  resumed at the saved concept after reload")
+
+        # 9. progress page shows titles and mastery in words
+        page.goto(BASE + "/progress")
+        expect(page.get_by_test_id("progress-overview")).to_contain_text("mastered")
+        expect(page.get_by_role("heading", name="Understanding Percentages")).to_be_visible()
+        expect(page.get_by_text("What percent means", exact=False).first).to_be_visible()
+        print("ok  progress page shows lesson and concept titles")
+
+        # 10. home recommendation now continues percentages
+        page.goto(BASE + "/")
+        expect(page.get_by_test_id("continue-card")).to_contain_text("Percentages")
+        print("ok  home recommends continuing Percentages")
+
+        if errors:
+            raise SystemExit("page errors: " + "; ".join(errors))
+        browser.close()
+        print("\nACCEPTANCE PASSED")
+
+
+if __name__ == "__main__":
+    main()

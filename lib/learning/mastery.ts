@@ -56,7 +56,12 @@ export function emptyMastery(conceptId: string): ConceptMastery {
 
 export function statusOf(m: Omit<ConceptMastery, "status">): MasteryStatus {
   if (m.attempts === 0) return "new";
-  if (m.wrongStreak >= 2 || (m.attempts >= 2 && m.score < SCORING.revisionBelow)) return "needs-revision";
+  // Two wrong in a row, or still weak after several tries and the latest
+  // answer was wrong. Recovering with a hint (wrong -> right) is "learning",
+  // not "needs revision": the student just showed they can do it.
+  if (m.wrongStreak >= 2) return "needs-revision";
+  if (m.attempts >= SCORING.minAttemptsForMastery && m.score < SCORING.revisionBelow && m.streak === 0)
+    return "needs-revision";
   if (m.score >= SCORING.masteredAt && m.attempts >= SCORING.minAttemptsForMastery && m.streak >= 1)
     return "mastered";
   return "learning";
