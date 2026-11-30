@@ -6,7 +6,6 @@ import { useAnnouncer } from "@/components/AccessibleUI/Announcer";
 import { VoiceControls } from "@/components/VoiceControls/VoiceControls";
 import { useVoice } from "@/lib/speech/useVoice";
 import { useTutor } from "@/lib/tutor/useTutor";
-import { buildSystemPrompt } from "@/lib/tutor/prompts";
 import { parseCommand } from "@/lib/tutor/commands";
 import { evaluateAnswer } from "@/lib/quiz/evaluate";
 import { getProgressRepository, getStudentId } from "@/lib/progress/store";
@@ -20,7 +19,7 @@ import { startFlow, nextStep, gotoQuiz, phaseLabel, type LessonStep } from "@/li
 export function LearnClient({ lesson }: { lesson: Lesson }) {
   const announce = useAnnouncer();
   const voice = useVoice(announce);
-  const tutor = useTutor(buildSystemPrompt(lesson));
+  const tutor = useTutor(lesson);
   const [step, setStep] = useState<LessonStep>({ kind: "welcome" });
   const [scores, setScores] = useState<{ questionId: string; correct: boolean }[]>([]);
   const [started, setStarted] = useState(false);
@@ -150,7 +149,7 @@ export function LearnClient({ lesson }: { lesson: Lesson }) {
           voice.cancelSpeech();
           break;
         case "simplify":
-          await tutor.simplify(speakChunk);
+          await tutor.ask("simplify", {}, speakChunk);
           flushTts();
           break;
         case "next":
@@ -160,7 +159,7 @@ export function LearnClient({ lesson }: { lesson: Lesson }) {
           if (step.kind === "quiz") {
             await answerQuiz(cmd.text);
           } else {
-            await tutor.ask(cmd.text, speakChunk);
+            await tutor.ask("ask", { text: cmd.text }, speakChunk);
             flushTts();
           }
           break;
@@ -234,7 +233,7 @@ export function LearnClient({ lesson }: { lesson: Lesson }) {
             onInterrupt={voice.cancelSpeech}
             onRepeat={() => presentStep(step)}
             onSimplify={async () => {
-              await tutor.simplify(speakChunk);
+              await tutor.ask("simplify", {}, speakChunk);
               flushTts();
             }}
           />

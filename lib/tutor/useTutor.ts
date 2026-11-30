@@ -1,65 +1,114 @@
 "use client";
 
 import { useCallback, useRef, useState } from "react";
-import type { TutorMessage } from "@/lib/tutor/client";
+import type { Lesson } from "@/lib/lessons/types";
+import { offlineAnswer } from "./offline";
+import type { ResponseKind, TutorMode } from "./prompts";
+import { createEventDecoder, type TutorSource } from "./protocol";
 
-// Client-side tutor session: keeps the conversation history and streams the
-// assistant's reply from the /api/tutor route (which holds the LLM key).
-// `onToken` is called for each streamed chunk so the UI can feed it to TTS.
-export function useTutor(initialSystem: TutorMessage) {
-  const [messages, setMessages] = useState<TutorMessage[]>([initialSystem]);
+export interface TutorReply {
+  text: string;
+  kind: ResponseKind;
+  source: TutorSource;
+  notice?: string;
+}
+
+interface Turn {
+  role: "user" | "assistant";
+  content: string;
+}
+
+// Client side of the tutor. Streams structured events from /api/tutor and
+// hands text chunks to the caller (for sentence-by-sentence TTS). Supports
+// interruption (abort) and falls back to the on-device offline tutor if the
+// network or server is unavailable — the lesson never dead-ends.
+export function useTutor(lesson: Lesson) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const lastAssistant = useRef("");
+  const history = useRef<Turn[]>([]);
+  const controller = useRef<AbortController | null>(null);
+
+  const abort = useCallback(() => {
+    controller.current?.abort();
+    controller.current = null;
+    setBusy(false);
+  }, []);
 
   const ask = useCallback(
-    async (text: string, onToken: (t: string) => void) => {
-      setError(null);
-      const next = [...messages, { role: "user" as const, content: text }];
-      setMessages(next);
+    async (
+      mode: TutorMode,
+      opts: { text?: string; conceptId?: string },
+      onText: (chunk: string) => void,
+    ): Promise<TutorReply | null> => {
+      controller.current?.abort();
+      const ac = new AbortController();
+      controller.current = ac;
       setBusy(true);
+      setError(null);
+
+      const remember = (reply: TutorReply) => {
+        if (opts.text) history.current.push({ role: "user", content: opts.text });
+        history.current.push({ role: "assistant", content: reply.text });
+        history.current = history.current.slice(-6);
+      };
+
       try {
         const res = await fetch("/api/tutor", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ messages: next }),
+          signal: ac.signal,
+          body: JSON.stringify({ lessonId: lesson.id, mode, ...opts, history: history.current }),
         });
         if (!res.ok || !res.body) {
-          const detail = await res.text().catch(() => "");
-          throw new Error(detail || `Request failed (${res.status})`);
+          const detail = await res.json().catch(() => null);
+          throw new Error((detail as { error?: string } | null)?.error ?? `Tutor request failed (${res.status}).`);
         }
         const reader = res.body.getReader();
         const decoder = new TextDecoder();
-        let acc = "";
-        while (true) {
+        const decode = createEventDecoder();
+        const reply: TutorReply = { text: "", kind: "explanation", source: "llm" };
+        let finished = false;
+        while (!finished) {
           const { done, value } = await reader.read();
-          if (done) break;
-          const chunk = decoder.decode(value, { stream: true });
-          acc += chunk;
-          onToken(chunk);
+          const events = decode(done ? "" : decoder.decode(value, { stream: true }), done);
+          for (const ev of events) {
+            if (ev.type === "meta") {
+              reply.kind = ev.kind;
+              reply.source = ev.source;
+              if (ev.notice) {
+                reply.notice = ev.notice;
+                onText(ev.notice + " ");
+              }
+            } else if (ev.type === "text") {
+              reply.text += ev.text;
+              onText(ev.text);
+            } else if (ev.type === "error") {
+              setError(ev.message);
+            }
+          }
+          if (done) finished = true;
         }
-        lastAssistant.current = acc;
-        setMessages([...next, { role: "assistant" as const, content: acc }]);
+        remember(reply);
+        return reply;
       } catch (e) {
-        setError(e instanceof Error ? e.message : "Tutor error");
+        if (ac.signal.aborted) return null;
+        // Network down / server error: answer on-device from the lesson.
+        const a = offlineAnswer(lesson, { mode, ...opts });
+        const notice = "I can't reach the server, so I'm answering from the lesson.";
+        setError(e instanceof Error ? e.message : "Tutor unavailable.");
+        onText(`${notice} ${a.text}`);
+        const reply: TutorReply = { text: a.text, kind: a.kind, source: "offline", notice };
+        remember(reply);
+        return reply;
       } finally {
-        setBusy(false);
+        if (controller.current === ac) {
+          controller.current = null;
+          setBusy(false);
+        }
       }
     },
-    [messages],
+    [lesson],
   );
 
-  const repeat = useCallback(() => lastAssistant.current, []);
-
-  const simplify = useCallback(
-    async (onToken: (t: string) => void) => {
-      return ask(
-        "Please explain that again, more simply, using an everyday example a school student would understand.",
-        onToken,
-      );
-    },
-    [ask],
-  );
-
-  return { ask, repeat, simplify, busy, error };
+  return { ask, abort, busy, error };
 }
