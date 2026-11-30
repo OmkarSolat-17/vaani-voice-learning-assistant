@@ -67,7 +67,7 @@ pushed by an AI coding agent under the author `VaaNi Dev <dev@vaani.local>`.
 | Curriculum | 4 NCERT-aligned lessons, zod schema, every answer tested | | teacher review | Teacher review checklist in CURRICULUM.md |
 | UI | home with Continue Learning, lesson list, player, tutor transcript, voice state, quiz, progress & revision, settings | | | |
 | Accessibility | landmarks, focus, live regions, shortcuts, screen-reader mode, themes, text sizes; axe 0 violations | | **real screen-reader testing** | See ACCESSIBILITY.md |
-| Privacy | local-only progress, no audio stored, server-side keys | | privacy policy page | Add before public launch |
+| Privacy | local-only progress, VaaNi stores no audio, server-side keys, honest voice-privacy notice | browser STT sends audio to Google/Microsoft (disclosed) | privacy policy page, on-device STT | Prefer on-device recognition where available; add a policy page |
 | i18n | catalogue + fallback (home page) | Hindi UI strings; other pages inline English | Hindi lessons | Move remaining strings into the catalogue |
 
 ## 5. Commit history

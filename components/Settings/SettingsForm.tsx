@@ -6,6 +6,7 @@ import { useSettings } from "@/lib/settings/useSettings";
 import { DEFAULT_SETTINGS, RATE_MAX, RATE_MIN, SUPPORTED_LANGS, type Settings } from "@/lib/settings/settings";
 import { BrowserTtsEngine } from "@/lib/speech/adapters/browserTts";
 import { playEarcon } from "@/lib/audio/earcons";
+import { VOICE_PRIVACY_DETAILS } from "@/lib/privacy/notice";
 
 function Toggle({
   label,
@@ -217,6 +218,17 @@ export function SettingsForm() {
           ]}
           onChange={(v) => set({ textSize: v }, `Text size: ${v === "xlarge" ? "extra large" : v}.`)}
         />
+      </section>
+
+      <section id="privacy" aria-labelledby="privacy-heading" className="card flex flex-col gap-2">
+        <h2 id="privacy-heading" className="text-xl font-semibold">
+          Voice and privacy
+        </h2>
+        <ul className="ml-5 list-disc space-y-1">
+          {VOICE_PRIVACY_DETAILS.map((d) => (
+            <li key={d}>{d}</li>
+          ))}
+        </ul>
       </section>
 
       <p>

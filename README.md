@@ -134,8 +134,11 @@ What was tested automatically and what still needs human testing is listed hones
 
 ## Privacy and responsible AI
 
-- No accounts. Progress lives only in the browser (IndexedDB). No audio is recorded or
-  stored — speech recognition runs in the browser and only the text is used.
+- No accounts. Progress lives only in the browser (IndexedDB). VaaNi never records,
+  uploads or stores audio. **Note:** speech recognition is done by the browser; in Chrome
+  and Edge the Web Speech API sends the audio to Google/Microsoft to transcribe it, and
+  VaaNi only receives the text. Typing avoids this entirely. (Earlier versions of this
+  README wrongly said audio never left the device.)
 - The tutor API accepts a strict schema (unknown fields and `system` roles are
   rejected), limits length, rate-limits per client, wraps student text in
   `<student>` tags treated as data, and keeps replies short, kind and age-appropriate.

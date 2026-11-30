@@ -5,6 +5,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { useAnnouncer } from "@/components/AccessibleUI/Announcer";
 import { describeMastery, emptyMastery, lessonMastery } from "@/lib/learning/mastery";
 import { recommendNext, type LessonMeta } from "@/lib/learning/recommend";
+import { PRIVACY_SHORT } from "@/lib/privacy/notice";
 import { getProgressRepository, getStudentId, type LessonProgress } from "@/lib/progress/store";
 
 // Progress as plain, accessible text: a summary sentence, then one section
@@ -161,7 +162,7 @@ export function ProgressDashboard({ catalog }: { catalog: LessonMeta[] }) {
             <h2 id="data-heading" className="text-xl font-semibold">
               Your data
             </h2>
-            <p>Progress is stored only in this browser on this device. No voice recordings are ever stored.</p>
+            <p>{PRIVACY_SHORT}</p>
             {confirming ? (
               <div role="group" aria-label="Confirm clearing progress" className="flex flex-wrap items-center gap-2">
                 <p className="font-semibold">Clear all progress? This cannot be undone.</p>

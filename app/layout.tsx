@@ -4,6 +4,7 @@ import "./globals.css";
 import { AnnouncerProvider } from "@/components/AccessibleUI/Announcer";
 import { SiteHeader } from "@/components/Layout/SiteHeader";
 import { SETTINGS_STORAGE_KEY } from "@/lib/settings/settings";
+import { PRIVACY_SHORT } from "@/lib/privacy/notice";
 
 export const metadata: Metadata = {
   title: "VaaNi — Voice Learning Companion",
@@ -41,8 +42,11 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           </main>
           <footer className="mx-auto max-w-4xl px-4 pb-10 text-sm text-muted">
             <p>
-              Privacy: VaaNi keeps your progress only on this device. No account, no audio recordings stored.
-              Lesson content is a draft awaiting teacher review.
+              Privacy: {PRIVACY_SHORT}{" "}
+              <a href="/settings#privacy" className="link">
+                Details
+              </a>
+              . Lesson content is a draft awaiting teacher review.
             </p>
           </footer>
         </AnnouncerProvider>
