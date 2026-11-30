@@ -2,6 +2,7 @@ import Link from "next/link";
 import { listLessons } from "@/lib/lessons/loader";
 import { toLessonMeta } from "@/lib/learning/recommend";
 import { ContinueLearning } from "@/components/Home/ContinueLearning";
+import { AudioTour } from "@/components/Onboarding/AudioTour";
 import { strings } from "@/lib/i18n/strings";
 
 export default function Home() {
@@ -16,6 +17,8 @@ export default function Home() {
         <p className="text-xl font-semibold text-accent">{strings.tagline}</p>
         <p className="max-w-2xl text-lg text-muted">{strings.intro}</p>
       </header>
+
+      <AudioTour />
 
       <ContinueLearning catalog={catalog} />
 

@@ -1,6 +1,7 @@
 "use client";
 
 import { useId } from "react";
+import { useRouter } from "next/navigation";
 import { useAnnouncer } from "@/components/AccessibleUI/Announcer";
 import { useSettings } from "@/lib/settings/useSettings";
 import {
@@ -94,6 +95,7 @@ export function SettingsForm() {
   const [s, update] = useSettings();
   const announce = useAnnouncer();
 
+  const router = useRouter();
   const set = (patch: Partial<Settings>, message?: string) => {
     update(patch);
     if (message) announce(message);
@@ -287,8 +289,22 @@ export function SettingsForm() {
         </ul>
       </section>
 
-      <p>
-        <button type="button" className="btn" onClick={() => set(DEFAULT_SETTINGS, "Settings reset to defaults.")}>
+      <p className="flex flex-wrap gap-2">
+        <button
+          type="button"
+          className="btn"
+          onClick={() => {
+            set({ onboarded: false }, "Opening the audio tour.");
+            router.push("/");
+          }}
+        >
+          Replay the audio tour
+        </button>
+        <button
+          type="button"
+          className="btn"
+          onClick={() => set({ ...DEFAULT_SETTINGS, onboarded: s.onboarded }, "Settings reset to defaults.")}
+        >
           Reset to defaults
         </button>
       </p>

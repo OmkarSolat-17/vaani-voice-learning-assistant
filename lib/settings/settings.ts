@@ -36,6 +36,8 @@ export interface Settings {
   handsFree: boolean;
   theme: Theme;
   textSize: TextSize;
+  /** Finished or skipped the first-run audio tour. */
+  onboarded: boolean;
 }
 
 export const DEFAULT_SETTINGS: Settings = {
@@ -51,6 +53,7 @@ export const DEFAULT_SETTINGS: Settings = {
   handsFree: false,
   theme: "light",
   textSize: "normal",
+  onboarded: false,
 };
 
 export const SUPPORTED_LANGS: { code: string; label: string; experimental?: boolean }[] = [
@@ -99,5 +102,6 @@ export function sanitizeSettings(raw: unknown): Settings {
     handsFree: bool(r.handsFree, d.handsFree),
     theme: oneOf(r.theme, ["light", "dark", "contrast"] as const, d.theme),
     textSize: oneOf(r.textSize, ["normal", "large", "xlarge"] as const, d.textSize),
+    onboarded: bool(r.onboarded, d.onboarded),
   };
 }

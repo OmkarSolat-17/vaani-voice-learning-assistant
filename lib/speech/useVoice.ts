@@ -104,7 +104,7 @@ export function useVoice(announce: Announce, options: VoiceOptions = {}) {
         },
         onError: (e) => {
           setListening(false);
-          const friendly = friendlySpeechError(e.message);
+          const friendly = friendlySpeechError(e.message, typeof navigator === "undefined" ? "" : navigator.userAgent);
           if (!friendly.show) return;
           setError(friendly.message);
           announce(friendly.message, { assertive: true });
