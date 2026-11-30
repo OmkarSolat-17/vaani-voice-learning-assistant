@@ -1,288 +1,370 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import Link from "next/link";
+import { useEffect, useRef } from "react";
 import type { Lesson } from "@/lib/lessons/types";
-import { useAnnouncer } from "@/components/AccessibleUI/Announcer";
+import { useLearningSession } from "@/lib/learning/useLearningSession";
+import { currentQuestion, isAnswering, phaseLabel } from "@/lib/learning/flow";
+import { describeMastery, emptyMastery, lessonMastery } from "@/lib/learning/mastery";
+import type { LessonMeta } from "@/lib/learning/recommend";
+import { useShortcuts } from "@/lib/a11y/useShortcuts";
+import { SHORTCUTS } from "@/lib/a11y/shortcuts";
+import { VoiceStatus, type VoiceState } from "@/components/Learn/VoiceStatus";
+import { TranscriptLog } from "@/components/Learn/TranscriptLog";
+import { AnswerInput } from "@/components/Learn/AnswerInput";
 import { VoiceControls } from "@/components/VoiceControls/VoiceControls";
-import { useVoice } from "@/lib/speech/useVoice";
-import { useTutor } from "@/lib/tutor/useTutor";
-import { parseCommand } from "@/lib/tutor/commands";
-import { evaluateAnswer } from "@/lib/quiz/evaluate";
-import { getProgressRepository, getStudentId } from "@/lib/progress/store";
-import { newProgress } from "@/lib/progress/model";
-import { takeSentences } from "@/lib/speech/sentences";
-import { startFlow, nextStep, gotoQuiz, phaseLabel, type LessonStep } from "@/lib/lessons/flow";
 
-// Phase 3/4 lesson view: walks the student through the lesson step by step and
-// runs an interactive spoken quiz, all by voice. On-screen controls remain an
-// accessible fallback.
-export function LearnClient({ lesson }: { lesson: Lesson }) {
-  const announce = useAnnouncer();
-  const voice = useVoice(announce);
-  const tutor = useTutor(lesson);
-  const [step, setStep] = useState<LessonStep>({ kind: "welcome" });
-  const [scores, setScores] = useState<{ questionId: string; correct: boolean }[]>([]);
-  const [started, setStarted] = useState(false);
-  const ttsBuffer = useRef("");
-  const lastHandled = useRef("");
+export function LearnClient({ lesson, catalog }: { lesson: Lesson; catalog: LessonMeta[] }) {
+  const session = useLearningSession(lesson, catalog);
+  const { step, started, voice, tutor, settings, summary } = session;
+  const inputRef = useRef<HTMLInputElement>(null);
+  const helpRef = useRef<HTMLDialogElement>(null);
+  const phaseRef = useRef<HTMLHeadingElement>(null);
 
-  const welcome = `Welcome to ${lesson.topic}. Let's learn it section by section. Say next to continue, or ask me a question anytime.`;
+  const answering = isAnswering(step);
+  const question = currentQuestion(step, lesson);
+  const section = step.kind === "section" ? lesson.sections[step.index] : undefined;
+  const mastery = lessonMastery(lesson, session.concepts);
+  const micAvailable = voice.sttSupported === true;
 
-  // Stream tokens into TTS one sentence at a time for a natural, low-latency feel.
-  const speakChunk = useCallback(
-    (chunk: string) => {
-      ttsBuffer.current += chunk;
-      const { sentences, rest } = takeSentences(ttsBuffer.current);
-      sentences.forEach((sentence) => voice.speak(sentence, { queue: true }));
-      ttsBuffer.current = rest;
+  useShortcuts(started && settings.shortcuts, {
+    toggleMic: micAvailable ? session.toggleMic : undefined,
+    stop: session.stop,
+    next: session.next,
+    repeat: session.repeat,
+    simplify: session.simplify,
+    example: session.example,
+    hint: session.hint,
+    pauseResume: session.pauseResume,
+    quiz: session.quiz,
+    faster: session.faster,
+    slower: session.slower,
+    focusInput: () => inputRef.current?.focus(),
+    help: () => {
+      helpRef.current?.showModal();
+      session.help();
     },
-    [voice],
-  );
+  });
 
-  const flushTts = useCallback(() => {
-    const rest = ttsBuffer.current.trim();
-    if (rest) voice.speak(rest, { queue: true });
-    ttsBuffer.current = "";
-  }, [voice]);
-
-  // Persist lesson completion (sections done + quiz scores) to IndexedDB.
-  const saveProgress = useCallback(
-    (finalScores: { questionId: string; correct: boolean }[]) => {
-      const now = new Date().toISOString();
-      getProgressRepository()
-        .save({
-          ...newProgress(lesson.id, getStudentId(), now),
-          position: { kind: "summary" },
-          completed: true,
-          completedSections: lesson.sections.map((s) => s.id),
-          quizScores: finalScores,
-        })
-        .then(() => announce("Your progress has been saved."))
-        .catch(() => announce("Could not save progress on this device."));
-    },
-    [lesson, announce],
-  );
-
-  // Speak the content for the current step.
-  const presentStep = useCallback(
-    (s: LessonStep) => {
-      switch (s.kind) {
-        case "welcome":
-          voice.speak(welcome);
-          break;
-        case "section": {
-          const sec = lesson.sections[s.index];
-          voice.speak(`${sec.title}. ${sec.narration}`);
-          announce(`Section ${s.index + 1} of ${lesson.sections.length}: ${sec.title}`);
-          break;
-        }
-        case "practice": {
-          const p = lesson.practice?.[s.index];
-          voice.speak(`Practice. ${p?.prompt ?? ""} Try it, then tell me your answer or ask for help.`);
-          break;
-        }
-        case "quiz": {
-          const q = lesson.quiz[s.index];
-          voice.speak(`Question ${s.index + 1} of ${lesson.quiz.length}. ${q?.prompt ?? ""}`);
-          announce(`Question ${s.index + 1} of ${lesson.quiz.length}`);
-          break;
-        }
-        case "summary": {
-          const correct = scores.filter((x) => x.correct).length;
-          voice.speak(
-            `That's the end of the lesson. You answered ${correct} out of ${lesson.quiz.length} quiz questions correctly. Well done!`,
-          );
-          break;
-        }
-      }
-    },
-    [voice, announce, lesson, welcome, scores],
-  );
-
-  // Evaluate a spoken quiz answer, give feedback, and advance.
-  const answerQuiz = useCallback(
-    async (text: string) => {
-      if (step.kind !== "quiz") return;
-      const q = lesson.quiz[step.index];
-      if (!q) return;
-      const res = evaluateAnswer(q, text);
-      const newScores = [...scores, { questionId: q.id, correct: res.correct }];
-      setScores(newScores);
-      voice.speak(res.feedback);
-      const nxt = nextStep(step, lesson);
-      setStep(nxt);
-      if (nxt.kind === "summary") {
-        const correct = newScores.filter((x) => x.correct).length;
-        voice.speak(
-          `That's the end of the lesson. You answered ${correct} out of ${lesson.quiz.length} quiz questions correctly. Well done!`,
-        );
-        announce(`Lesson complete: ${correct} of ${lesson.quiz.length} correct.`);
-        saveProgress(newScores);
-      } else {
-        presentStep(nxt);
-      }
-    },
-    [lesson, step, scores, voice, presentStep, announce, saveProgress],
-  );
-
-  const advance = useCallback(() => {
-    const nxt = nextStep(step, lesson);
-    setStep(nxt);
-    presentStep(nxt);
-  }, [step, lesson, presentStep]);
-
-  const handleFinal = useCallback(
-    async (transcript: string) => {
-      const cmd = parseCommand(transcript);
-      switch (cmd.kind) {
-        case "repeat":
-          presentStep(step);
-          break;
-        case "quiz":
-          if (step.kind !== "quiz") {
-            const nxt = gotoQuiz();
-            setStep(nxt);
-            presentStep(nxt);
-          }
-          break;
-        case "stop":
-          voice.cancelSpeech();
-          break;
-        case "simplify":
-          await tutor.ask("simplify", {}, speakChunk);
-          flushTts();
-          break;
-        case "next":
-          advance();
-          break;
-        case "question":
-          if (step.kind === "quiz") {
-            await answerQuiz(cmd.text);
-          } else {
-            await tutor.ask("ask", { text: cmd.text }, speakChunk);
-            flushTts();
-          }
-          break;
-      }
-    },
-    [step, voice, tutor, presentStep, advance, answerQuiz, speakChunk, flushTts],
-  );
-
-  // Route finalized speech to the flow / tutor (no echo loop).
+  // Stop speaking / listening when leaving the page.
+  const stopRef = useRef(session.stop);
   useEffect(() => {
-    if (voice.finalTranscript && voice.finalTranscript !== lastHandled.current) {
-      lastHandled.current = voice.finalTranscript;
-      void handleFinal(voice.finalTranscript);
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [voice.finalTranscript]);
+    stopRef.current = session.stop;
+  });
+  useEffect(() => () => stopRef.current(), []);
 
-  const startLesson = () => {
-    setStarted(true);
-    setScores([]);
-    const first = startFlow();
-    setStep(first);
-    presentStep(first);
-  };
+  // Move focus to the new phase heading only for big transitions (not every
+  // answer), so keyboard users keep their place in the input.
+  const phaseKey = `${step.kind}`;
+  useEffect(() => {
+    if (started && (phaseKey === "summary" || phaseKey === "quiz")) phaseRef.current?.focus();
+  }, [phaseKey, started]);
 
-  const correctCount = scores.filter((s) => s.correct).length;
+  const state: VoiceState = voice.listening
+    ? "listening"
+    : tutor.busy
+      ? "thinking"
+      : voice.paused
+        ? "paused"
+        : voice.speaking
+          ? "speaking"
+          : "ready";
+
+  const progressPct = (() => {
+    const total = lesson.sections.length + lesson.practice.length + lesson.quiz.length;
+    const done =
+      step.kind === "welcome"
+        ? 0
+        : step.kind === "section"
+          ? step.index
+          : step.kind === "practice"
+            ? lesson.sections.length + step.index
+            : step.kind === "quiz"
+              ? lesson.sections.length + lesson.practice.length + step.index
+              : step.kind === "summary"
+                ? total
+                : step.returnTo.kind === "section"
+                  ? step.returnTo.index + 1
+                  : lesson.sections.length;
+    return Math.round((done / Math.max(total, 1)) * 100);
+  })();
 
   return (
-    <>
-      {voice.supported === false && (
-        <p role="alert" className="mb-4 rounded bg-amber-100 p-3 text-amber-900">
-          Speech recognition or synthesis is not supported in this browser. Try Chrome or Edge.
-        </p>
-      )}
-      {tutor.error && (
-        <p role="alert" className="mb-4 rounded bg-red-100 p-3 text-red-900">
-          Tutor not available: {tutor.error}
-        </p>
-      )}
-      {voice.error && !tutor.error && (
-        <p role="alert" className="mb-4 rounded bg-red-100 p-3 text-red-900">
-          {voice.error}
-        </p>
-      )}
+    <div className="flex flex-col gap-5">
+      <nav aria-label="Breadcrumb" className="text-sm">
+        <Link href="/" className="link">
+          All lessons
+        </Link>
+        <span aria-hidden="true"> / </span>
+        <span>{lesson.topic}</span>
+      </nav>
 
-      <h1 className="text-2xl font-bold">
-        {lesson.subject}: {lesson.topic}
-      </h1>
-      <p className="mt-1 text-sm text-slate-500">Classes {lesson.classLevel}</p>
+      <header className="flex flex-col gap-1">
+        <p className="text-sm font-semibold uppercase tracking-wide text-muted">
+          {lesson.subject} · Class {lesson.classLevel} · about {lesson.estimatedMinutes} minutes
+        </p>
+        <h1 className="text-3xl font-bold">{lesson.topic}</h1>
+      </header>
+
+      {!session.persistent ? (
+        <p role="status" className="card border-warn bg-warn-soft">
+          This browser is not letting VaaNi save progress (private browsing or storage blocked). You can still learn, but
+          your place will not be remembered after you close the page.
+        </p>
+      ) : null}
+
+      {voice.sttSupported === false ? (
+        <p className="card bg-accent-soft">
+          Voice input isn&apos;t available in this browser, so type your questions and answers instead — everything works
+          with the keyboard. For voice, try Chrome or Edge.
+        </p>
+      ) : null}
+      {voice.error ? (
+        <div role="alert" className="card flex flex-wrap items-center gap-3 border-bad bg-bad-soft">
+          <p className="flex-1">{voice.error}</p>
+          <button type="button" className="btn" onClick={voice.clearError}>
+            Dismiss
+          </button>
+        </div>
+      ) : null}
+      {tutor.error ? (
+        <p role="status" className="card border-warn bg-warn-soft">
+          {tutor.error}
+        </p>
+      ) : null}
 
       {!started ? (
-        <button
-          type="button"
-          onClick={startLesson}
-          className="mt-6 rounded bg-blue-600 px-4 py-2 font-medium text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-300"
-        >
-          Start lesson
-        </button>
+        <StartPanel
+          lesson={lesson}
+          loaded={session.loaded}
+          hasSaved={!!session.saved && !session.saved.completed}
+          savedLabel={session.saved ? phaseLabel(session.saved.position, lesson) : ""}
+          onStart={session.startFresh}
+          onResume={session.resume}
+          screenReaderMode={settings.screenReaderMode}
+          prerequisites={lesson.prerequisites.map((id) => catalog.find((l) => l.id === id)?.topic ?? id)}
+        />
       ) : (
-        <div className="mt-6">
-          <p className="font-semibold" aria-live="off">
-            {phaseLabel(step, lesson)}
-            {lesson.quiz.length > 0 && `  •  Score: ${correctCount}/${lesson.quiz.length}`}
-          </p>
-          <VoiceControls
-            answering={step.kind === "quiz"}
-            speaking={voice.speaking}
-            paused={voice.paused}
-            disabled={voice.supported === false || tutor.busy}
-            rate={1}
-            showQuiz={step.kind !== "quiz"}
-            onNext={advance}
-            onRepeat={() => presentStep(step)}
-            onSimplify={async () => {
-              await tutor.ask("simplify", {}, speakChunk);
-              flushTts();
-            }}
-            onExample={() => undefined}
-            onHint={() => undefined}
-            onPauseResume={voice.paused ? voice.resumeSpeech : voice.pauseSpeech}
-            onStop={voice.cancelSpeech}
-            onQuiz={() => undefined}
-            onSlower={() => undefined}
-            onFaster={() => undefined}
-          />
-          <p className="mt-3 text-sm text-slate-600" aria-live="off">
-            {voice.listening
-              ? "Listening…"
-              : voice.speaking
-                ? "Speaking…"
-                : tutor.busy
-                  ? "Thinking…"
-                  : "Ready."}
-          </p>
-          {voice.transcript && (
-            <p className="mt-2 rounded bg-white p-3 text-slate-800">
-              <span className="font-semibold">You said:</span> {voice.transcript}
-            </p>
-          )}
-        </div>
-      )}
-
-      <section className="mt-8" aria-label="Lesson content">
-        <h2 className="text-lg font-semibold">Content</h2>
-        <ol className="mt-4 space-y-4">
-          {lesson.sections.map((s, i) => (
-            <li
-              key={s.id}
-              className={`rounded bg-white p-4 shadow-sm ${step.kind === "section" && step.index === i ? "ring-2 ring-blue-500" : ""}`}
+        <>
+          <section aria-labelledby="phase-heading" className="card flex flex-col gap-3">
+            <div className="flex flex-wrap items-baseline justify-between gap-2">
+              <h2 id="phase-heading" ref={phaseRef} tabIndex={-1} className="text-xl font-semibold">
+                {phaseLabel(step, lesson)}
+              </h2>
+              <p className="text-sm text-muted">{progressPct}% through the lesson</p>
+            </div>
+            <div
+              role="progressbar"
+              aria-label="Lesson progress"
+              aria-valuenow={progressPct}
+              aria-valuemin={0}
+              aria-valuemax={100}
+              className="h-2 overflow-hidden rounded-full bg-line"
             >
-              <h3 className="font-semibold">{s.title}</h3>
-              <p className="mt-1 text-slate-700">{s.narration}</p>
-              {s.examples && s.examples.length > 0 && (
-                <ul className="mt-2 list-disc pl-5 text-slate-600">
-                  {s.examples.map((ex, i) => (
-                    <li key={i}>{ex}</li>
+              <div className="h-full rounded-full bg-accent" style={{ width: `${progressPct}%` }} />
+            </div>
+
+            {step.kind === "welcome" ? (
+              <div>
+                <h3 className="font-semibold">You will learn to</h3>
+                <ul className="ml-5 list-disc">
+                  {lesson.objectives.map((o) => (
+                    <li key={o}>{o}</li>
                   ))}
                 </ul>
-              )}
-            </li>
+              </div>
+            ) : null}
+            {section ? <p className="text-lg leading-relaxed">{section.narration}</p> : null}
+            {question ? (
+              <div className="rounded-lg border-2 border-accent p-4">
+                <p className="text-sm font-semibold text-muted">Question</p>
+                <p className="text-xl font-semibold" data-testid="question-prompt">
+                  {question.prompt}
+                </p>
+                <p className="mt-1 text-sm text-muted">
+                  {question.type === "numeric" ? "Answer with a number — words like “twenty five” work too." : "Answer in a few words."}
+                </p>
+              </div>
+            ) : null}
+            {step.kind === "summary" && summary ? <Summary summary={summary} lesson={lesson} onRevise={session.reviseConcept} /> : null}
+          </section>
+
+          <VoiceStatus state={state} transcript={voice.listening ? voice.transcript : undefined} />
+
+          <AnswerInput
+            answering={answering}
+            listening={voice.listening}
+            micAvailable={micAvailable}
+            onSubmit={(t) => session.handleInput(t, "typed")}
+            onToggleMic={session.toggleMic}
+            inputRef={inputRef}
+          />
+
+          <VoiceControls
+            answering={answering}
+            speaking={voice.speaking || tutor.busy}
+            paused={voice.paused}
+            disabled={step.kind === "summary"}
+            rate={settings.rate}
+            showQuiz={step.kind !== "quiz" && step.kind !== "summary"}
+            onNext={session.next}
+            onRepeat={session.repeat}
+            onSimplify={session.simplify}
+            onExample={session.example}
+            onHint={session.hint}
+            onPauseResume={session.pauseResume}
+            onStop={session.stop}
+            onQuiz={session.quiz}
+            onSlower={session.slower}
+            onFaster={session.faster}
+          />
+
+          <TranscriptLog entries={session.entries} />
+
+          <section aria-labelledby="concepts-heading" className="card">
+            <h2 id="concepts-heading" className="text-lg font-semibold">
+              Your understanding — {mastery.mastered} of {mastery.total} concepts mastered
+            </h2>
+            <ul className="mt-2 flex flex-col gap-1">
+              {lesson.concepts.map((c) => (
+                <li key={c.id}>
+                  <span className="font-semibold">{c.title}:</span>{" "}
+                  {describeMastery(session.concepts[c.id] ?? emptyMastery(c.id))}
+                </li>
+              ))}
+            </ul>
+          </section>
+
+          {settings.shortcuts ? (
+            <p className="text-sm text-muted">
+              Tip: press <span className="kbd">?</span> for keyboard shortcuts.
+            </p>
+          ) : null}
+        </>
+      )}
+
+      <dialog
+        ref={helpRef}
+        aria-labelledby="help-title"
+        className="card m-auto max-w-lg backdrop:bg-black/50"
+        onClose={() => inputRef.current?.focus()}
+      >
+        <h2 id="help-title" className="text-xl font-semibold">
+          Keyboard shortcuts
+        </h2>
+        <p className="text-muted">Shortcuts don&apos;t work while you are typing in the text box (except Escape).</p>
+        <dl className="mt-3 grid grid-cols-[auto_1fr] gap-x-4 gap-y-1">
+          {SHORTCUTS.map((s) => (
+            <div key={s.action} className="contents">
+              <dt>
+                <span className="kbd">{s.keys[0] === "Escape" ? "Esc" : s.keys[0].toUpperCase()}</span>
+              </dt>
+              <dd>{s.label}</dd>
+            </div>
           ))}
-        </ol>
-      </section>
-    </>
+        </dl>
+        <p className="mt-3">You can also say or type: next, repeat, simplify, example, hint, skip, quiz me, slower, faster.</p>
+        <form method="dialog" className="mt-4">
+          <button className="btn btn-primary" autoFocus>
+            Close
+          </button>
+        </form>
+      </dialog>
+    </div>
+  );
+}
+
+function StartPanel(props: {
+  lesson: Lesson;
+  loaded: boolean;
+  hasSaved: boolean;
+  savedLabel: string;
+  screenReaderMode: boolean;
+  prerequisites: string[];
+  onStart: () => void;
+  onResume: () => void;
+}) {
+  const { lesson } = props;
+  return (
+    <section aria-labelledby="start-heading" className="card flex flex-col gap-4">
+      <h2 id="start-heading" className="text-xl font-semibold">
+        {props.hasSaved ? "Welcome back" : "Ready when you are"}
+      </h2>
+      <p>
+        VaaNi will explain {lesson.topic.toLowerCase()} out loud, check your understanding with short questions, and
+        answer anything you ask. Use your voice or the keyboard.
+        {props.screenReaderMode ? " Screen-reader mode is on, so VaaNi will speak through your screen reader." : ""}
+      </p>
+      {props.prerequisites.length ? (
+        <p className="text-sm text-muted">Builds on: {props.prerequisites.join(", ")}.</p>
+      ) : null}
+      <div className="flex flex-wrap gap-3">
+        {props.hasSaved ? (
+          <>
+            <button type="button" className="btn btn-primary btn-lg" onClick={props.onResume} disabled={!props.loaded}>
+              Continue: {props.savedLabel}
+            </button>
+            <button type="button" className="btn btn-lg" onClick={props.onStart} disabled={!props.loaded}>
+              Start from the beginning
+            </button>
+          </>
+        ) : (
+          <button type="button" className="btn btn-primary btn-lg" onClick={props.onStart} disabled={!props.loaded}>
+            Start lesson
+          </button>
+        )}
+      </div>
+      <p className="text-sm text-muted">
+        Starting the lesson turns on VaaNi&apos;s voice. You can stop it any time with the Stop button or the Escape key.
+      </p>
+    </section>
+  );
+}
+
+function Summary({
+  summary,
+  lesson,
+  onRevise,
+}: {
+  summary: NonNullable<ReturnType<typeof useLearningSession>["summary"]>;
+  lesson: Lesson;
+  onRevise: (conceptId: string) => void;
+}) {
+  const weak = lesson.concepts.filter((c) => summary.needsRevision.includes(c.id));
+  const rec = summary.recommendation;
+  return (
+    <div className="flex flex-col gap-3" data-testid="summary">
+      <p className="text-lg">
+        Quiz: <strong>{summary.correct}</strong> of {summary.total} correct. Concepts mastered: {summary.mastered} of{" "}
+        {summary.concepts}.
+      </p>
+      {weak.length ? (
+        <div>
+          <h3 className="font-semibold">Worth revising</h3>
+          <ul className="mt-1 flex flex-wrap gap-2">
+            {weak.map((c) => (
+              <li key={c.id}>
+                <button type="button" className="btn" onClick={() => onRevise(c.id)}>
+                  Revise {c.title}
+                </button>
+              </li>
+            ))}
+          </ul>
+        </div>
+      ) : null}
+      {rec ? (
+        <div className="rounded-lg bg-accent-soft p-3">
+          <p>{rec.reason}</p>
+          {rec.lessonId !== lesson.id ? (
+            <Link href={`/learn/${rec.lessonId}`} className="btn btn-primary mt-2">
+              Go to next lesson
+            </Link>
+          ) : null}
+        </div>
+      ) : null}
+      <Link href="/progress" className="link">
+        See all your progress
+      </Link>
+    </div>
   );
 }

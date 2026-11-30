@@ -1,5 +1,6 @@
 import { notFound } from "next/navigation";
-import { getLesson, listLessonIds } from "@/lib/lessons/loader";
+import { getLesson, listLessonIds, listLessons } from "@/lib/lessons/loader";
+import { toLessonMeta } from "@/lib/learning/recommend";
 import { LearnClient } from "./LearnClient";
 
 // Opt out of Next 16 "instant" route optimization: this page reads dynamic
@@ -20,5 +21,5 @@ export default async function LearnPage({
   const { id } = await params;
   const lesson = getLesson(id);
   if (!lesson) notFound();
-  return <LearnClient lesson={lesson} />;
+  return <LearnClient lesson={lesson} catalog={listLessons().map(toLessonMeta)} />;
 }
