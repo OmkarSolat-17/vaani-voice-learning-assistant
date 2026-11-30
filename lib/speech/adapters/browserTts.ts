@@ -20,10 +20,11 @@ export class BrowserTtsEngine implements TtsEngine {
 
   speak(text: string, opts?: TtsOptions, handlers?: TtsHandlers): void {
     if (!this.isSupported() || !this.synth) {
-      handlers?.onError?.(new Error("SpeechSynthesis is not supported in this browser."));
+      handlers?.onError?.(new Error("Speech synthesis is not supported in this browser."));
       return;
     }
-    this.cancel();
+    // Streaming mode queues sentences; single utterances cancel what's playing.
+    if (!opts?.queue) this.synth.cancel();
     const u = new SpeechSynthesisUtterance(text);
     if (opts?.lang) u.lang = opts.lang;
     if (opts?.rate) u.rate = opts.rate;

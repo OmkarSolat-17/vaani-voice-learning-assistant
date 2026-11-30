@@ -76,7 +76,7 @@ export function useVoice(announce: (m: string) => void) {
   }, [announce]);
 
   const speak = useCallback(
-    (text: string, opts?: { rate?: number }) => {
+    (text: string, opts?: { rate?: number; queue?: boolean }) => {
       const tts = ttsRef.current;
       if (!tts || !tts.isSupported()) {
         setError("Speech synthesis is not supported in this browser.");
@@ -87,7 +87,7 @@ export function useVoice(announce: (m: string) => void) {
       announce("Speaking.");
       tts.speak(
         text,
-        { lang: "en-US", rate: opts?.rate ?? 1 },
+        { lang: "en-US", rate: opts?.rate ?? 1, queue: opts?.queue },
         {
           onEnd: () => setSpeaking(false),
           onError: (e) => {

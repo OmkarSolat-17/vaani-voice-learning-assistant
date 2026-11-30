@@ -29,6 +29,9 @@ export interface TtsOptions {
   rate?: number;
   pitch?: number;
   voice?: string;
+  // When true, the utterance is queued after any in-progress speech (used for
+  // streaming token-by-token TTS). When false (default), it cancels first.
+  queue?: boolean;
 }
 
 export interface TtsHandlers {

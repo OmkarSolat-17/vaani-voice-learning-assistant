@@ -10,6 +10,7 @@ interface VoiceControlsProps {
   onStop: () => void;
   onInterrupt: () => void;
   onRepeat: () => void;
+  onSimplify: () => void;
 }
 
 const btn =
@@ -23,14 +24,11 @@ export function VoiceControls({
   onStop,
   onInterrupt,
   onRepeat,
+  onSimplify,
 }: VoiceControlsProps) {
   const announce = useAnnouncer();
   return (
-    <div
-      role="group"
-      aria-label="Voice controls"
-      className="flex flex-wrap gap-3"
-    >
+    <div role="group" aria-label="Voice controls" className="flex flex-wrap gap-3">
       {listening ? (
         <button
           type="button"
@@ -77,6 +75,18 @@ export function VoiceControls({
         disabled={disabled}
       >
         Repeat
+      </button>
+
+      <button
+        type="button"
+        className={btn}
+        onClick={() => {
+          announce("Explain simply.");
+          onSimplify();
+        }}
+        disabled={disabled}
+      >
+        Simplify
       </button>
     </div>
   );
