@@ -11,7 +11,7 @@ the student stopped.
 Everything works **by keyboard and screen reader alone**, even with no microphone, no
 speech recognition and no AI provider.
 
-![status](https://img.shields.io/badge/status-prototype-orange) ![tests](https://img.shields.io/badge/unit%20tests-523%20passing-brightgreen) ![wcag](https://img.shields.io/badge/axe%20WCAG%202.2%20AA-0%20violations-brightgreen) ![license](https://img.shields.io/badge/license-MIT-blue)
+![status](https://img.shields.io/badge/status-prototype-orange) ![tests](https://img.shields.io/badge/unit%20tests-632%20passing-brightgreen) ![wcag](https://img.shields.io/badge/axe%20WCAG%202.2%20AA-0%20violations-brightgreen) ![license](https://img.shields.io/badge/license-MIT-blue)
 
 ---
 
@@ -58,6 +58,17 @@ and runs in CI.
   *divided by ten instead of a hundred*) trigger targeted remediation, then a retry.
 - **Rule-based mastery** per concept (see [docs/MASTERY.md](docs/MASTERY.md)) drives
   "needs revision", the Continue Learning card and the end-of-lesson recommendation.
+- **Endless fresh practice.** 23 seeded question generators (every concept) give new
+  numbers on "more practice", and after a misconception VaaNi asks one more question
+  that can reveal the same mistake. Wrong answers are computed from the misconception
+  itself, so detection works on generated questions too.
+- **Prerequisite repair.** Stuck on an idea (two wrong in a row)? VaaNi offers a
+  three-minute refresher on the earlier idea it builds on (from the prerequisite lesson),
+  then comes back with a new question. "Back to basics" starts one any time.
+- **Warm-up.** Up to four quick questions before a lesson; ideas already known are
+  skipped, and the summary compares warm-up and quiz ("up 55 points").
+- **Daily revision.** Spaced revision (Leitner boxes: 1, 3, 7, 14, 30 days) on the
+  `/revise` page: "You have 3 quick revision questions today. About 2 minutes."
 
 ## Quick start
 
@@ -91,7 +102,7 @@ student. Keys are only ever read on the server.
 | --- | --- |
 | `npm run dev` / `build` / `start` | Next.js dev server / production build / serve |
 | `npm run check` | typecheck + lint (0 warnings) + unit tests |
-| `npm test` | 523 Vitest unit, content and API tests |
+| `npm test` | 632 Vitest unit, content, property and API tests |
 | `npm run e2e` | Keyboard-only acceptance walk-through (needs a running app + Playwright) |
 | `npm run a11y` | axe-core WCAG 2.2 AA scan of every page in all three themes |
 
@@ -108,11 +119,12 @@ Verified by running it — not by the presence of files. Details in
 | Build & CI | typecheck, lint (0 warnings), unit tests, build, e2e + axe job | | | `npm run check && npm run build` locally; CI config |
 | Lesson player | welcome → sections → checks → practice → quiz → summary, resume | | | e2e acceptance |
 | Voice | STT/TTS adapters, sentence streaming, pause/resume, stop, speed, volume, earcons incl. "your turn", recogniser alternatives + misheard-answer confirmation | hands-free mode (experimental) | server-side STT/TTS | unit tests; manual in Chrome |
-| Commands | lesson: next, go back, where am I, repeat, read the question, spell it, simplify, example, hint, skip, quiz me, pause, resume, stop, slower, faster, louder, quieter, help; every other page: continue, open <topic>, list lessons, how am I doing, settings, home | Hindi commands | | parser tests, e2e |
+| Commands | lesson: next, go back, where am I, repeat, read the question, spell it, simplify, example, hint, skip, more practice, back to basics, warm up, quiz me, pause, resume, stop, slower, faster, louder, quieter, help; every other page: continue, revision, open <topic>, list lessons, how am I doing, settings, home | Hindi commands | | parser tests, e2e |
 | Onboarding | one-minute audio tour with mic test, blocked-microphone coach per platform, replay from Settings | | | unit tests, e2e |
 | Tutor | grounded prompts, NDJSON streaming, abort, timeout, rate limit, zod validation, prompt-injection defences, offline fallback | | moderation API | API tests with mocks, curl |
-| Grading | numeric + spoken numbers, fractions, tolerance, accepted phrasings, misconceptions | free-text conceptual answers (keyword-based) | | 71 evaluator + 28 number tests |
-| Mastery & recommendation | per-concept score/status, revision, next-step reasons | spaced repetition | | unit tests, e2e |
+| Grading | numeric + spoken numbers, fractions, tolerance, accepted phrasings, misconceptions | free-text conceptual answers (keyword-based) | | evaluator + number tests; generators property-tested over 150+ seeds each |
+| Practice | 23 generators, more practice, targeted follow-up after misconceptions, warm-up (pretest) with skipping and before/after comparison | | | unit + property tests, e2e |
+| Mastery & recommendation | per-concept score/status, next-step reasons, spaced revision (Leitner) with daily `/revise` session, prerequisite repair via `buildsOn` | | | unit tests, e2e |
 | Progress | IndexedDB v2 with migration from v1, memory fallback + warning, clear data | | cross-device sync | unit tests, e2e reload |
 | Curriculum | 4 lessons (fractions & decimals, percentages, ratio & proportion, profit/loss/discount), zod-validated | | teacher review | schema tests + every answer checked against the evaluator |
 | Accessibility | landmarks, skip link, focus management, live regions, shortcuts, screen-reader mode, themes, text sizes | | | axe (0 violations, 3 themes); **screen-reader testing still needed** |
@@ -184,7 +196,7 @@ docs/                    AUDIT, MASTERY, CURRICULUM, VISION
 1. Real-user testing with NVDA, JAWS, VoiceOver and TalkBack users, and a teacher review
    of all four lessons.
 2. Hindi and Gujarati lessons and commands; Indian-language TTS/STT (e.g. Bhashini).
-3. Spaced-repetition revision queue and a teacher dashboard.
+3. A teacher dashboard (class progress, warm-up vs quiz gains).
 4. PWA / offline install for low-connectivity schools.
 
 ## Licence

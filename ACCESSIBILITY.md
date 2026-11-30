@@ -8,8 +8,8 @@ the problems; VaaNi is not "accessible" until blind students have used it.
 
 | Check | Tool | Result | How to re-run |
 | --- | --- | --- | --- |
-| WCAG 2.0/2.1/2.2 A + AA and best-practice rules on `/`, `/learn/…` (before and during a lesson), `/progress` (empty and with data), `/settings` | axe-core 4 in headless Chromium | **0 violations** in light, dark and high-contrast themes | `npm run a11y` |
-| Full lesson by keyboard only, no microphone, no AI key: audio tour (focus moves per step), Tell VaaNi bar ("how am I doing", "go home", "continue", "open ratios"), start, next, ask "why", simplify, wrong answer → hint → correct, Alt+Shift+N (bare N is just typing), "where am I", reload, resume, progress page; screen-reader mode sends speech to the live region | Playwright | **Passes** (17 checks) | `npm run e2e` |
+| WCAG 2.0/2.1/2.2 A + AA and best-practice rules on `/` (also with revision due), `/learn/…` (before and during a lesson, refresher offered, refresher, warm-up), `/progress` (empty and with data), `/revise` (empty, question, done), `/settings` | axe-core 4 in headless Chromium | **0 violations** in light, dark and high-contrast themes | `npm run a11y` |
+| Full lesson by keyboard only, no microphone, no AI key: audio tour (focus moves per step), Tell VaaNi bar ("how am I doing", "go home", "continue", "open ratios"), start, next, ask "why", simplify, wrong answer → hint → correct, Alt+Shift+N (bare N is just typing), "where am I", "more practice", reload, resume, progress page; daily revision by voice; prerequisite refresher (offer, yes, where am I, skip, back with a new question, "back to basics", "go back"); warm-up (no hints, known idea skipped, before/after comparison); screen-reader mode sends speech to the live region | Playwright | **Passes** (21 checks) | `npm run e2e` |
 | Shortcut rules: Alt+Shift chords by physical key (macOS Option safe), bare letters ignored by default, single-letter scheme never fires while typing, Esc always stops, no duplicates | Vitest | Passes | `npm test` |
 | Misheard-answer confirmation, orientation text, digit-by-digit numbers, mic-permission steps per platform | Vitest | Passes | `npm test` |
 | Friendly messages for every speech-recognition and speech-synthesis error | Vitest | Passes | `npm test` |
@@ -46,6 +46,16 @@ not be reached by keyboard — which was fixed (`scrollable-region-focusable`).
 - **Themes and text size**: light, dark, high contrast (black/yellow); normal, large,
   extra large. Applied before first paint so there is no flash.
 - **Touch targets** at least 44×44 px (WCAG 2.5.8).
+- **Modes always announce themselves**: the refresher, the warm-up and daily revision each
+  move focus to their own heading ("Refresher: What a fraction means", "Warm-up: question
+  1 of 4", "Question 1 of 3"), answer "where am I" with where they are and how to leave,
+  and keep the same commands (hint, skip, read the question, spell it, repeat). "Go back"
+  (Alt+Shift+B) always leaves a refresher or warm-up; Next and Quiz cannot skip lesson
+  content by accident while one is running.
+- **Offers never trap**: a refresher offer is a spoken yes/no with visible Yes / No
+  buttons; anything other than yes carries on with the lesson.
+- **More practice** (say "another one", or Alt+Shift+A) gives a new question on the
+  same idea and returns to the same place without re-reading it.
 
 ## Needs human testing (not done yet)
 

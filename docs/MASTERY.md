@@ -57,9 +57,31 @@ communicated by colour alone.
 Each recommendation carries a sentence that is shown and spoken, e.g. *"Start Ratio and
 Proportion. It builds on Fractions and Decimals, which you have completed."*
 
+## Spaced revision (`lib/learning/revision.ts`)
+
+Every studied concept becomes a revision card in a Leitner box. Intervals: 1, 3, 7, 14
+and 30 days. Right moves the card up a box, wrong sends it back to box 1 (due tomorrow).
+Concepts studied before revision existed start from mastery (mastered → box 2). A
+"needs revision" status from a lesson answer newer than the card's schedule makes it due
+at once. A mastered card overdue by a full interval is shown as "Fading". The daily
+session asks up to 5 cards, urgent first.
+
+## Prerequisite repair (`lib/learning/repair.ts`)
+
+When a concept reaches "needs revision" in a lesson check or practice question (not the
+quiz), and it `buildsOn` an earlier idea, VaaNi offers a refresher once per visit. Refresher
+answers update the earlier lesson's mastery and revision box.
+
+## Warm-up (`lib/learning/pretest.ts`)
+
+Correct warm-up answers count as correct attempts; wrong ones are not recorded (not
+knowing something before the lesson is not a mistake). Concepts answered correctly are
+skipped in the lesson flow. The summary compares the warm-up percentage with the quiz
+percentage when the warm-up came straight before this run.
+
 ## Storage and migration
 
 Progress is stored per lesson as `LessonProgressV2` (exact position, concept mastery,
-quiz results, questions already asked). Version-1 records from the earlier prototype
+quiz results, questions already asked, revision schedule, latest warm-up). Version-1 records from the earlier prototype
 are migrated by `migrateProgress`; unknown or invalid positions fall back safely to the
 start of the lesson (`sanitizeStep`).

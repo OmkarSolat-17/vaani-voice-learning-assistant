@@ -106,3 +106,25 @@ VaaNi alone were fixed first, each verified by unit tests and the e2e walk-throu
 | G5 Single-letter shortcuts collide with NVDA/JAWS | Alt+Shift default, Space push-to-talk |
 | G9 No onboarding; blocked mic = dead end | Audio tour with mic test; per-platform mic coach |
 
+## 7. Adaptive practice batch
+
+| Gap | Fix | Verified by |
+| --- | --- | --- |
+| G6 Tiny question bank (a student runs out after one pass) | 23 seeded generators, one or more per concept; "more practice"; one targeted follow-up after a misconception (never in the quiz, never chained) | property tests over 150–300 seeds per template; e2e |
+| G10 No spaced revision | Leitner boxes (1, 3, 7, 14, 30 days) stored with lesson progress; `/revise` session; home card, voice command, "how am I doing", Progress shows "Revision due" / "Fading" | unit tests; e2e with progress planted in IndexedDB |
+| Stuck on an idea whose roots are in an earlier lesson | `buildsOn` links (checked at build time), a refresher offer after two wrong in a row, "back to basics"; results update the earlier lesson | unit tests; e2e |
+| No pre/post measure; students re-hear what they know | Warm-up: one question per idea, known ideas skipped, summary compares warm-up and quiz; saved as `pretest` | unit tests; e2e |
+
+Bugs the new checks caught before commit:
+
+- Revision never ended: a wrong answer kept the idea "needs revision", which made it due
+  again at once. Now the saved schedule wins unless a newer lesson answer was wrong.
+- A ratio question could say "There are 1 mangoes". Counts are now at least 2, and a
+  property test scans every template for "1" before a plural noun.
+- Next and Quiz (buttons and shortcuts) could skip lesson content during a refresher;
+  they now act on the refresher.
+- The welcome still said "press N" after shortcuts moved to Alt+Shift.
+
+State after this batch: 632 unit tests, 21/21 acceptance checks, axe 0 violations in
+every state listed in ACCESSIBILITY.md, in all three themes.
+

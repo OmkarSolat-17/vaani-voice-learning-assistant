@@ -27,7 +27,10 @@ Validated at build time and in tests by the zod schema in
 [`lib/lessons/schema.ts`](../lib/lessons/schema.ts):
 
 - objectives, prerequisites, estimated time
-- **concepts** — the unit of mastery
+- **concepts** — the unit of mastery, with optional `buildsOn` links
+  (`"lessonId/conceptId"`) to the earlier ideas they depend on. They must point into a
+  prerequisite lesson and name a real concept (checked at build time); VaaNi uses them
+  for the prerequisite refresher.
 - **sections** with narration, a simpler explanation, examples and a worked example,
   each linked to a concept
 - **misconceptions** with a remediation script
@@ -41,6 +44,12 @@ Validated at build time and in tests by the zod schema in
 `tests/unit/content.test.ts` checks that every expected answer is accepted by the real
 evaluator, every misconception answer is detected, every concept has sections and
 checks, and prerequisites form a valid path.
+
+Question generators (`lib/practice/generators.ts`) add fresh questions with new numbers
+for every concept. Their expected answers and misconception answers are computed, and
+`tests/unit/generators.test.ts` checks them against the evaluator over hundreds of seeds,
+along with spoken-text rules (no symbols, no "1" before a plural). Teachers reviewing a
+lesson should also review its templates.
 
 ## Review checklist for teachers
 
