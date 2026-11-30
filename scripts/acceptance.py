@@ -112,6 +112,13 @@ def main():
         say(page, "where am I")
         expect(transcript(page).locator("li").filter(has_text="Section 2 of 4:").last).to_be_visible()
         print("ok  'where am I' gives spoken orientation")
+        say(page, "more practice")
+        expect(page.get_by_text("Extra practice", exact=True).first).to_be_visible()
+        expect(page.get_by_test_id("question-prompt")).not_to_be_empty()
+        say(page, "skip")
+        expect(transcript(page).locator("li").filter(has_text="Say another one for more practice").last).to_be_visible()
+        expect(page.get_by_role("heading", name="Section 2 of 4", exact=False)).to_be_visible()
+        print("ok  'more practice' asks a generated question, then returns to the section")
         expect(page.get_by_text("What percent means: Learning", exact=False)).to_be_visible()
         print("ok  mastery shown as text ('Learning')")
 

@@ -1,4 +1,5 @@
 import type { Lesson, Question } from "@/lib/lessons/types";
+import { generateForMisconception, generateQuestion, isGeneratedId, resolveGenerated } from "@/lib/practice/generators";
 
 // Pure lesson-flow state machine (v2). Drives the adaptive learning loop:
 //
@@ -111,7 +112,7 @@ export function previousStep(step: LessonStep, lesson: Lesson): LessonStep {
       // check goes back to the last section of its concept.
       if (step.adhoc) return step.returnTo;
       {
-        const conceptId = lesson.checks.find((q) => q.id === step.questionId)?.conceptId;
+        const conceptId = findQuestion(lesson, step.questionId)?.conceptId;
         const sec = lesson.sections.findLastIndex((s) => s.conceptId === conceptId);
         return sec >= 0 ? { kind: "section", index: sec } : step.returnTo;
       }
@@ -148,6 +149,49 @@ export function adhocCheck(
   return { kind: "check", questionId: q.id, attempt: 0, returnTo: step, adhoc: true };
 }
 
+/** A check question by id: authored, or generated ("gen-…", rebuilt from its seed). */
+export function findQuestion(lesson: Lesson, id: string): Question | undefined {
+  return lesson.checks.find((q) => q.id === id) ?? resolveGenerated(id, lesson.id);
+}
+
+/** Where to return after an extra question asked from `step`. */
+function baseOf(step: LessonStep): BaseStep {
+  return step.kind === "check" ? step.returnTo : step;
+}
+
+/**
+ * "More practice": a fresh generated question on the concept in hand (or the
+ * given one), returning to where the student was afterwards.
+ */
+export function morePractice(step: LessonStep, lesson: Lesson, seed: number, conceptId?: string): CheckStep | null {
+  const cid = conceptId ?? conceptOf(step, lesson) ?? lesson.concepts[0]?.id;
+  if (!cid) return null;
+  const q = generateQuestion(lesson.id, cid, seed);
+  if (!q) return null;
+  return { kind: "check", questionId: q.id, attempt: 0, returnTo: baseOf(step), adhoc: true };
+}
+
+/**
+ * After a misconception, one more question that can reveal the same mistake,
+ * with new numbers, before moving on to `then`. Never chains generated
+ * follow-ups, and never during the quiz.
+ */
+export function targetedFollowUp(
+  step: LessonStep,
+  lesson: Lesson,
+  questionId: string,
+  misconceptionId: string,
+  then: LessonStep,
+  seed: number,
+): CheckStep | null {
+  if (step.kind === "quiz" || isGeneratedId(questionId)) return null;
+  const q = findQuestion(lesson, questionId) ?? currentQuestion(step, lesson);
+  if (!q) return null;
+  const gen = generateForMisconception(lesson.id, q.conceptId, misconceptionId, seed);
+  if (!gen) return null;
+  return { kind: "check", questionId: gen.id, attempt: 0, returnTo: baseOf(then), adhoc: false };
+}
+
 export function gotoQuiz(lesson: Lesson): LessonStep {
   return firstQuiz(lesson);
 }
@@ -155,7 +199,7 @@ export function gotoQuiz(lesson: Lesson): LessonStep {
 export function currentQuestion(step: LessonStep, lesson: Lesson): Question | undefined {
   switch (step.kind) {
     case "check":
-      return lesson.checks.find((q) => q.id === step.questionId);
+      return findQuestion(lesson, step.questionId);
     case "practice":
       return lesson.practice[step.index];
     case "quiz":
@@ -190,7 +234,7 @@ export function phaseLabel(step: LessonStep, lesson: Lesson): string {
     case "section":
       return `Section ${step.index + 1} of ${lesson.sections.length}: ${lesson.sections[step.index]?.title ?? ""}`;
     case "check":
-      return "Quick check";
+      return isGeneratedId(step.questionId) ? "Extra practice" : "Quick check";
     case "practice":
       return `Practice ${step.index + 1} of ${lesson.practice.length}`;
     case "quiz":
@@ -230,7 +274,7 @@ export function sanitizeStep(raw: unknown, lesson: Lesson): LessonStep {
   const s = raw as Record<string, unknown> | null;
   if (s && s.kind === "check") {
     const returnTo = sanitizeBase(s.returnTo, lesson);
-    const exists = lesson.checks.some((q) => q.id === s.questionId);
+    const exists = typeof s.questionId === "string" && findQuestion(lesson, s.questionId) !== undefined;
     if (returnTo && exists) {
       return {
         kind: "check",

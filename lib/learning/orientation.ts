@@ -1,5 +1,6 @@
 import type { Lesson } from "@/lib/lessons/types";
 import { currentQuestion, type LessonStep } from "./flow";
+import { isGeneratedId } from "@/lib/practice/generators";
 
 // Spoken orientation for students who cannot glance at the screen:
 // "where am I", "what can I say now", and reading numbers digit by digit.
@@ -28,7 +29,8 @@ export function orientationText(step: LessonStep, lesson: Lesson, catalog: Catal
     }
     case "check": {
       const q = currentQuestion(step, lesson);
-      where = `Quick check on ${concept(q?.conceptId) ?? "this idea"}. The question is: ${stop(q?.prompt ?? "")}`;
+      const label = isGeneratedId(step.questionId) ? "Extra practice" : "Quick check";
+      where = `${label} on ${concept(q?.conceptId) ?? "this idea"}. The question is: ${stop(q?.prompt ?? "")}`;
       break;
     }
     case "practice":

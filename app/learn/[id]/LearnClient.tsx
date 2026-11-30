@@ -44,6 +44,7 @@ export function LearnClient({ lesson, catalog }: { lesson: Lesson; catalog: Less
       slower: session.slower,
       back: session.back,
       where: session.whereAmI,
+      more: session.more,
       focusInput: () => inputRef.current?.focus(),
       help: () => {
         helpRef.current?.showModal();
@@ -231,6 +232,8 @@ export function LearnClient({ lesson, catalog }: { lesson: Lesson; catalog: Less
             onFaster={session.faster}
             onBack={session.back}
             onWhere={session.whereAmI}
+            onMore={session.more}
+            allowMore
             keys={keys}
           />
 
@@ -283,7 +286,7 @@ export function LearnClient({ lesson, catalog }: { lesson: Lesson; catalog: Less
             </div>
           ))}
         </dl>
-        <p className="mt-3">You can also say or type: next, go back, where am I, repeat, read the question, spell it, simplify, example, hint, skip, quiz me, slower, faster, louder, quieter.</p>
+        <p className="mt-3">You can also say or type: next, go back, where am I, repeat, read the question, spell it, more practice, simplify, example, hint, skip, quiz me, slower, faster, louder, quieter.</p>
         <form method="dialog" className="mt-4">
           <button className="btn btn-primary" autoFocus>
             Close

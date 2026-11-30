@@ -24,6 +24,7 @@ export type ShortcutAction =
   | "next"
   | "back"
   | "where"
+  | "more"
   | "pauseResume"
   | "quiz"
   | "help"
@@ -41,6 +42,7 @@ export const SHORTCUTS: { keys: string[]; action: ShortcutAction; label: string 
   { keys: ["s"], action: "simplify", label: "Explain more simply" },
   { keys: ["e"], action: "example", label: "Give an example" },
   { keys: ["h"], action: "hint", label: "Hint for the current question" },
+  { keys: ["a"], action: "more", label: "Another practice question" },
   { keys: ["p"], action: "pauseResume", label: "Pause or resume speech" },
   { keys: ["q"], action: "quiz", label: "Go to the quiz" },
   { keys: ["t"], action: "focusInput", label: "Type a question or answer" },

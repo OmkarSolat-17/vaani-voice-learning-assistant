@@ -21,8 +21,11 @@ interface VoiceControlsProps {
   onFaster: () => void;
   onBack: () => void;
   onWhere: () => void;
+  onMore: () => void;
   /** Keyboard scheme in use, or null when shortcuts are off. */
   keys: ShortcutScheme | null;
+  /** More practice stays available on the summary. */
+  allowMore?: boolean;
 }
 
 function Key({ a, scheme }: { a: ShortcutAction; scheme: ShortcutScheme | null }) {
@@ -62,6 +65,9 @@ export function VoiceControls(p: VoiceControlsProps) {
         </button>
         <button type="button" className="btn" onClick={p.onWhere} aria-keyshortcuts={ks("where")}>
           Where am I? <Key a="where" scheme={p.keys} />
+        </button>
+        <button type="button" className="btn" onClick={p.onMore} disabled={p.disabled && !p.allowMore} aria-keyshortcuts={ks("more")}>
+          More practice <Key a="more" scheme={p.keys} />
         </button>
         {p.showQuiz ? (
           <button type="button" className="btn" onClick={p.onQuiz} disabled={p.disabled} aria-keyshortcuts={ks("quiz")}>

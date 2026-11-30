@@ -109,3 +109,15 @@ describe("parseConfirmation", () => {
     expect(parseConfirmation(text)).toBe(want);
   });
 });
+
+describe("more practice", () => {
+  it.each(["more practice", "another one", "another question", "give me another question", "let me practise", "practice more"])(
+    "%s",
+    (said) => {
+      expect(parseCommand(said, { answering: false }).kind).toBe("more");
+    },
+  );
+  it("does not swallow 'one more time' (repeat)", () => {
+    expect(parseCommand("one more time", { answering: false }).kind).toBe("repeat");
+  });
+});

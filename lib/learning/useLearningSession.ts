@@ -17,6 +17,7 @@ import { playEarcon, vibrate, type Earcon } from "@/lib/audio/earcons";
 import { shortcutHelpText } from "@/lib/a11y/shortcuts";
 import type { SttAlternative } from "@/lib/speech/types";
 import { confirmPrompt, shouldConfirmAnswer } from "@/lib/speech/confirm";
+import { isGeneratedId } from "@/lib/practice/generators";
 import { contextHelp, orientationText, spellOut } from "./orientation";
 import { breakMessage, shouldOfferBreak } from "./breaks";
 import {
@@ -26,8 +27,10 @@ import {
   currentQuestion,
   gotoQuiz,
   isAnswering,
+  morePractice,
   nextStep,
   previousStep,
+  targetedFollowUp,
   retry,
   startFlow,
   type LessonStep,
@@ -74,6 +77,11 @@ let entryId = 0;
 
 /** "What is a percentage?" stays as is; "Percent of a number" gets a full stop. */
 const withStop = (t: string) => (/[.?!:]$/.test(t.trim()) ? t.trim() : `${t.trim()}.`);
+
+/** Seed for a generated question (read in event handlers, never during render). */
+function newSeed(): number {
+  return Math.floor(Math.random() * 2 ** 31);
+}
 
 export function useLearningSession(lesson: Lesson, catalog: LessonMeta[]) {
   const announce = useAnnouncer();
@@ -297,7 +305,7 @@ export function useLearningSession(lesson: Lesson, catalog: LessonMeta[]) {
       const parts = [
         stepText({ kind: "summary" }, st),
         `You have mastered ${m.mastered} of ${m.total} concepts.`,
-        weak.length ? `${weak.join(" and ")} could use a little more practice.` : "",
+        weak.length ? `${weak.join(" and ")} could use a little more practice. Say more practice for new questions.` : "",
         rec ? `What next? ${rec.reason}` : "",
         repo.persistent ? "Your progress is saved." : "",
       ];
@@ -309,7 +317,9 @@ export function useLearningSession(lesson: Lesson, catalog: LessonMeta[]) {
   const goTo = useCallback(
     (step: LessonStep, opts: { present?: boolean; queue?: boolean; prefix?: string } = {}) => {
       const st = update((p) => ({ ...p, step, completed: p.completed || step.kind === "summary" }));
-      if (step.kind === "summary") void finish(st);
+      // Returning silently to the summary (after extra practice) must not
+      // re-read the whole summary.
+      if (step.kind === "summary" && opts.present !== false) void finish(st);
       else if (opts.present !== false) present(step, { queue: opts.queue, prefix: opts.prefix });
     },
     [finish, present, update],
@@ -326,7 +336,15 @@ export function useLearningSession(lesson: Lesson, catalog: LessonMeta[]) {
           goTo(next, { queue: true, prefix: "Back to the question. " });
         } else {
           goTo(next, { present: false });
-          say("Say next when you're ready to continue.", { queue: true });
+          const extra = isGeneratedId(st.step.questionId);
+          say(
+            next.kind === "summary"
+              ? "Say another one for more practice, or go back to review."
+              : extra
+                ? "Say another one for more practice, or next to carry on."
+                : "Say next when you're ready to continue.",
+            { queue: true },
+          );
         }
         return;
       }
@@ -428,6 +446,15 @@ export function useLearningSession(lesson: Lesson, catalog: LessonMeta[]) {
 
       const explanation = remediation ? `${remediation} ${q.explanation}` : q.explanation;
       say(`Not quite. ${explanation}`, { tone: "incorrect" });
+      // Same mistake, new numbers: one more question that can reveal it again.
+      if (r.misconceptionId) {
+        const then = nextStep(st.step, lesson, new Set(sRef.current.asked));
+        const follow = targetedFollowUp(st.step, lesson, q.id, r.misconceptionId, then, newSeed());
+        if (follow) {
+          goTo(follow, { queue: true, prefix: "Let's try one more like that, with new numbers. " });
+          return;
+        }
+      }
       // Targeted follow-up when the concept now needs revision.
       if (st.step.kind === "check" && concepts[q.conceptId]?.status === "needs-revision") {
         const simple = offlineAnswer(lesson, { mode: "simplify", conceptId: q.conceptId }).text;
@@ -435,7 +462,7 @@ export function useLearningSession(lesson: Lesson, catalog: LessonMeta[]) {
       }
       advance({ queue: true });
     },
-    [advance, appVoiceOn, cue, lesson, say, update],
+    [advance, appVoiceOn, cue, goTo, lesson, say, update],
   );
 
   const skip = useCallback(() => {
@@ -524,6 +551,16 @@ export function useLearningSession(lesson: Lesson, catalog: LessonMeta[]) {
   // the student says yes (grade it), no, or gives a new answer.
   const pendingAnswer = useRef<{ text: string; questionId: string } | null>(null);
 
+  const more = useCallback(() => {
+    const st = sRef.current;
+    // From the summary, practise the weakest concept.
+    const weakest =
+      st.step.kind === "summary" ? (lessonMastery(lesson, st.concepts).needsRevision[0] ?? undefined) : undefined;
+    const step = morePractice(st.step, lesson, newSeed(), weakest);
+    if (!step) return say("I don't have extra practice for this part yet.");
+    goTo(step, { prefix: "Here's a new one. " });
+  }, [goTo, lesson, say]);
+
   const repeat = useCallback(() => {
     const text = lastSpoken.current || stepText(sRef.current.step, sRef.current);
     say(text, { log: false });
@@ -609,6 +646,8 @@ export function useLearningSession(lesson: Lesson, catalog: LessonMeta[]) {
           return setVolume(0.2);
         case "quieter":
           return setVolume(-0.2);
+        case "more":
+          return more();
       }
     },
     [
@@ -620,6 +659,7 @@ export function useLearningSession(lesson: Lesson, catalog: LessonMeta[]) {
       goTo,
       hint,
       lesson,
+      more,
       readQuestion,
       repeat,
       runTutor,
@@ -742,6 +782,7 @@ export function useLearningSession(lesson: Lesson, catalog: LessonMeta[]) {
     whereAmI,
     readQuestion,
     spell,
+    more,
     louder: () => setVolume(0.2),
     quieter: () => setVolume(-0.2),
   };

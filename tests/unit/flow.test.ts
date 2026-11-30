@@ -118,3 +118,46 @@ describe("previousStep (go back)", () => {
     expect(previousStep(check, lesson)).toEqual({ kind: "section", index: 0 });
   });
 });
+
+describe("generated questions in the flow", async () => {
+  const { findQuestion, morePractice, targetedFollowUp, sanitizeStep, currentQuestion, phaseLabel } = await import(
+    "@/lib/learning/flow"
+  );
+  const { getLesson: get } = await import("@/lib/lessons/loader");
+  const pct = get("math-percentages")!;
+
+  it("more practice asks a fresh question on the current concept and returns", () => {
+    const step = morePractice({ kind: "section", index: 1 }, pct, 1234)!;
+    expect(step.kind).toBe("check");
+    expect(step.adhoc).toBe(true);
+    expect(step.returnTo).toEqual({ kind: "section", index: 1 });
+    const q = currentQuestion(step, pct)!;
+    expect(q.conceptId).toBe(pct.sections[1].conceptId);
+    expect(phaseLabel(step, pct)).toBe("Extra practice");
+  });
+
+  it("from inside a check, returns to where that check would have gone", () => {
+    const inner = morePractice({ kind: "section", index: 0 }, pct, 1)!;
+    const again = morePractice(inner, pct, 2)!;
+    expect(again.returnTo).toEqual({ kind: "section", index: 0 });
+  });
+
+  it("generated questions survive save and resume", () => {
+    const step = morePractice({ kind: "practice", index: 0, attempt: 0 }, pct, 77)!;
+    const restored = sanitizeStep(JSON.parse(JSON.stringify(step)), pct);
+    expect(restored).toEqual(step);
+    expect(findQuestion(pct, step.questionId)).toEqual(currentQuestion(step, pct));
+    expect(sanitizeStep({ ...step, questionId: "gen-nope-1" }, pct)).toEqual(step.returnTo);
+  });
+
+  it("targets a misconception with a new question, but not in the quiz or twice in a row", () => {
+    const q = pct.checks.find((c) => c.id === "c-decimal")!;
+    const then = { kind: "section", index: 2 } as const;
+    const follow = targetedFollowUp({ kind: "check", questionId: q.id, attempt: 1, returnTo: then, adhoc: false }, pct, q.id, "m-divide-by-ten", then, 9)!;
+    const gq = currentQuestion(follow, pct)!;
+    expect(gq.misconceptionAnswers.map((m) => m.misconceptionId)).toContain("m-divide-by-ten");
+    expect(follow.returnTo).toEqual(then);
+    expect(targetedFollowUp({ kind: "quiz", index: 0 }, pct, pct.quiz[0].id, "m-divide-by-ten", then, 9)).toBeNull();
+    expect(targetedFollowUp(follow, pct, follow.questionId, "m-divide-by-ten", then, 9)).toBeNull();
+  });
+});

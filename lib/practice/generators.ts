@@ -542,6 +542,20 @@ function finalize(t: Template, seed: number, d: Draft): Question {
   };
 }
 
+const GEN_ID = /^gen-(.+)-(\d+)$/;
+
+export function isGeneratedId(id: string): boolean {
+  return GEN_ID.test(id);
+}
+
+/** Rebuild a generated question from its id ("gen-pct-of-number-1234"), for resume. */
+export function resolveGenerated(id: string, lessonId: string): Question | undefined {
+  const m = GEN_ID.exec(id);
+  if (!m) return undefined;
+  const t = TEMPLATES.find((x) => x.id === m[1] && x.lessonId === lessonId);
+  return t ? buildQuestion(t, Number(m[2])) : undefined;
+}
+
 /** Build a question from one template. Same seed -> same question. */
 export function buildQuestion(t: Template, seed: number): Question {
   return finalize(t, seed, t.make(seededRng(seed)));
