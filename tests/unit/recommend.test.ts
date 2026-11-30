@@ -67,3 +67,12 @@ describe("recommendNext", () => {
     expect(r.kind).toBe("start");
   });
 });
+
+describe("toLessonMeta", () => {
+  it("keeps only what recommendations need", async () => {
+    const { toLessonMeta } = await import("@/lib/learning/recommend");
+    const meta = toLessonMeta(lessons[0]);
+    expect(Object.keys(meta).sort()).toEqual(["concepts", "id", "prerequisites", "topic"]);
+    expect(recommendNext(lessons.map(toLessonMeta), [])?.lessonId).toBe(lessons[0].id);
+  });
+});

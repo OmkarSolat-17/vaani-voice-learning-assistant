@@ -1,4 +1,4 @@
-import type { Lesson } from "@/lib/lessons/types";
+import type { Concept, Lesson } from "@/lib/lessons/types";
 import type { MasteryMap } from "./mastery";
 import { emptyMastery } from "./mastery";
 
@@ -11,6 +11,15 @@ import { emptyMastery } from "./mastery";
 //   3. Start the next lesson in the learning path whose prerequisites are done.
 //   4. Review the weakest concept that is not yet mastered.
 //   5. Everything mastered.
+
+/** The minimum lesson data needed (lets the client avoid bundling full lessons). */
+export type LessonMeta = Pick<Lesson, "id" | "topic" | "prerequisites"> & {
+  concepts: Pick<Concept, "id" | "title">[];
+};
+
+export function toLessonMeta(l: Lesson): LessonMeta {
+  return { id: l.id, topic: l.topic, prerequisites: l.prerequisites, concepts: l.concepts.map(({ id, title }) => ({ id, title })) };
+}
 
 export interface ProgressLike {
   lessonId: string;
@@ -31,7 +40,7 @@ export interface Recommendation {
 
 const byRecent = (a: ProgressLike, b: ProgressLike) => b.lastVisited.localeCompare(a.lastVisited);
 
-export function recommendNext(lessons: Lesson[], progress: ProgressLike[]): Recommendation | null {
+export function recommendNext(lessons: LessonMeta[], progress: ProgressLike[]): Recommendation | null {
   if (lessons.length === 0) return null;
   const byId = new Map(lessons.map((l) => [l.id, l]));
   const known = progress.filter((p) => byId.has(p.lessonId)).sort(byRecent);
@@ -72,7 +81,7 @@ export function recommendNext(lessons: Lesson[], progress: ProgressLike[]): Reco
   }
 
   // 4. weakest concept
-  let weakest: { lesson: Lesson; conceptId: string; title: string; score: number } | null = null;
+  let weakest: { lesson: LessonMeta; conceptId: string; title: string; score: number } | null = null;
   for (const p of known) {
     const lesson = byId.get(p.lessonId)!;
     for (const c of lesson.concepts) {
