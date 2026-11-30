@@ -105,6 +105,21 @@ def main():
         expect(page.get_by_test_id("continue-card")).to_contain_text("Percentages")
         print("ok  home recommends continuing Percentages")
 
+        # 11. screen-reader mode: tutor output goes to the live region
+        sr = browser.new_context()
+        sr.add_init_script(
+            "localStorage.setItem('vaani-settings', JSON.stringify({screenReaderMode: true}))"
+        )
+        srp = sr.new_page()
+        srp.on("pageerror", lambda e: errors.append(str(e)))
+        srp.goto(BASE + "/learn/math-percentages")
+        srp.get_by_role("button", name="Start lesson").click()
+        expect(srp.get_by_test_id("announcer-polite")).to_contain_text("Welcome to Understanding Percentages")
+        say(srp, "next")
+        expect(srp.get_by_test_id("announcer-polite")).to_contain_text("per hundred")
+        print("ok  screen-reader mode sends lesson speech to the aria-live region")
+        sr.close()
+
         if errors:
             raise SystemExit("page errors: " + "; ".join(errors))
         browser.close()

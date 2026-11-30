@@ -9,7 +9,7 @@ the problems; VaaNi is not "accessible" until blind students have used it.
 | Check | Tool | Result | How to re-run |
 | --- | --- | --- | --- |
 | WCAG 2.0/2.1/2.2 A + AA and best-practice rules on `/`, `/learn/…` (before and during a lesson), `/progress` (empty and with data), `/settings` | axe-core 4 in headless Chromium | **0 violations** in light, dark and high-contrast themes | `npm run a11y` |
-| Full lesson by keyboard only, no microphone, no AI key: start, next, ask "why", simplify, wrong answer → hint → correct, N shortcut, reload, resume, progress page | Playwright | **Passes** | `npm run e2e` |
+| Full lesson by keyboard only, no microphone, no AI key: start, next, ask "why", simplify, wrong answer → hint → correct, N shortcut, reload, resume, progress page; screen-reader mode sends speech to the live region | Playwright | **Passes** | `npm run e2e` |
 | Shortcut rules: never fire while typing (except Esc), ignore Ctrl/Alt/Meta, no duplicates | Vitest | Passes | `npm test` |
 | Friendly messages for every speech-recognition and speech-synthesis error | Vitest | Passes | `npm test` |
 
