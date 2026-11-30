@@ -7,21 +7,28 @@
   "language": "en-IN",
   "verified": false,
   "status": "draft",
-  "note": "Migrated to schema v2. Content expansion follows in the next commit.",
-  "estimatedMinutes": 10,
+  "note": "Authored for the VaaNi prototype. Every numeric answer is checked by an automated test; needs review by a mathematics teacher before classroom use.",
+  "estimatedMinutes": 15,
   "curriculum": {
     "board": "NCERT (CBSE)",
     "source": "NCERT Mathematics, 'Comparing Quantities' chapters (Classes 7 and 8)",
     "topics": [
-      "Meaning of percentage"
+      "Meaning of percentage",
+      "Converting percentages to fractions and decimals",
+      "Finding a percentage of a quantity",
+      "Expressing marks as a percentage"
     ],
     "mappingVerified": false
   },
   "objectives": [
-    "Explain what a percentage means.",
-    "Express a score as a percentage."
+    "Explain in your own words what a percentage means.",
+    "Convert a percentage into a fraction and a decimal.",
+    "Find a percentage of a number.",
+    "Write a test score as a percentage."
   ],
-  "prerequisites": [],
+  "prerequisites": [
+    "math-fractions-decimals"
+  ],
   "concepts": [
     {
       "id": "meaning",
@@ -29,84 +36,515 @@
       "description": "Percent means out of one hundred."
     },
     {
+      "id": "to-fraction-decimal",
+      "title": "Percent as a fraction and a decimal",
+      "description": "A percentage is a fraction with 100 on the bottom; divide by 100 to get a decimal."
+    },
+    {
+      "id": "percent-of",
+      "title": "Finding a percentage of a number",
+      "description": "Multiply the number by the percentage over 100."
+    },
+    {
       "id": "as-percent",
       "title": "Scores as percentages",
-      "description": "Writing a score out of a total as a percentage."
+      "description": "Divide the part by the whole, then multiply by 100."
     }
   ],
   "sections": [
     {
       "id": "intro",
+      "conceptId": "meaning",
       "title": "What is a percentage?",
-      "narration": "Percent means 'out of one hundred'. The symbol percent stands for per hundred. So 1 percent means 1 out of 100 equal parts.",
+      "narration": "The word percent comes from per cent, which means per hundred, or out of one hundred. When we say 30 percent, we mean 30 out of every 100. The percent symbol looks like a small circle, a slanted line, and another small circle.",
+      "simpler": "Imagine a box with 100 sweets. If you take 30 sweets, you have taken 30 percent of the box. Percent just means how many out of 100.",
       "examples": [
-        "50 percent means 50 out of 100, or half.",
-        "25 percent means 25 out of 100, or one quarter."
-      ],
-      "conceptId": "meaning"
+        "50 percent means 50 out of 100, which is half.",
+        "100 percent means all of it, and 0 percent means none of it.",
+        "If 7 out of every 100 people wear glasses, then 7 percent of people wear glasses."
+      ]
     },
     {
-      "id": "everyday",
-      "title": "Percentages in everyday life",
-      "narration": "We see percentages in discounts at shops, in exam scores, and in weather forecasts. If you score 80 out of 100 on a test, that is 80 percent.",
-      "examples": [],
-      "conceptId": "as-percent"
+      "id": "fractions",
+      "conceptId": "to-fraction-decimal",
+      "title": "Percent as a fraction and a decimal",
+      "narration": "A percentage is really a fraction with 100 on the bottom. So 25 percent is 25 over 100, which simplifies to one quarter. To turn a percentage into a decimal, divide by 100. 25 percent becomes 0.25.",
+      "simpler": "Percent is a fraction with 100 at the bottom. 50 percent is 50 over 100, and that is the same as one half.",
+      "examples": [
+        "10 percent is one tenth, or 0.1.",
+        "75 percent is three quarters, or 0.75.",
+        "8 percent is 8 over 100, or 0.08."
+      ]
+    },
+    {
+      "id": "percent-of",
+      "conceptId": "percent-of",
+      "title": "Finding a percentage of a number",
+      "narration": "To find a percentage of a number, write the percentage over 100 and multiply. For example, 20 percent of 50 is 20 over 100, times 50, which is 10. Here is a quick trick: 10 percent of any number is that number divided by 10.",
+      "simpler": "To find 10 percent, divide by 10. To find 20 percent, find 10 percent and double it. To find 50 percent, just take half.",
+      "examples": [
+        "10 percent of 300 is 30.",
+        "50 percent of 40 is 20.",
+        "5 percent is half of 10 percent, so 5 percent of 200 is 10."
+      ],
+      "workedExample": {
+        "problem": "Find 25 percent of 80.",
+        "steps": [
+          "25 percent means 25 over 100, which is one quarter.",
+          "One quarter of 80 means 80 divided by 4.",
+          "80 divided by 4 is 20."
+        ],
+        "answer": "20"
+      }
+    },
+    {
+      "id": "scores",
+      "conceptId": "as-percent",
+      "title": "Writing a score as a percentage",
+      "narration": "To write a score as a percentage, divide the marks you got by the total marks, then multiply by 100. If you score 18 out of 20, that is 18 divided by 20, which is 0.9. Multiply by 100 to get 90 percent.",
+      "simpler": "Ask yourself: if the test were out of 100, what would my score be? 18 out of 20 is the same as 90 out of 100, because 20 times 5 is 100, and 18 times 5 is 90.",
+      "examples": [
+        "8 out of 10 is 80 percent.",
+        "3 out of 4 is 75 percent.",
+        "45 out of 50 is 90 percent."
+      ],
+      "workedExample": {
+        "problem": "You got 12 out of 15. What percentage is that?",
+        "steps": [
+          "Divide 12 by 15. That gives 0.8.",
+          "Multiply 0.8 by 100.",
+          "That is 80 percent."
+        ],
+        "answer": "80 percent"
+      }
     }
   ],
-  "misconceptions": [],
-  "faq": [],
-  "checks": [],
-  "practice": [],
+  "misconceptions": [
+    {
+      "id": "m-percent-as-amount",
+      "conceptId": "meaning",
+      "description": "Treats a percentage as an amount instead of a part out of 100, for example saying 50 percent of 10 is 50.",
+      "remediation": "Careful: a percentage is not an amount by itself. It tells you how many parts out of every 100. 50 percent of 10 means half of 10, which is 5, not 50."
+    },
+    {
+      "id": "m-divide-by-ten",
+      "conceptId": "to-fraction-decimal",
+      "description": "Divides by 10 instead of 100 when converting a percentage to a decimal, for example 25 percent becomes 2.5.",
+      "remediation": "Remember, percent means out of one hundred, so we divide by 100, not by 10. 25 percent is 25 divided by 100, which is 0.25."
+    },
+    {
+      "id": "m-add-instead-of-multiply",
+      "conceptId": "percent-of",
+      "description": "Adds or subtracts the percentage instead of multiplying, for example 20 percent of 50 becomes 70 or 30.",
+      "remediation": "Finding a percentage of a number means taking a part of it, so we multiply, not add or subtract. 20 percent of 50 is 20 over 100, times 50, which is 10."
+    },
+    {
+      "id": "m-forget-times-100",
+      "conceptId": "as-percent",
+      "description": "Stops after dividing and gives a decimal, for example 0.9 instead of 90 percent.",
+      "remediation": "Your division was right. There is one more step: multiply by 100 to turn the decimal into a percentage. 0.9 times 100 is 90 percent."
+    },
+    {
+      "id": "m-whole-over-part",
+      "conceptId": "as-percent",
+      "description": "Divides the total by the score instead of the score by the total.",
+      "remediation": "Always divide the part by the whole: the marks you got, divided by the total marks. So it is 18 divided by 20, not 20 divided by 18."
+    }
+  ],
+  "faq": [
+    {
+      "id": "why-divide-100",
+      "conceptId": "to-fraction-decimal",
+      "question": "Why do we divide by 100 when working with percentages?",
+      "keywords": [
+        "divide",
+        "hundred",
+        "100",
+        "why"
+      ],
+      "answer": "Because percent means out of one hundred. 25 percent is really the fraction 25 over 100. Dividing by 100 turns that fraction into an ordinary number, 0.25, which we can multiply with."
+    },
+    {
+      "id": "why-multiply-100",
+      "conceptId": "as-percent",
+      "question": "Why do we multiply by 100 to get a percentage?",
+      "keywords": [
+        "multiply",
+        "times",
+        "100",
+        "score",
+        "marks"
+      ],
+      "answer": "Dividing the part by the whole tells you what fraction of one whole you have, like 0.9. Percent means out of 100, so we multiply by 100 to say how many out of 100. 0.9 times 100 is 90 percent."
+    },
+    {
+      "id": "more-than-100",
+      "conceptId": "meaning",
+      "question": "Can a percentage be more than 100?",
+      "keywords": [
+        "more than",
+        "bigger",
+        "over",
+        "200",
+        "above"
+      ],
+      "answer": "Yes. 100 percent means the whole thing, and 200 percent means twice as much. For example, if your savings grow from 100 rupees to 300 rupees, they grew by 200 percent."
+    },
+    {
+      "id": "symbol",
+      "conceptId": "meaning",
+      "question": "What does the percent symbol look like?",
+      "keywords": [
+        "symbol",
+        "sign",
+        "look",
+        "write"
+      ],
+      "answer": "The percent symbol looks like a small circle, a slanted line, and another small circle. When reading aloud, we simply say percent."
+    },
+    {
+      "id": "ten-percent-trick",
+      "conceptId": "percent-of",
+      "question": "Why does dividing by 10 give 10 percent?",
+      "keywords": [
+        "10 percent",
+        "ten percent",
+        "trick",
+        "divide by 10",
+        "quick"
+      ],
+      "answer": "10 percent means 10 out of 100, which is one tenth. Finding one tenth of a number is the same as dividing it by 10. So 10 percent of 70 is 7."
+    },
+    {
+      "id": "real-life",
+      "conceptId": "meaning",
+      "question": "Where do we use percentages in real life?",
+      "keywords": [
+        "real life",
+        "everyday",
+        "use",
+        "where",
+        "daily"
+      ],
+      "answer": "Shops use percentages for discounts, schools for exam results, banks for interest, and weather reports for the chance of rain. Even your phone battery shows a percentage."
+    }
+  ],
+  "checks": [
+    {
+      "id": "c-meaning",
+      "conceptId": "meaning",
+      "prompt": "In your own words, what does 40 percent mean?",
+      "expected": "40 out of 100",
+      "type": "conceptual",
+      "accept": [
+        "40 out of every 100",
+        "40 per 100",
+        "40 parts out of 100",
+        "40 in every 100"
+      ],
+      "hints": [
+        "Percent means out of one hundred. So 40 percent means 40 out of how many?"
+      ],
+      "explanation": "40 percent means 40 out of every 100."
+    },
+    {
+      "id": "c-fraction",
+      "conceptId": "to-fraction-decimal",
+      "prompt": "What is 50 percent written as a fraction?",
+      "expected": "1/2",
+      "type": "short-answer",
+      "accept": [
+        "50/100"
+      ],
+      "hints": [
+        "Write 50 over 100, then simplify."
+      ],
+      "explanation": "50 percent is 50 over 100, which simplifies to one half."
+    },
+    {
+      "id": "c-decimal",
+      "conceptId": "to-fraction-decimal",
+      "prompt": "What is 25 percent as a decimal?",
+      "expected": "0.25",
+      "type": "numeric",
+      "hints": [
+        "Divide 25 by 100."
+      ],
+      "explanation": "25 percent is 25 divided by 100, which is 0.25.",
+      "misconceptionAnswers": [
+        {
+          "answer": "2.5",
+          "misconceptionId": "m-divide-by-ten"
+        }
+      ]
+    },
+    {
+      "id": "c-percent-of",
+      "conceptId": "percent-of",
+      "prompt": "What is 10 percent of 70?",
+      "expected": "7",
+      "type": "numeric",
+      "hints": [
+        "10 percent means divide by 10."
+      ],
+      "explanation": "10 percent means divide by 10, and 70 divided by 10 is 7.",
+      "misconceptionAnswers": [
+        {
+          "answer": "80",
+          "misconceptionId": "m-add-instead-of-multiply"
+        },
+        {
+          "answer": "60",
+          "misconceptionId": "m-add-instead-of-multiply"
+        }
+      ]
+    },
+    {
+      "id": "c-as-percent",
+      "conceptId": "as-percent",
+      "prompt": "You scored 45 out of 50. What percentage is that?",
+      "expected": "90",
+      "type": "numeric",
+      "accept": [
+        "90 percent"
+      ],
+      "hints": [
+        "Divide 45 by 50, then multiply by 100."
+      ],
+      "explanation": "45 divided by 50 is 0.9, and 0.9 times 100 is 90 percent.",
+      "misconceptionAnswers": [
+        {
+          "answer": "0.9",
+          "misconceptionId": "m-forget-times-100"
+        }
+      ]
+    },
+    {
+      "id": "c-meaning-2",
+      "conceptId": "meaning",
+      "prompt": "A school has exactly 100 students and 60 of them are girls. What percentage are girls?",
+      "expected": "60",
+      "type": "numeric",
+      "hints": [
+        "How many out of 100 are girls?"
+      ],
+      "explanation": "60 out of 100 is 60 percent."
+    },
+    {
+      "id": "c-fraction-2",
+      "conceptId": "to-fraction-decimal",
+      "prompt": "What is 75 percent as a fraction in simplest form?",
+      "expected": "3/4",
+      "type": "short-answer",
+      "hints": [
+        "Write 75 over 100. Both numbers can be divided by 25."
+      ],
+      "explanation": "75 over 100. Divide top and bottom by 25 to get three quarters."
+    },
+    {
+      "id": "c-percent-of-2",
+      "conceptId": "percent-of",
+      "prompt": "What is 50 percent of 30?",
+      "expected": "15",
+      "type": "numeric",
+      "hints": [
+        "50 percent is the same as half."
+      ],
+      "explanation": "50 percent is half, and half of 30 is 15.",
+      "misconceptionAnswers": [
+        {
+          "answer": "80",
+          "misconceptionId": "m-add-instead-of-multiply"
+        },
+        {
+          "answer": "50",
+          "misconceptionId": "m-percent-as-amount"
+        }
+      ]
+    },
+    {
+      "id": "c-as-percent-2",
+      "conceptId": "as-percent",
+      "prompt": "You got 7 out of 10 correct. What percentage is that?",
+      "expected": "70",
+      "type": "numeric",
+      "hints": [
+        "7 divided by 10 is 0.7. Now multiply by 100."
+      ],
+      "explanation": "7 divided by 10 is 0.7, and 0.7 times 100 is 70 percent.",
+      "misconceptionAnswers": [
+        {
+          "answer": "0.7",
+          "misconceptionId": "m-forget-times-100"
+        }
+      ]
+    }
+  ],
+  "practice": [
+    {
+      "id": "p-discount",
+      "conceptId": "percent-of",
+      "prompt": "A shirt costs 200 rupees and is 25 percent off. How many rupees do you pay?",
+      "expected": "150",
+      "type": "numeric",
+      "hints": [
+        "First find 25 percent of 200. That is the discount.",
+        "Then subtract the discount from 200."
+      ],
+      "explanation": "25 percent of 200 is 50 rupees. 200 minus 50 is 150 rupees."
+    },
+    {
+      "id": "p-quarter-of-80",
+      "conceptId": "percent-of",
+      "prompt": "What is 25 percent of 80?",
+      "expected": "20",
+      "type": "numeric",
+      "hints": [
+        "25 percent is one quarter."
+      ],
+      "explanation": "25 percent is one quarter, and one quarter of 80 is 20.",
+      "misconceptionAnswers": [
+        {
+          "answer": "105",
+          "misconceptionId": "m-add-instead-of-multiply"
+        },
+        {
+          "answer": "55",
+          "misconceptionId": "m-add-instead-of-multiply"
+        }
+      ]
+    },
+    {
+      "id": "p-test-score",
+      "conceptId": "as-percent",
+      "prompt": "A test has 20 questions. If you got 18 right, what is your percentage?",
+      "expected": "90",
+      "type": "numeric",
+      "hints": [
+        "Divide 18 by 20.",
+        "Then multiply by 100."
+      ],
+      "explanation": "18 divided by 20 is 0.9, and 0.9 times 100 is 90 percent.",
+      "misconceptionAnswers": [
+        {
+          "answer": "0.9",
+          "misconceptionId": "m-forget-times-100"
+        },
+        {
+          "answer": "111.1",
+          "misconceptionId": "m-whole-over-part"
+        }
+      ]
+    }
+  ],
   "quiz": [
     {
       "id": "q1",
-      "prompt": "What does the symbol percent mean?",
+      "conceptId": "meaning",
+      "prompt": "What does the word percent mean?",
       "expected": "out of one hundred",
+      "type": "conceptual",
       "accept": [
         "per hundred",
-        "out of 100",
-        "per 100"
+        "for every hundred",
+        "out of every hundred",
+        "per cent"
       ],
-      "type": "conceptual",
-      "explanation": "Percent means 'out of one hundred'.",
-      "conceptId": "meaning"
+      "hints": [
+        "Think of the word cent, like 100 paise in a rupee."
+      ],
+      "explanation": "Percent means out of one hundred."
     },
     {
       "id": "q2",
-      "prompt": "What is 50 percent of 100?",
-      "expected": "50",
-      "type": "numeric",
-      "explanation": "50 percent of 100 is 50, because 50 out of 100 is half.",
-      "conceptId": "as-percent"
+      "conceptId": "to-fraction-decimal",
+      "prompt": "What fraction is 25 percent? Say it in simplest form.",
+      "expected": "1/4",
+      "type": "short-answer",
+      "hints": [
+        "Write 25 over 100 and simplify."
+      ],
+      "explanation": "25 percent is 25 over 100, which simplifies to one quarter."
     },
     {
       "id": "q3",
-      "prompt": "If you score 80 out of 100, what is your percentage?",
-      "expected": "80",
+      "conceptId": "to-fraction-decimal",
+      "prompt": "What is 8 percent as a decimal?",
+      "expected": "0.08",
       "type": "numeric",
-      "explanation": "80 out of 100 equals 80 percent.",
-      "conceptId": "as-percent"
+      "hints": [
+        "Divide 8 by 100. Be careful with the zeros."
+      ],
+      "explanation": "8 percent is 8 divided by 100, which is 0.08.",
+      "misconceptionAnswers": [
+        {
+          "answer": "0.8",
+          "misconceptionId": "m-divide-by-ten"
+        }
+      ]
     },
     {
       "id": "q4",
-      "prompt": "What fraction is 25 percent?",
-      "expected": "one quarter",
-      "accept": [
-        "1/4",
-        "a quarter",
-        "quarter"
+      "conceptId": "percent-of",
+      "prompt": "What is 20 percent of 150?",
+      "expected": "30",
+      "type": "numeric",
+      "hints": [
+        "10 percent of 150 is 15. Now double it."
       ],
-      "type": "conceptual",
-      "explanation": "25 percent equals one quarter.",
-      "conceptId": "meaning"
+      "explanation": "10 percent of 150 is 15, so 20 percent is double that: 30.",
+      "misconceptionAnswers": [
+        {
+          "answer": "170",
+          "misconceptionId": "m-add-instead-of-multiply"
+        },
+        {
+          "answer": "130",
+          "misconceptionId": "m-add-instead-of-multiply"
+        }
+      ]
     },
     {
       "id": "q5",
-      "prompt": "What is 10 percent of 200?",
-      "expected": "20",
+      "conceptId": "as-percent",
+      "prompt": "You scored 16 out of 20. What is your percentage?",
+      "expected": "80",
       "type": "numeric",
-      "explanation": "10 percent of 200 is 20.",
-      "conceptId": "as-percent"
+      "hints": [
+        "Divide 16 by 20, then multiply by 100."
+      ],
+      "explanation": "16 divided by 20 is 0.8, and 0.8 times 100 is 80 percent.",
+      "misconceptionAnswers": [
+        {
+          "answer": "0.8",
+          "misconceptionId": "m-forget-times-100"
+        },
+        {
+          "answer": "125",
+          "misconceptionId": "m-whole-over-part"
+        }
+      ]
+    },
+    {
+      "id": "q6",
+      "conceptId": "percent-of",
+      "prompt": "What is 50 percent of 10?",
+      "expected": "5",
+      "type": "numeric",
+      "hints": [
+        "50 percent is half."
+      ],
+      "explanation": "50 percent means half, and half of 10 is 5.",
+      "misconceptionAnswers": [
+        {
+          "answer": "50",
+          "misconceptionId": "m-percent-as-amount"
+        },
+        {
+          "answer": "60",
+          "misconceptionId": "m-add-instead-of-multiply"
+        }
+      ]
     }
   ]
 }
