@@ -8,16 +8,18 @@ import { useVoice } from "@/lib/speech/useVoice";
 import { useTutor } from "@/lib/tutor/useTutor";
 import { buildSystemPrompt } from "@/lib/tutor/prompts";
 import { parseCommand } from "@/lib/tutor/commands";
+import { evaluateAnswer } from "@/lib/quiz/evaluate";
 import { startFlow, nextStep, gotoQuiz, phaseLabel, type LessonStep } from "@/lib/lessons/flow";
 
-// Phase 3 lesson view: walks the student through the lesson step by step
-// (welcome -> sections -> practice -> summary) entirely by voice, with
-// on-screen controls as an accessible fallback.
+// Phase 3/4 lesson view: walks the student through the lesson step by step and
+// runs an interactive spoken quiz, all by voice. On-screen controls remain an
+// accessible fallback.
 export function LearnClient({ lesson }: { lesson: Lesson }) {
   const announce = useAnnouncer();
   const voice = useVoice(announce);
   const tutor = useTutor(buildSystemPrompt(lesson));
   const [step, setStep] = useState<LessonStep>({ kind: "welcome" });
+  const [scores, setScores] = useState<{ questionId: string; correct: boolean }[]>([]);
   const [started, setStarted] = useState(false);
   const ttsBuffer = useRef("");
   const lastHandled = useRef("");
@@ -58,22 +60,50 @@ export function LearnClient({ lesson }: { lesson: Lesson }) {
         }
         case "practice": {
           const p = lesson.practice?.[s.index];
+          voice.speak(`Practice. ${p?.prompt ?? ""} Try it, then tell me your answer or ask for help.`);
+          break;
+        }
+        case "quiz": {
+          const q = lesson.quiz[s.index];
+          voice.speak(`Question ${s.index + 1} of ${lesson.quiz.length}. ${q?.prompt ?? ""}`);
+          announce(`Question ${s.index + 1} of ${lesson.quiz.length}`);
+          break;
+        }
+        case "summary": {
+          const correct = scores.filter((x) => x.correct).length;
           voice.speak(
-            `Practice. ${p?.prompt ?? ""} Try it, then tell me your answer or ask for help.`,
+            `That's the end of the lesson. You answered ${correct} out of ${lesson.quiz.length} quiz questions correctly. Well done!`,
           );
           break;
         }
-        case "quiz":
-          voice.speak(
-            "Now let's check what you learned. Spoken quizzes are being finished in the next step. Say next to end the lesson.",
-          );
-          break;
-        case "summary":
-          voice.speak("That's the end of the lesson. Well done!");
-          break;
       }
     },
-    [voice, announce, lesson, welcome],
+    [voice, announce, lesson, welcome, scores],
+  );
+
+  // Evaluate a spoken quiz answer, give feedback, and advance.
+  const answerQuiz = useCallback(
+    async (text: string) => {
+      if (step.kind !== "quiz") return;
+      const q = lesson.quiz[step.index];
+      if (!q) return;
+      const res = evaluateAnswer(q, text);
+      const newScores = [...scores, { questionId: q.id, correct: res.correct }];
+      setScores(newScores);
+      voice.speak(res.feedback);
+      const nxt = nextStep(step, lesson);
+      setStep(nxt);
+      if (nxt.kind === "summary") {
+        const correct = newScores.filter((x) => x.correct).length;
+        voice.speak(
+          `That's the end of the lesson. You answered ${correct} out of ${lesson.quiz.length} quiz questions correctly. Well done!`,
+        );
+        announce(`Lesson complete: ${correct} of ${lesson.quiz.length} correct.`);
+      } else {
+        presentStep(nxt);
+      }
+    },
+    [lesson, step, scores, voice, presentStep, announce],
   );
 
   const advance = useCallback(() => {
@@ -90,8 +120,7 @@ export function LearnClient({ lesson }: { lesson: Lesson }) {
           presentStep(step);
           break;
         case "quiz":
-          // eslint-disable-next-line no-case-declarations
-          {
+          if (step.kind !== "quiz") {
             const nxt = gotoQuiz();
             setStep(nxt);
             presentStep(nxt);
@@ -108,12 +137,16 @@ export function LearnClient({ lesson }: { lesson: Lesson }) {
           advance();
           break;
         case "question":
-          await tutor.ask(cmd.text, speakChunk);
-          flushTts();
+          if (step.kind === "quiz") {
+            await answerQuiz(cmd.text);
+          } else {
+            await tutor.ask(cmd.text, speakChunk);
+            flushTts();
+          }
           break;
       }
     },
-    [step, voice, tutor, presentStep, advance, speakChunk, flushTts],
+    [step, voice, tutor, presentStep, advance, answerQuiz, speakChunk, flushTts],
   );
 
   // Route finalized speech to the flow / tutor (no echo loop).
@@ -127,10 +160,13 @@ export function LearnClient({ lesson }: { lesson: Lesson }) {
 
   const startLesson = () => {
     setStarted(true);
+    setScores([]);
     const first = startFlow();
     setStep(first);
     presentStep(first);
   };
+
+  const correctCount = scores.filter((s) => s.correct).length;
 
   return (
     <>
@@ -167,6 +203,7 @@ export function LearnClient({ lesson }: { lesson: Lesson }) {
         <div className="mt-6">
           <p className="font-semibold" aria-live="off">
             {phaseLabel(step, lesson)}
+            {lesson.quiz.length > 0 && `  •  Score: ${correctCount}/${lesson.quiz.length}`}
           </p>
           <VoiceControls
             listening={voice.listening}
@@ -215,20 +252,6 @@ export function LearnClient({ lesson }: { lesson: Lesson }) {
                   ))}
                 </ul>
               )}
-            </li>
-          ))}
-        </ol>
-      </section>
-
-      <section className="mt-8" aria-label="Quiz">
-        <h2 className="text-lg font-semibold">Practice quiz</h2>
-        <p className="mt-1 text-sm text-slate-500">
-          Interactive spoken quizzes arrive in the next step. Questions are already authored in the lesson content.
-        </p>
-        <ol className="mt-3 space-y-2">
-          {lesson.quiz.map((q, i) => (
-            <li key={q.id} className="rounded bg-white p-3 text-slate-800 shadow-sm">
-              {i + 1}. {q.prompt}
             </li>
           ))}
         </ol>
