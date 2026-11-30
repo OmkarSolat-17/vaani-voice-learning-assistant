@@ -60,8 +60,14 @@ export function wordsToDigits(text: string): string {
       else if (x in SCALES) {
         total += (current || 1) * SCALES[x];
         current = 0;
-      } else if (x === "and" && any && i + 1 < t.length && isNumWord(t[i + 1])) {
-        /* "one hundred and five" */
+      } else if (
+        x === "and" &&
+        any &&
+        (t[i - 1] === "hundred" || t[i - 1] in SCALES) &&
+        i + 1 < t.length &&
+        isNumWord(t[i + 1])
+      ) {
+        /* "one hundred and five" (but "four and two" stays two numbers) */
       } else break;
       any = true;
       i++;

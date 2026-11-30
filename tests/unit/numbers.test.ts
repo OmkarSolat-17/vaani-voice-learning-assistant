@@ -11,6 +11,9 @@ describe("wordsToDigits", () => {
     ["point five", "0.5"],
     ["two lakh", "200000"],
     ["it is forty two rupees", "it is 42 rupees"],
+    ["one thousand and five", "1005"],
+    ["four and two", "4 and 2"],
+    ["between seven and nine", "between 7 and 9"],
   ])("%s -> %s", (input, expected) => {
     expect(wordsToDigits(input)).toBe(expected);
   });
