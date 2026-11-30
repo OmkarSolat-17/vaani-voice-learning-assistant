@@ -9,6 +9,7 @@ import { useTutor } from "@/lib/tutor/useTutor";
 import { buildSystemPrompt } from "@/lib/tutor/prompts";
 import { parseCommand } from "@/lib/tutor/commands";
 import { evaluateAnswer } from "@/lib/quiz/evaluate";
+import { getProgressRepository, getStudentId } from "@/lib/progress/store";
 import { startFlow, nextStep, gotoQuiz, phaseLabel, type LessonStep } from "@/lib/lessons/flow";
 
 // Phase 3/4 lesson view: walks the student through the lesson step by step and
@@ -44,6 +45,24 @@ export function LearnClient({ lesson }: { lesson: Lesson }) {
     if (rest) voice.speak(rest, { queue: true });
     ttsBuffer.current = "";
   }, [voice]);
+
+  // Persist lesson completion (sections done + quiz scores) to IndexedDB.
+  const saveProgress = useCallback(
+    (finalScores: { questionId: string; correct: boolean }[]) => {
+      getProgressRepository()
+        .save({
+          lessonId: lesson.id,
+          studentId: getStudentId(),
+          completedSections: lesson.sections.map((s) => s.id),
+          quizScores: finalScores,
+          lastVisited: new Date().toISOString(),
+          updatedAt: new Date().toISOString(),
+        })
+        .then(() => announce("Your progress has been saved."))
+        .catch(() => announce("Could not save progress on this device."));
+    },
+    [lesson, announce],
+  );
 
   // Speak the content for the current step.
   const presentStep = useCallback(
@@ -99,11 +118,12 @@ export function LearnClient({ lesson }: { lesson: Lesson }) {
           `That's the end of the lesson. You answered ${correct} out of ${lesson.quiz.length} quiz questions correctly. Well done!`,
         );
         announce(`Lesson complete: ${correct} of ${lesson.quiz.length} correct.`);
+        saveProgress(newScores);
       } else {
         presentStep(nxt);
       }
     },
-    [lesson, step, scores, voice, presentStep, announce],
+    [lesson, step, scores, voice, presentStep, announce, saveProgress],
   );
 
   const advance = useCallback(() => {

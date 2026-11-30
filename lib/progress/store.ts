@@ -113,3 +113,19 @@ export function getProgressRepository(): ProgressRepository {
     typeof indexedDB !== "undefined" ? new IndexedDbProgressStore() : new MemoryProgressStore();
   return repo;
 }
+
+// Stable, anonymous local id (no auth for the MVP). Progress is per-device and
+// privacy-friendly; swap for a real user id once accounts/auth are added.
+export function getStudentId(): string {
+  if (typeof window === "undefined") return "anonymous";
+  try {
+    let id = window.localStorage.getItem("vaani-student-id");
+    if (!id) {
+      id = "student-" + Math.random().toString(36).slice(2, 10);
+      window.localStorage.setItem("vaani-student-id", id);
+    }
+    return id;
+  } catch {
+    return "anonymous";
+  }
+}

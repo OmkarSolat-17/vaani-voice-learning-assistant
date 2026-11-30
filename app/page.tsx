@@ -7,6 +7,14 @@ export default function Home() {
     <>
       <h1 className="text-3xl font-bold">VaaNi</h1>
       <p className="mt-2 text-lg text-slate-700">Learn by listening. Understand by speaking.</p>
+      <p className="mt-2">
+        <Link
+          href="/progress"
+          className="text-blue-700 underline focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-600"
+        >
+          View your progress
+        </Link>
+      </p>
 
       <h2 className="mt-8 text-xl font-semibold">Lessons</h2>
       {ids.length === 0 ? (
