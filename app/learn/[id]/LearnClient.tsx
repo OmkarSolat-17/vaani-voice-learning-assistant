@@ -225,17 +225,25 @@ export function LearnClient({ lesson }: { lesson: Lesson }) {
             {lesson.quiz.length > 0 && `  •  Score: ${correctCount}/${lesson.quiz.length}`}
           </p>
           <VoiceControls
-            listening={voice.listening}
+            answering={step.kind === "quiz"}
             speaking={voice.speaking}
+            paused={voice.paused}
             disabled={voice.supported === false || tutor.busy}
-            onStart={voice.startListening}
-            onStop={voice.stopListening}
-            onInterrupt={voice.cancelSpeech}
+            rate={1}
+            showQuiz={step.kind !== "quiz"}
+            onNext={advance}
             onRepeat={() => presentStep(step)}
             onSimplify={async () => {
               await tutor.ask("simplify", {}, speakChunk);
               flushTts();
             }}
+            onExample={() => undefined}
+            onHint={() => undefined}
+            onPauseResume={voice.paused ? voice.resumeSpeech : voice.pauseSpeech}
+            onStop={voice.cancelSpeech}
+            onQuiz={() => undefined}
+            onSlower={() => undefined}
+            onFaster={() => undefined}
           />
           <p className="mt-3 text-sm text-slate-600" aria-live="off">
             {voice.listening
