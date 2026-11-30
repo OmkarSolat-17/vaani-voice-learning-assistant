@@ -16,21 +16,46 @@ const sources: [file: string, raw: unknown][] = [
   ["content/lessons/math/profit-loss-discount.json", profitLossDiscount],
 ];
 
-const lessons: Record<string, Lesson> = {};
+const byId: Record<string, Lesson> = {};
 for (const [file, raw] of sources) {
   const lesson = parseLesson(raw, file);
-  if (lessons[lesson.id]) throw new Error(`Duplicate lesson id "${lesson.id}" in ${file}`);
-  lessons[lesson.id] = lesson;
+  if (byId[lesson.id]) throw new Error(`Duplicate lesson id "${lesson.id}" in ${file}`);
+  byId[lesson.id] = lesson;
 }
+
+/**
+ * Orders lessons so every lesson comes after its prerequisites (a learning
+ * path). Throws on unknown prerequisites or cycles, so bad content fails CI.
+ */
+export function orderByPrerequisites(all: Record<string, Lesson>): Lesson[] {
+  const ordered: Lesson[] = [];
+  const state: Record<string, "visiting" | "done"> = {};
+  const visit = (id: string, from?: string) => {
+    const lesson = all[id];
+    if (!lesson) throw new Error(`Lesson "${from}" lists unknown prerequisite "${id}"`);
+    if (state[id] === "done") return;
+    if (state[id] === "visiting") throw new Error(`Prerequisite cycle involving "${id}"`);
+    state[id] = "visiting";
+    lesson.prerequisites.forEach((p) => visit(p, id));
+    state[id] = "done";
+    ordered.push(lesson);
+  };
+  Object.keys(all).forEach((id) => visit(id));
+  return ordered;
+}
+
+const ordered = orderByPrerequisites(byId);
 
 export function getLesson(id: string): Lesson | undefined {
-  return lessons[id];
+  return byId[id];
 }
 
+/** Lesson ids in learning-path order (prerequisites first). */
 export function listLessonIds(): string[] {
-  return Object.keys(lessons);
+  return ordered.map((l) => l.id);
 }
 
+/** Lessons in learning-path order (prerequisites first). */
 export function listLessons(): Lesson[] {
-  return Object.values(lessons);
+  return ordered;
 }
