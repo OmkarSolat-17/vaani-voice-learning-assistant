@@ -128,3 +128,26 @@ Bugs the new checks caught before commit:
 State after this batch: 632 unit tests, 21/21 acceptance checks, axe 0 violations in
 every state listed in ACCESSIBILITY.md, in all three themes.
 
+
+## 8. Orientation, undo and the Audio Maths Lab
+
+| Gap | Fix | Verified by |
+| --- | --- | --- |
+| After a link or voice command the student didn't know what page opened or what to press | Focus moves to the new `h1`; pages introduce themselves (setting); "Section N of M", "lesson N of M" | unit tests; e2e |
+| A misheard answer counted, with no way back | "undo" (voice, Alt+Shift+U, button) restores the step and the score | unit tests; e2e |
+| "Start from the beginning" wiped the place in one press | Confirmation with what is kept; focus on the question | e2e; axe |
+| Maths only as words; no way to *hear* size, order or parts | Audio Maths Lab: number line, fraction pizza, percentage bar, step-by-step calculator, mental-maths tricks | 36 unit tests; e2e; axe in 5 states x 3 themes |
+
+Bugs the new checks caught before commit:
+
+- "four and two" was read as 6 (any number words around "and" were joined). "And" now
+  only continues a number after hundred, thousand, lakh or crore.
+- Refresher and revision saves could overwrite each other when answers came quickly;
+  saves are now queued.
+- A long jump on the number line (-500 to 500) would have played for 40 seconds; it now
+  plays at most 20 notes in about 2 seconds.
+- "3/8 as a decimal" was spoken as "0.38 roughly"; exact three-place decimals are now
+  said exactly.
+
+State after this batch: 681 unit tests, 24/24 acceptance checks, axe 0 violations in
+every state listed in ACCESSIBILITY.md, in all three themes.

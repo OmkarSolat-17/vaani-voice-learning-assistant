@@ -11,7 +11,7 @@ the student stopped.
 Everything works **by keyboard and screen reader alone**, even with no microphone, no
 speech recognition and no AI provider.
 
-![status](https://img.shields.io/badge/status-prototype-orange) ![tests](https://img.shields.io/badge/unit%20tests-632%20passing-brightgreen) ![wcag](https://img.shields.io/badge/axe%20WCAG%202.2%20AA-0%20violations-brightgreen) ![license](https://img.shields.io/badge/license-MIT-blue)
+![status](https://img.shields.io/badge/status-prototype-orange) ![tests](https://img.shields.io/badge/unit%20tests-681%20passing-brightgreen) ![wcag](https://img.shields.io/badge/axe%20WCAG%202.2%20AA-0%20violations-brightgreen) ![license](https://img.shields.io/badge/license-MIT-blue)
 
 ---
 
@@ -69,6 +69,22 @@ and runs in CI.
   skipped, and the summary compares warm-up and quiz ("up 55 points").
 - **Daily revision.** Spaced revision (Leitner boxes: 1, 3, 7, 14, 30 days) on the
   `/revise` page: "You have 3 quick revision questions today. About 2 minutes."
+- **Always knows where it is.** Each page introduces itself when it opens ("Understanding
+  Percentages, lesson 2 of 4. The Start lesson button is next: press Tab, then Enter."),
+  focus lands on the new heading, and sections say "Section 3 of 4". Misheard? Say
+  "undo" (or "that's not what I said") and the last answer doesn't count. Restarting a
+  lesson or clearing progress always asks first.
+- **Audio Maths Lab** (`/lab`, or say "open maths lab"). Maths you can hear, built with
+  Web Audio (no files, works offline):
+  - *Number line*: pitch rises and the sound moves from left to right as numbers grow;
+    zero clicks, every ten chimes. Arrow keys or "move 3 right"; "where am I" → "At 7."
+  - *Fraction pizza*: "cut into 8, take 3" plays one tone per slice; "compare 3/4 and
+    2/3" plays two tone bars and explains with a common denominator.
+  - *Percentage bar*: a rising tone with ticks at 25, 50 and 75 percent.
+  - *Step-by-step calculator*: "15 percent of 800", "2 thirds plus 1 quarter",
+    "cost 400, sold for 500"… then "next step", "repeat step", "why?".
+  - *Mental-maths tricks*: times 11, squares ending in 5, 10 percent and more, with
+    drills and streaks.
 
 ## Quick start
 
@@ -102,7 +118,7 @@ student. Keys are only ever read on the server.
 | --- | --- |
 | `npm run dev` / `build` / `start` | Next.js dev server / production build / serve |
 | `npm run check` | typecheck + lint (0 warnings) + unit tests |
-| `npm test` | 632 Vitest unit, content, property and API tests |
+| `npm test` | 681 Vitest unit, content, property and API tests |
 | `npm run e2e` | Keyboard-only acceptance walk-through (needs a running app + Playwright) |
 | `npm run a11y` | axe-core WCAG 2.2 AA scan of every page in all three themes |
 
@@ -119,12 +135,13 @@ Verified by running it — not by the presence of files. Details in
 | Build & CI | typecheck, lint (0 warnings), unit tests, build, e2e + axe job | | | `npm run check && npm run build` locally; CI config |
 | Lesson player | welcome → sections → checks → practice → quiz → summary, resume | | | e2e acceptance |
 | Voice | STT/TTS adapters, sentence streaming, pause/resume, stop, speed, volume, earcons incl. "your turn", recogniser alternatives + misheard-answer confirmation | hands-free mode (experimental) | server-side STT/TTS | unit tests; manual in Chrome |
-| Commands | lesson: next, go back, where am I, repeat, read the question, spell it, simplify, example, hint, skip, more practice, back to basics, warm up, quiz me, pause, resume, stop, slower, faster, louder, quieter, help; every other page: continue, revision, open <topic>, list lessons, how am I doing, settings, home | Hindi commands | | parser tests, e2e |
+| Commands | lesson: next, go back, where am I, repeat, read the question, spell it, simplify, example, hint, skip, more practice, back to basics, warm up, quiz me, pause, resume, stop, slower, faster, louder, quieter, help; undo; every other page: continue, revision, maths lab, open <topic>, list lessons, how am I doing, settings, home; lab: move 3 right, where am I, cut into 4 take 3, compare 3/4 and 2/3, 60 percent, next step, why, trick 2, hint, skip | Hindi commands | | parser tests, e2e |
 | Onboarding | one-minute audio tour with mic test, blocked-microphone coach per platform, replay from Settings | | | unit tests, e2e |
 | Tutor | grounded prompts, NDJSON streaming, abort, timeout, rate limit, zod validation, prompt-injection defences, offline fallback | | moderation API | API tests with mocks, curl |
 | Grading | numeric + spoken numbers, fractions, tolerance, accepted phrasings, misconceptions | free-text conceptual answers (keyword-based) | | evaluator + number tests; generators property-tested over 150+ seeds each |
 | Practice | 23 generators, more practice, targeted follow-up after misconceptions, warm-up (pretest) with skipping and before/after comparison | | | unit + property tests, e2e |
 | Mastery & recommendation | per-concept score/status, next-step reasons, spaced revision (Leitner) with daily `/revise` session, prerequisite repair via `buildsOn` | | | unit tests, e2e |
+| Audio Maths Lab | sonified number line (pitch + stereo, slider), fraction pizza and comparison, percentage bar, step-by-step calculator with reasons, mental-maths tricks with streaks | | user testing with blind students | unit tests, e2e, axe |
 | Progress | IndexedDB v2 with migration from v1, memory fallback + warning, clear data | | cross-device sync | unit tests, e2e reload |
 | Curriculum | 4 lessons (fractions & decimals, percentages, ratio & proportion, profit/loss/discount), zod-validated | | teacher review | schema tests + every answer checked against the evaluator |
 | Accessibility | landmarks, skip link, focus management, live regions, shortcuts, screen-reader mode, themes, text sizes | | | axe (0 violations, 3 themes); **screen-reader testing still needed** |

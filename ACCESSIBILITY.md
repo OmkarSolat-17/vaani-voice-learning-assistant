@@ -8,8 +8,8 @@ the problems; VaaNi is not "accessible" until blind students have used it.
 
 | Check | Tool | Result | How to re-run |
 | --- | --- | --- | --- |
-| WCAG 2.0/2.1/2.2 A + AA and best-practice rules on `/` (also with revision due), `/learn/…` (before and during a lesson, refresher offered, refresher, warm-up), `/progress` (empty and with data), `/revise` (empty, question, done), `/settings` | axe-core 4 in headless Chromium | **0 violations** in light, dark and high-contrast themes | `npm run a11y` |
-| Full lesson by keyboard only, no microphone, no AI key: audio tour (focus moves per step), Tell VaaNi bar ("how am I doing", "go home", "continue", "open ratios"), start, next, ask "why", simplify, wrong answer → hint → correct, Alt+Shift+N (bare N is just typing), "where am I", "more practice", reload, resume, progress page; daily revision by voice; prerequisite refresher (offer, yes, where am I, skip, back with a new question, "back to basics", "go back"); warm-up (no hints, known idea skipped, before/after comparison); screen-reader mode sends speech to the live region | Playwright | **Passes** (21 checks) | `npm run e2e` |
+| WCAG 2.0/2.1/2.2 A + AA and best-practice rules on `/` (also with revision due), `/learn/…` (before and during a lesson, refresher offered, refresher, warm-up, undo available, restart confirmation), `/progress` (empty and with data), `/revise` (empty, question, done), `/settings`, `/lab` (fresh, and after using each of the five activities) | axe-core 4 in headless Chromium | **0 violations** in light, dark and high-contrast themes | `npm run a11y` |
+| Full lesson by keyboard only, no microphone, no AI key: audio tour (focus moves per step), Tell VaaNi bar ("how am I doing", "go home", "continue", "open ratios"), start, next, ask "why", simplify, wrong answer → hint → correct, Alt+Shift+N (bare N is just typing), "where am I", "more practice", reload, resume, progress page; daily revision by voice; prerequisite refresher (offer, yes, where am I, skip, back with a new question, "back to basics", "go back"); warm-up (no hints, known idea skipped, before/after comparison); focus moves to the new page's heading on navigation; "undo" a wrong and a right answer; restart asks first; Maths Lab by voice bar, typing and keyboard (slider arrows, Enter "At 2.", pizza, percent bar, calculator steps and "why", a trick streak); screen-reader mode sends speech to the live region | Playwright | **Passes** (24 checks) | `npm run e2e` |
 | Shortcut rules: Alt+Shift chords by physical key (macOS Option safe), bare letters ignored by default, single-letter scheme never fires while typing, Esc always stops, no duplicates | Vitest | Passes | `npm test` |
 | Misheard-answer confirmation, orientation text, digit-by-digit numbers, mic-permission steps per platform | Vitest | Passes | `npm test` |
 | Friendly messages for every speech-recognition and speech-synthesis error | Vitest | Passes | `npm test` |
@@ -57,7 +57,24 @@ not be reached by keyboard — which was fixed (`scrollable-region-focusable`).
 - **More practice** (say "another one", or Alt+Shift+A) gives a new question on the
   same idea and returns to the same place without re-reading it.
 
+- **Pages introduce themselves**: on arrival VaaNi says the page, what matters now and
+  the next key to press (setting "Say where I am when a page opens"; never in
+  screen-reader mode, where focus moves to the heading instead and the screen reader
+  reads it). "where am I" repeats it on any page.
+- **Nothing irreversible by mistake**: "undo" / Alt+Shift+U / the Undo answer button take
+  back the last graded answer; restarting a lesson and clearing progress ask first, and
+  the question gets focus.
+- **Audio Maths Lab**: the number line is a native-pattern `role="slider"` with
+  `aria-valuetext` ("minus 3"), so screen readers read it without extra announcements.
+  Pitch carries the meaning; stereo position only repeats it, so one-ear listening and
+  mono speakers still work. Sounds play first, then words, so speech never covers the
+  sound. Every sound has a spoken or written equivalent; every activity works by typing.
+
 ## Needs human testing (not done yet)
+
+- Audio Maths Lab with blind students: are the pitch range, step speed and chime useful
+  or tiring? Is stereo panning helpful with cheap earphones? Does the slider behave in
+  NVDA, JAWS, VoiceOver and TalkBack (arrow keys in browse mode vs focus mode)?
 
 | Assistive technology | Browser | Status |
 | --- | --- | --- |
