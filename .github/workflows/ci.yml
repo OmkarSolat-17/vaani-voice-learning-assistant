@@ -23,5 +23,6 @@ jobs:
       # lockfile and made every CI run fail at the setup-node step.
       - run: npm install --no-audit --no-fund
       - run: npm run lint
-      - run: npx tsc --noEmit
+      - run: npm run typecheck
+      - run: npm test
       - run: npm run build
