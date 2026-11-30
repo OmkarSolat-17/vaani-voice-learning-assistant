@@ -1,0 +1,229 @@
+"use client";
+
+import { useId } from "react";
+import { useAnnouncer } from "@/components/AccessibleUI/Announcer";
+import { useSettings } from "@/lib/settings/useSettings";
+import { DEFAULT_SETTINGS, RATE_MAX, RATE_MIN, SUPPORTED_LANGS, type Settings } from "@/lib/settings/settings";
+import { BrowserTtsEngine } from "@/lib/speech/adapters/browserTts";
+import { playEarcon } from "@/lib/audio/earcons";
+
+function Toggle({
+  label,
+  description,
+  checked,
+  onChange,
+}: {
+  label: string;
+  description: string;
+  checked: boolean;
+  onChange: (v: boolean) => void;
+}) {
+  const id = useId();
+  return (
+    <div className="flex items-start gap-3">
+      <input
+        id={id}
+        type="checkbox"
+        role="switch"
+        checked={checked}
+        onChange={(e) => onChange(e.target.checked)}
+        aria-describedby={`${id}-d`}
+        className="mt-1 h-6 w-6 shrink-0 accent-[var(--accent)]"
+      />
+      <div>
+        <label htmlFor={id} className="font-semibold">
+          {label}
+        </label>
+        <p id={`${id}-d`} className="text-sm text-muted">
+          {description}
+        </p>
+      </div>
+    </div>
+  );
+}
+
+function Choice<T extends string>({
+  legend,
+  value,
+  options,
+  onChange,
+}: {
+  legend: string;
+  value: T;
+  options: { value: T; label: string }[];
+  onChange: (v: T) => void;
+}) {
+  const name = useId();
+  return (
+    <fieldset>
+      <legend className="font-semibold">{legend}</legend>
+      <div className="mt-2 flex flex-wrap gap-2">
+        {options.map((o) => (
+          <label
+            key={o.value}
+            className={`btn has-[:focus-visible]:outline-4 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-focus ${
+              value === o.value ? "btn-primary" : ""
+            }`}
+          >
+            <input
+              type="radio"
+              name={name}
+              value={o.value}
+              checked={value === o.value}
+              onChange={() => onChange(o.value)}
+              className="sr-only"
+            />
+            {o.label}
+          </label>
+        ))}
+      </div>
+    </fieldset>
+  );
+}
+
+export function SettingsForm() {
+  const [s, update] = useSettings();
+  const announce = useAnnouncer();
+
+  const set = (patch: Partial<Settings>, message?: string) => {
+    update(patch);
+    if (message) announce(message);
+  };
+
+  const preview = () => {
+    const tts = new BrowserTtsEngine();
+    if (!tts.isSupported()) {
+      announce("Speech synthesis is not available in this browser.");
+      return;
+    }
+    tts.speak("This is how VaaNi sounds. Twenty five percent means twenty five out of a hundred.", {
+      lang: s.lang,
+      rate: s.rate,
+    });
+  };
+
+  return (
+    <div className="flex flex-col gap-6">
+      <h1 className="text-3xl font-bold">Settings</h1>
+      <p className="text-muted">Changes are saved automatically on this device.</p>
+
+      <section aria-labelledby="voice-heading" className="card flex flex-col gap-4">
+        <h2 id="voice-heading" className="text-xl font-semibold">
+          Voice
+        </h2>
+        <Toggle
+          label="Screen-reader mode"
+          description="VaaNi's own voice is turned off and everything is sent to your screen reader (NVDA, JAWS, VoiceOver, TalkBack), so two voices never talk over each other."
+          checked={s.screenReaderMode}
+          onChange={(v) => set({ screenReaderMode: v }, v ? "Screen-reader mode on." : "Screen-reader mode off.")}
+        />
+        <Toggle
+          label="Speak automatically"
+          description="Read lessons and answers aloud with VaaNi's voice. Turn off to read the text yourself."
+          checked={s.autoSpeak}
+          onChange={(v) => set({ autoSpeak: v })}
+        />
+        <div className="flex flex-col gap-2">
+          <label htmlFor="rate" className="font-semibold">
+            Speaking speed: {s.rate.toFixed(1)}×
+          </label>
+          <input
+            id="rate"
+            type="range"
+            min={RATE_MIN}
+            max={RATE_MAX}
+            step={0.1}
+            value={s.rate}
+            onChange={(e) => set({ rate: Number(e.target.value) })}
+            aria-valuetext={`${s.rate.toFixed(1)} times`}
+            className="w-full max-w-md accent-[var(--accent)]"
+          />
+        </div>
+        <div className="flex flex-col gap-2">
+          <label htmlFor="lang" className="font-semibold">
+            Speech language
+          </label>
+          <select id="lang" className="field max-w-md" value={s.lang} onChange={(e) => set({ lang: e.target.value })}>
+            {SUPPORTED_LANGS.map((l) => (
+              <option key={l.code} value={l.code}>
+                {l.label}
+                {l.experimental ? " (experimental)" : ""}
+              </option>
+            ))}
+          </select>
+          <p className="text-sm text-muted">Lessons are in English. Other languages affect voice recognition and speech only.</p>
+        </div>
+        <p>
+          <button type="button" className="btn" onClick={preview}>
+            Hear a sample
+          </button>
+        </p>
+      </section>
+
+      <section aria-labelledby="feedback-heading" className="card flex flex-col gap-4">
+        <h2 id="feedback-heading" className="text-xl font-semibold">
+          Sounds and controls
+        </h2>
+        <Toggle
+          label="Sound cues"
+          description="Short tones when VaaNi starts listening, and for correct and try-again answers."
+          checked={s.earcons}
+          onChange={(v) => {
+            set({ earcons: v });
+            if (v) playEarcon("correct");
+          }}
+        />
+        <Toggle
+          label="Vibration"
+          description="Vibrate on answers, on phones that support it."
+          checked={s.haptics}
+          onChange={(v) => set({ haptics: v })}
+        />
+        <Toggle
+          label="Single-key keyboard shortcuts"
+          description="M to talk, N for next, R to repeat, and more. Turn off if they clash with your assistive technology."
+          checked={s.shortcuts}
+          onChange={(v) => set({ shortcuts: v })}
+        />
+        <Toggle
+          label="Hands-free listening (experimental)"
+          description="Start listening automatically after VaaNi finishes speaking. Works best with headphones."
+          checked={s.handsFree}
+          onChange={(v) => set({ handsFree: v })}
+        />
+      </section>
+
+      <section aria-labelledby="display-heading" className="card flex flex-col gap-4">
+        <h2 id="display-heading" className="text-xl font-semibold">
+          Display
+        </h2>
+        <Choice
+          legend="Theme"
+          value={s.theme}
+          options={[
+            { value: "light", label: "Light" },
+            { value: "dark", label: "Dark" },
+            { value: "contrast", label: "High contrast" },
+          ]}
+          onChange={(v) => set({ theme: v }, `Theme: ${v === "contrast" ? "high contrast" : v}.`)}
+        />
+        <Choice
+          legend="Text size"
+          value={s.textSize}
+          options={[
+            { value: "normal", label: "Normal" },
+            { value: "large", label: "Large" },
+            { value: "xlarge", label: "Extra large" },
+          ]}
+          onChange={(v) => set({ textSize: v }, `Text size: ${v === "xlarge" ? "extra large" : v}.`)}
+        />
+      </section>
+
+      <p>
+        <button type="button" className="btn" onClick={() => set(DEFAULT_SETTINGS, "Settings reset to defaults.")}>
+          Reset to defaults
+        </button>
+      </p>
+    </div>
+  );
+}
