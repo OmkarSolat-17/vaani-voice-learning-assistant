@@ -24,6 +24,11 @@
       "examples": []
     }
   ],
+  "practice": [
+    { "id": "p1", "prompt": "If a shirt costs 200 rupees and is 25 percent off, how much do you pay?" },
+    { "id": "p2", "prompt": "What is 25 percent of 80?" },
+    { "id": "p3", "prompt": "A test has 20 questions. If you got 18 right, what is your percentage?" }
+  ],
   "quiz": [
     {
       "id": "q1",

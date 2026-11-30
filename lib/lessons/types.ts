@@ -27,5 +27,6 @@ export interface Lesson {
   status?: string;
   note?: string;
   sections: LessonSection[];
+  practice?: { id: string; prompt: string }[];
   quiz: QuizQuestion[];
 }
