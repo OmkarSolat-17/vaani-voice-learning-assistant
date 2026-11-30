@@ -120,7 +120,7 @@ export function useVoice(announce: Announce, options: VoiceOptions = {}) {
     announce("Stopped listening.");
   }, [announce]);
 
-  const speak = useCallback((text: string, opts?: { rate?: number; volume?: number; queue?: boolean }) => {
+  const speak = useCallback((text: string, opts?: { rate?: number; volume?: number; queue?: boolean; lang?: string }) => {
     const tts = ttsRef.current;
     if (!text.trim()) return;
     if (!tts || !tts.isSupported()) {
@@ -143,7 +143,7 @@ export function useVoice(announce: Announce, options: VoiceOptions = {}) {
     tts.speak(
       text,
       {
-        lang: optsRef.current.lang ?? "en-IN",
+        lang: opts?.lang ?? optsRef.current.lang ?? "en-IN",
         rate: opts?.rate ?? optsRef.current.rate ?? 1,
         volume: opts?.volume ?? optsRef.current.volume ?? 1,
         queue: opts?.queue,

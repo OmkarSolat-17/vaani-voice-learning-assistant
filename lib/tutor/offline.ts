@@ -1,5 +1,6 @@
 import type { Lesson, Section } from "@/lib/lessons/types";
 import type { ResponseKind, TutorMode } from "./prompts";
+import { termsToEnglish } from "@/lib/i18n/glossary";
 
 // Deterministic, lesson-grounded tutor used when no LLM is configured, the
 // provider fails, or the device is offline. It can only say things that are
@@ -71,7 +72,8 @@ export function offlineAnswer(
   }
 
   // ask
-  const q = keywords(req.text ?? "");
+  // Hindi/Gujarati maths words ("प्रतिशत", "ટકા") are mapped to the lesson's English terms.
+  const q = keywords(termsToEnglish(req.text ?? ""));
   if (q.length === 0) {
     return {
       kind: "unsupported",

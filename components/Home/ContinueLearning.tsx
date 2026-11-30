@@ -37,13 +37,13 @@ export function ContinueLearning({ catalog }: { catalog: LessonMeta[] }) {
 
   return (
     <section aria-labelledby="continue-heading" className="card flex flex-col gap-3 border-2 border-accent" data-testid="continue-card">
-      <h2 id="continue-heading" className="text-xl font-semibold">
+      <h2 id="continue-heading" className="text-xl font-semibold" lang={lang}>
         {t("continueHeading", lang)}
       </h2>
       {rec === undefined ? (
-        <p className="text-muted">{t("loading", lang)}</p>
+        <p className="text-muted" lang={lang}>{t("loading", lang)}</p>
       ) : !rec || !lesson ? (
-        <p>{t("noLessons", lang)}</p>
+        <p lang={lang}>{t("noLessons", lang)}</p>
       ) : (
         <>
           <p className="text-lg">{rec.reason}</p>

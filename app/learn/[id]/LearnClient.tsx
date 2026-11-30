@@ -15,17 +15,26 @@ import { VoiceStatus, type VoiceState } from "@/components/Learn/VoiceStatus";
 import { TranscriptLog } from "@/components/Learn/TranscriptLog";
 import { AnswerInput } from "@/components/Learn/AnswerInput";
 import { VoiceControls } from "@/components/VoiceControls/VoiceControls";
+import type { Translations } from "@/lib/learning/explainLang";
+
+const EXPLAIN_NAMES: Record<string, { label: string; lang: string }> = {
+  en: { label: "English", lang: "en" },
+  "hi-IN": { label: "हिन्दी", lang: "hi" },
+  "gu-IN": { label: "ગુજરાતી", lang: "gu" },
+};
 
 export function LearnClient({
   lesson,
   catalog,
   refreshers,
+  translations,
 }: {
   lesson: Lesson;
   catalog: LessonMeta[];
   refreshers?: Record<string, Refresher[]>;
+  translations?: Translations;
 }) {
-  const session = useLearningSession(lesson, catalog, refreshers);
+  const session = useLearningSession(lesson, catalog, refreshers, translations);
   const { repair, offer, warm } = session;
   const { step, started, voice, tutor, settings, summary } = session;
   const inputRef = useRef<HTMLInputElement>(null);
@@ -324,6 +333,30 @@ export function LearnClient({
             allowMore={!repair}
             keys={keys}
           />
+
+          {session.explainLangs.length > 1 ? (
+            <fieldset className="card">
+              <legend className="text-lg font-semibold">Explain in</legend>
+              <p className="text-sm text-muted">
+                Or say &ldquo;Hindi mein samjhao&rdquo; or &ldquo;English mein&rdquo;. Questions stay in English; you can
+                answer in either language. Hindi text is a draft awaiting review by a native speaker.
+              </p>
+              <div className="mt-2 flex flex-wrap gap-2">
+                {session.explainLangs.map((l) => (
+                  <button
+                    key={l}
+                    type="button"
+                    className="btn"
+                    lang={EXPLAIN_NAMES[l].lang}
+                    aria-pressed={session.explainLang === l}
+                    onClick={() => session.switchExplain(l)}
+                  >
+                    {EXPLAIN_NAMES[l].label}
+                  </button>
+                ))}
+              </div>
+            </fieldset>
+          ) : null}
 
           <TranscriptLog entries={session.entries} />
 

@@ -1,6 +1,6 @@
-// UI string catalogue. English is complete; Hindi covers the core navigation
-// and home screen and is marked experimental until reviewed by a native
-// speaker. Missing keys fall back to English, so a partial translation can
+// UI string catalogue. English is complete; Hindi and Gujarati cover the core
+// navigation and home screen and are experimental until reviewed by native
+// speakers (docs/LANGUAGES.md). Missing keys fall back to English, so a partial translation can
 // never show a blank label.
 
 const en = {
@@ -24,7 +24,7 @@ const en = {
 } as const;
 
 export type StringKey = keyof typeof en;
-export type UiLang = "en" | "hi";
+export type UiLang = "en" | "hi" | "gu";
 
 const hi: Partial<Record<StringKey, string>> = {
   tagline: "सुनकर सीखो। बोलकर समझो।",
@@ -33,17 +33,39 @@ const hi: Partial<Record<StringKey, string>> = {
   startAction: "शुरू करें",
   reviseAction: "दोहराएँ",
   lessonsHeading: "सभी पाठ",
+  reviewAction: "देखें",
+  noLessons: "अभी कोई पाठ नहीं है।",
   minutes: "मिनट",
+  concepts: "विचार",
+  draftNote: "ड्राफ्ट सामग्री — शिक्षक की जाँच बाकी है।",
   progressLink: "आपकी प्रगति",
   settingsLink: "सेटिंग्स",
   loading: "लोड हो रहा है…",
 };
 
-const catalogues: Record<UiLang, Partial<Record<StringKey, string>>> = { en, hi };
+const gu: Partial<Record<StringKey, string>> = {
+  tagline: "સાંભળીને શીખો. બોલીને સમજો.",
+  continueHeading: "અભ્યાસ ચાલુ રાખો",
+  continueAction: "ચાલુ રાખો",
+  startAction: "શરૂ કરો",
+  reviseAction: "પુનરાવર્તન કરો",
+  reviewAction: "જુઓ",
+  lessonsHeading: "બધા પાઠ",
+  noLessons: "હજી કોઈ પાઠ નથી.",
+  minutes: "મિનિટ",
+  concepts: "વિચારો",
+  draftNote: "ડ્રાફ્ટ સામગ્રી — શિક્ષકની તપાસ બાકી છે.",
+  progressLink: "તમારી પ્રગતિ",
+  settingsLink: "સેટિંગ્સ",
+  loading: "લોડ થઈ રહ્યું છે…",
+};
+
+const catalogues: Record<UiLang, Partial<Record<StringKey, string>>> = { en, hi, gu };
 
 /** UI language from a BCP-47 speech language (e.g. "hi-IN" -> "hi"). */
 export function uiLangFrom(lang: string | undefined): UiLang {
-  return lang?.toLowerCase().startsWith("hi") ? "hi" : "en";
+  const l = lang?.toLowerCase() ?? "";
+  return l.startsWith("hi") ? "hi" : l.startsWith("gu") ? "gu" : "en";
 }
 
 export function t(key: StringKey, lang: UiLang = "en"): string {

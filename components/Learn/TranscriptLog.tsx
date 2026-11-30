@@ -11,6 +11,8 @@ export interface TranscriptEntry {
   tone?: EntryTone;
   /** Where a tutor reply came from (shown for transparency). */
   source?: "lesson" | "llm" | "offline";
+  /** BCP-47 language when not English, so screen readers switch voice (WCAG 3.1.2). */
+  lang?: string;
 }
 
 const TONE: Record<EntryTone, string> = {
@@ -47,6 +49,7 @@ export function TranscriptLog({ entries }: { entries: TranscriptEntry[] }) {
           {entries.map((e) => (
             <li
               key={e.id}
+              lang={e.lang}
               className={`rounded-lg p-3 ${e.role === "student" ? "ml-6 bg-accent-soft" : ""} ${TONE[e.tone ?? "neutral"]}`}
             >
               <span className="font-semibold">

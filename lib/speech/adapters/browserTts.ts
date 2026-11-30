@@ -1,5 +1,35 @@
 import type { TtsEngine, TtsOptions, TtsHandlers } from "../types";
 
+type VoiceLike = Pick<SpeechSynthesisVoice, "name" | "lang" | "default" | "localService">;
+
+const langOf = (l: string) => l.replace("_", "-").toLowerCase();
+
+/**
+ * The voice to use for a language: the named voice, else an exact language
+ * match (on-device voices first, since they work offline), else the same base
+ * language ("hi" for "hi-IN"). Undefined when the device has none — then the
+ * browser falls back to its default voice.
+ */
+export function pickVoice<V extends VoiceLike>(voices: V[], lang?: string, name?: string): V | undefined {
+  if (name) {
+    const v = voices.find((x) => x.name === name);
+    if (v) return v;
+  }
+  if (!lang) return undefined;
+  const want = langOf(lang);
+  const base = want.split("-")[0];
+  const rank = (v: V) => (v.localService ? 0 : 1) + (v.default ? 0 : 0.5);
+  const exact = voices.filter((v) => langOf(v.lang) === want).sort((a, b) => rank(a) - rank(b));
+  if (exact.length) return exact[0];
+  return voices.filter((v) => langOf(v.lang).split("-")[0] === base).sort((a, b) => rank(a) - rank(b))[0];
+}
+
+/** Whether this device can speak the language (false when unknown). */
+export function hasVoiceFor(lang: string): boolean {
+  if (typeof window === "undefined" || !("speechSynthesis" in window)) return false;
+  return pickVoice(window.speechSynthesis.getVoices(), lang) !== undefined;
+}
+
 // Text-to-speech via the browser SpeechSynthesis API.
 // Voices vary by browser/OS and can sound robotic; plan a neural-TTS swap
 // behind this same interface once the prototype validates.
@@ -30,11 +60,10 @@ export class BrowserTtsEngine implements TtsEngine {
     if (opts?.rate) u.rate = opts.rate;
     if (typeof opts?.volume === "number") u.volume = opts.volume;
     if (opts?.pitch) u.pitch = opts.pitch;
-    if (opts?.voice) {
-      const voices = this.synth.getVoices();
-      const v = voices.find((x) => x.name === opts.voice) ?? voices.find((x) => x.lang === opts.lang);
-      if (v) u.voice = v;
-    }
+    // Setting only u.lang leaves many Android and Windows browsers on their
+    // English voice, which garbles Hindi. Pick a matching voice explicitly.
+    const v = pickVoice(this.synth.getVoices(), opts?.lang, opts?.voice);
+    if (v) u.voice = v;
     u.onend = () => handlers?.onEnd?.();
     u.onerror = (e: SpeechSynthesisErrorEvent) => {
       // Cancelling speech (interrupt, new utterance) fires these; they are

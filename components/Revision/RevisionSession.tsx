@@ -238,6 +238,12 @@ export function RevisionSession({
         return voice.listening ? voice.stopListening() : undefined;
       case "help":
         return say(`Say your answer. Or say hint, read the question, spell it, or skip. ${COMMAND_HELP}`);
+      case "inHindi":
+      case "inGujarati":
+      case "inEnglish":
+        return say(
+          "Revision questions are in English, but you can answer in Hindi or Gujarati. Hindi explanations are inside each lesson: say Hindi mein samjhao there.",
+        );
       case "question":
         return say("In revision I only check answers. You can ask questions inside the lesson. Say your answer, or skip.");
       default:

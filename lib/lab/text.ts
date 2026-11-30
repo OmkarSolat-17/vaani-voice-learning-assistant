@@ -4,6 +4,7 @@
 // as a mixed number, because lab commands use those words literally.
 
 import { stripDigitCommas, wordsToDigits } from "@/lib/quiz/numbers";
+import { indicToLatin } from "@/lib/i18n/indic";
 
 const DEN: Record<string, number> = {
   half: 2, halves: 2, third: 3, thirds: 3, quarter: 4, quarters: 4, fourth: 4, fourths: 4,
@@ -14,7 +15,8 @@ const DEN: Record<string, number> = {
 const DEN_RE = new RegExp(`\\b(\\d+) (${Object.keys(DEN).join("|")})\\b`, "g");
 
 export function labText(raw: string): string {
-  return wordsToDigits(stripDigitCommas(raw.toLowerCase()).replace(/[,;]/g, " "))
+  // Hindi/Gujarati numbers and words first ("पचास प्रतिशत" -> "50 percent").
+  return wordsToDigits(stripDigitCommas(indicToLatin(raw.toLowerCase())).replace(/[,;]/g, " "))
     .replace(/\b(?:a|an) (half|third|quarter|fourth|fifth|sixth|eighth|tenth)\b/g, "1 $1")
     .replace(DEN_RE, (_, n: string, w: string) => `${n}/${DEN[w]}`)
     .replace(/\b(\d+) (?:over|upon) (\d+)\b/g, "$1/$2")

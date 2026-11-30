@@ -20,6 +20,17 @@ import type { SttAlternative } from "@/lib/speech/types";
 import { confirmPrompt, shouldConfirmAnswer } from "@/lib/speech/confirm";
 import { isGeneratedId } from "@/lib/practice/generators";
 import { contextHelp, orientationText, spellOut } from "./orientation";
+import { scriptLang } from "@/lib/i18n/indic";
+import { hasVoiceFor } from "@/lib/speech/adapters/browserTts";
+import {
+  effectiveExplain,
+  exampleLocal,
+  sectionTextLocal,
+  simplerLocal,
+  switchMessage,
+  type Explain,
+  type Translations,
+} from "./explainLang";
 import { applyRevisionResult } from "./revision";
 import {
   improvementText,
@@ -128,6 +139,7 @@ export function useLearningSession(
   lesson: Lesson,
   catalog: LessonMeta[],
   refreshers: Record<string, Refresher[]> = {},
+  translations: Translations = {},
 ) {
   const announce = useAnnouncer();
   const [settings, updateSettings] = useSettings();
@@ -179,6 +191,15 @@ export function useLearningSession(
     settingsRef.current = settings;
   });
 
+  // Explanation language ("Hindi mein samjhao"); null follows the speech setting.
+  const [explainChoice, setExplainChoice] = useState<Explain | null>(null);
+  const explainRef = useRef<Explain | null>(null);
+  const explainNow = useCallback(
+    () => effectiveExplain(explainRef.current, settingsRef.current.lang, translations),
+    [translations],
+  );
+  const exampleCount = useRef(0);
+
   // ---------- output ----------
 
   const cue = useCallback((e: Earcon) => {
@@ -210,8 +231,10 @@ export function useLearningSession(
     (text: string, opts: { tone?: EntryTone; queue?: boolean; log?: boolean } = {}) => {
       if (!text.trim()) return;
       lastSpoken.current = text;
-      if (opts.log !== false) addEntry({ role: "tutor", text, tone: opts.tone, source: "lesson" });
-      if (appVoiceOn()) voice.speak(text, { queue: opts.queue });
+      // Hindi or Gujarati text is spoken with a voice for that language.
+      const lang = scriptLang(text);
+      if (opts.log !== false) addEntry({ role: "tutor", text, tone: opts.tone, source: "lesson", lang });
+      if (appVoiceOn()) voice.speak(text, { queue: opts.queue, lang });
       else announce(text);
     },
     [addEntry, announce, appVoiceOn, voice],
@@ -231,6 +254,8 @@ export function useLearningSession(
             .join("; ")}. Say next to begin. ${n >= 2 ? `${warmupOffer(n)} ` : ""}You can ask me a question at any time.`;
         }
         case "section": {
+          const local = translations[explainNow() as keyof Translations];
+          if (local) return sectionTextLocal(lesson, step.index, local);
           const sec = lesson.sections[step.index];
           const tip = step.index === 0 ? " Say next to continue, or ask me anything." : "";
           return `Section ${step.index + 1} of ${lesson.sections.length}: ${withStop(sec.title)} ${sec.narration}${tip}`;
@@ -253,7 +278,7 @@ export function useLearningSession(
         }
       }
     },
-    [catalog, lesson],
+    [catalog, explainNow, lesson, translations],
   );
 
   // "Your turn" cue: played once VaaNi has finished asking a question (or at
@@ -272,7 +297,12 @@ export function useLearningSession(
           suffix = ` ${breakMessage(sessionStartMs.current, now)}`;
         }
       }
-      say(`${opts.prefix ?? ""}${stepText(step, sRef.current)}${suffix}`, { queue: opts.queue });
+      const body = stepText(step, sRef.current);
+      if (opts.prefix && scriptLang(body) !== scriptLang(opts.prefix)) {
+        // Feedback in English, then the Hindi section, each in its own voice.
+        say(opts.prefix.trim(), { queue: opts.queue });
+        say(`${body}${suffix}`, { queue: true });
+      } else say(`${opts.prefix ?? ""}${body}${suffix}`, { queue: opts.queue });
       if (isAnswering(step)) {
         if (appVoiceOn()) turnPending.current = true;
         else cue("yourTurn");
@@ -760,18 +790,20 @@ export function useLearningSession(
         if (speakNow) {
           buffer += chunk;
           const { sentences, rest } = takeSentences(buffer);
-          sentences.forEach((x) => voice.speak(x, { queue: true }));
+          sentences.forEach((x) => voice.speak(x, { queue: true, lang: scriptLang(x) }));
           buffer = rest;
         }
       });
       if (!reply) return; // interrupted
-      if (speakNow && buffer.trim()) voice.speak(buffer.trim(), { queue: true });
+      if (speakNow && buffer.trim()) voice.speak(buffer.trim(), { queue: true, lang: scriptLang(buffer) });
       if (!speakNow) announce(full);
       lastSpoken.current = full;
       update((p) => ({
         ...p,
         entries: p.entries.map((e) =>
-          e.id === id ? { ...e, text: full.trim(), source: reply.source === "llm" ? "llm" : "lesson" } : e,
+          e.id === id
+            ? { ...e, text: full.trim(), source: reply.source === "llm" ? "llm" : "lesson", lang: scriptLang(full) }
+            : e,
         ),
       }));
 
@@ -786,6 +818,46 @@ export function useLearningSession(
       }
     },
     [addEntry, announce, appVoiceOn, cue, lesson, say, tutor, update, voice],
+  );
+
+  // ---------- explanation language ----------
+
+  /** Simpler / example from the translated lesson. False when not explaining in another language. */
+  const explainLocal = useCallback(
+    (mode: "simplify" | "example"): boolean => {
+      const t = translations[explainNow() as keyof Translations];
+      if (!t) return false;
+      const st = sRef.current;
+      const cid = conceptOf(st.step, lesson);
+      const sec =
+        st.step.kind === "section" ? lesson.sections[st.step.index] : lesson.sections.find((x) => x.conceptId === cid);
+      if (!sec) return false;
+      const text = mode === "simplify" ? simplerLocal(lesson, sec.id, t) : exampleLocal(sec.id, t, exampleCount.current++);
+      if (!text) return false;
+      voice.cancelSpeech();
+      say(text);
+      const check = adhocCheck(st.step, lesson, new Set(st.asked));
+      if (check) {
+        update((p) => ({ ...p, step: check }));
+        say(`Let's check you've got it. ${currentQuestion(check, lesson)?.prompt ?? ""}`, { queue: true });
+      }
+      return true;
+    },
+    [explainNow, lesson, say, translations, update, voice],
+  );
+
+  const switchExplain = useCallback(
+    (want: Explain) => {
+      const m = switchMessage(want, translations, { hasVoice: want === "en" || hasVoiceFor(want) });
+      if (m.switched) {
+        explainRef.current = want;
+        setExplainChoice(want);
+      }
+      say(m.text);
+      const step = sRef.current.step;
+      if (m.switched && step.kind === "section") present(step, { queue: true });
+    },
+    [present, say, translations],
   );
 
   // ---------- answering ----------
@@ -1049,9 +1121,15 @@ export function useLearningSession(
         case "question":
           return void runTutor("ask", cmd.text);
         case "simplify":
-          return void runTutor("simplify");
+          return explainLocal("simplify") || void runTutor("simplify");
         case "example":
-          return void runTutor("example");
+          return explainLocal("example") || void runTutor("example");
+        case "inHindi":
+          return switchExplain("hi-IN");
+        case "inGujarati":
+          return switchExplain("gu-IN");
+        case "inEnglish":
+          return switchExplain("en");
         case "hint":
           return hint();
         case "skip":
@@ -1114,6 +1192,7 @@ export function useLearningSession(
       back,
       basics,
       cue,
+      explainLocal,
       goTo,
       hint,
       keepUndo,
@@ -1133,6 +1212,7 @@ export function useLearningSession(
       startRepair,
       startWarmup,
       stop,
+      switchExplain,
       undo,
       voice,
       warmAnswer,
@@ -1197,6 +1277,10 @@ export function useLearningSession(
   return {
     // state
     step: s.step,
+    /** Explanation language and the languages this lesson can be explained in. */
+    explainLang: effectiveExplain(explainChoice, settings.lang, translations),
+    explainLangs: ["en", ...Object.keys(translations)] as Explain[],
+    switchExplain,
     started: s.started,
     repair,
     warm,
@@ -1228,8 +1312,8 @@ export function useLearningSession(
       return advance();
     },
     repeat,
-    simplify: () => void runTutor("simplify"),
-    example: () => void runTutor("example"),
+    simplify: () => void (explainLocal("simplify") || runTutor("simplify")),
+    example: () => void (explainLocal("example") || runTutor("example")),
     hint,
     quiz: () => {
       if (repairCommand("quiz")) return;

@@ -131,3 +131,16 @@ export function indicToLatin(text: string): string {
 }
 
 export const hasIndicScript = (s: string) => /[\u0900-\u097F\u0A80-\u0AFF]/.test(s);
+
+/**
+ * The language to speak a text in, from its script: Devanagari → hi-IN,
+ * Gujarati → gu-IN, otherwise undefined (use the student's setting). Mixed
+ * text such as "प्रतिशत (percent)" goes to the Indian voice, which reads the
+ * English words too.
+ */
+export function scriptLang(s: string): "hi-IN" | "gu-IN" | undefined {
+  const gu = (s.match(/[\u0A80-\u0AFF]/g) ?? []).length;
+  const hi = (s.match(/[\u0900-\u097F]/g) ?? []).length;
+  if (!gu && !hi) return undefined;
+  return gu > hi ? "gu-IN" : "hi-IN";
+}
