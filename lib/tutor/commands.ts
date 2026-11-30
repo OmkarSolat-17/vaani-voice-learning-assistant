@@ -26,7 +26,8 @@ export type CommandKind =
   | "louder"
   | "quieter"
   | "more"
-  | "basics";
+  | "basics"
+  | "warmup";
 
 export type Command = { kind: CommandKind } | { kind: "question"; text: string } | { kind: "answer"; text: string };
 
@@ -45,6 +46,7 @@ const PHRASES: [CommandKind, RegExp][] = [
   ["simplify", /^(?:simplify|simpler|make it simpler|explain (?:it |that )?(?:again )?(?:more )?simply|explain (?:it |that )?in (?:a )?simple(?:r)? (?:way|words)|i (?:do not|don't|didn't|did not) (?:understand|get it)|i am confused|i'm confused|confused|too hard)$/],
   ["example", /^(?:(?:give|tell|show) (?:me )?(?:an|another|one more) example|example|another example|for example|an example)$/],
   ["more", /^(?:another one|another question|one more question|more practice|more questions|(?:let me |i want to )?practi[cs]e(?: more| again)?|give me (?:another|more)(?: one| question| questions| practice)?|new question|try another)$/],
+  ["warmup", /^(?:warm ?up|warm-up|(?:do |start )?(?:the |a )?warm ?up(?: first)?|test me first|check what i (?:already )?know|what do i already know|skip what i (?:already )?know)$/],
   ["basics", /^(?:(?:go )?back to (?:the )?basics|basics|refresher|(?:give me |do )?a refresher|refresh (?:the )?basics|i (?:don't|do not) (?:get|understand) the basics|revise the basics|teach me the basics)$/],
   ["hint", /^(?:hint|(?:give|need) (?:me )?a hint|i need a hint|help me(?: with this)?|clue)$/],
   ["next", /^(?:next|continue|go on|move on|go ahead|next section|next one|okay next|carry on|done|ready)$/],
@@ -61,7 +63,7 @@ const PHRASES: [CommandKind, RegExp][] = [
 /** Commands still recognised while the student is answering a question. */
 const WHILE_ANSWERING: ReadonlySet<CommandKind> = new Set([
   "repeat", "hint", "skip", "stop", "pause", "resume", "help", "slower", "faster", "example", "simplify",
-  "back", "where", "readQuestion", "spell", "louder", "quieter", "basics",
+  "back", "where", "readQuestion", "spell", "louder", "quieter", "basics", "warmup",
 ]);
 
 export function cleanUtterance(transcript: string): string {

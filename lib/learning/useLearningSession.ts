@@ -22,6 +22,14 @@ import { isGeneratedId } from "@/lib/practice/generators";
 import { contextHelp, orientationText, spellOut } from "./orientation";
 import { applyRevisionResult } from "./revision";
 import {
+  improvementText,
+  planAfterWarmup,
+  warmupIntro,
+  warmupOffer,
+  warmupQuestions,
+  type PretestResult,
+} from "./pretest";
+import {
   closingText,
   introText,
   offerText,
@@ -83,6 +91,15 @@ export interface SessionSummary {
   concepts: number;
   needsRevision: string[];
   recommendation: Recommendation | null;
+  /** Before/after comparison with this run's warm-up, if there was one. */
+  improvement?: string;
+}
+
+/** The warm-up in progress (not saved: a reload goes back to the start panel). */
+export interface WarmupState {
+  items: Question[];
+  index: number;
+  results: { conceptId: string; correct: boolean }[];
 }
 
 let entryId = 0;
@@ -197,10 +214,12 @@ export function useLearningSession(
   const stepText = useCallback(
     (step: LessonStep, st: SessionState): string => {
       switch (step.kind) {
-        case "welcome":
+        case "welcome": {
+          const n = warmupQuestions(lesson, 1).length;
           return `Welcome to ${lesson.topic}. In this lesson you will learn to: ${lesson.objectives
             .map((o) => o.replace(/\.$/, ""))
-            .join("; ")}. Say next, or press N, to begin. You can ask me a question at any time.`;
+            .join("; ")}. Say next to begin. ${n >= 2 ? `${warmupOffer(n)} ` : ""}You can ask me a question at any time.`;
+        }
         case "section": {
           const sec = lesson.sections[step.index];
           const tip = step.index === 0 ? " Say next to continue, or ask me anything." : "";
@@ -256,6 +275,9 @@ export function useLearningSession(
 
   // The revision schedule belongs to the revision queue; lesson saves keep it.
   const reviewRef = useRef<LessonProgressV2["review"]>(undefined);
+  // Warm-up result, and the concepts it showed the student already knows.
+  const pretestRef = useRef<PretestResult | undefined>(undefined);
+  const knownRef = useRef<string[]>([]);
 
   const buildRecord = useCallback(
     (st: SessionState): LessonProgressV2 => ({
@@ -269,6 +291,7 @@ export function useLearningSession(
       quizScores: st.quizScores,
       asked: st.asked,
       review: reviewRef.current,
+      pretest: pretestRef.current,
       startedAt: st.startedAt,
       lastVisited: new Date().toISOString(),
     }),
@@ -285,6 +308,8 @@ export function useLearningSession(
         if (!alive) return;
         const rec = raw ? migrateProgress(raw, lesson) : null;
         reviewRef.current = rec?.review;
+        pretestRef.current = rec?.pretest;
+        knownRef.current = rec?.pretest?.known ?? [];
         setSaved(rec);
         if (rec) update((p) => ({ ...p, concepts: rec.concepts }));
       })
@@ -327,7 +352,15 @@ export function useLearningSession(
         rec = recommendNext(catalog, [{ ...buildRecord(st) }]);
       }
       const weak = lesson.concepts.filter((c) => m.needsRevision.includes(c.id)).map((c) => c.title);
+      // Compare with a warm-up taken right before this run started.
+      const pre = pretestRef.current;
+      const gap = pre ? Date.parse(st.startedAt) - Date.parse(pre.at) : NaN;
+      const improvement =
+        pre && gap >= 0 && gap < 60_000 && lesson.quiz.length
+          ? improvementText(pre, { correct, total: lesson.quiz.length })
+          : undefined;
       setSummary({
+        improvement,
         correct,
         total: lesson.quiz.length,
         mastered: m.mastered,
@@ -338,6 +371,7 @@ export function useLearningSession(
       const parts = [
         stepText({ kind: "summary" }, st),
         `You have mastered ${m.mastered} of ${m.total} concepts.`,
+        improvement ?? "",
         weak.length ? `${weak.join(" and ")} could use a little more practice. Say more practice for new questions.` : "",
         rec ? `What next? ${rec.reason}` : "",
         repo.persistent ? "Your progress is saved." : "",
@@ -361,7 +395,7 @@ export function useLearningSession(
   const advance = useCallback(
     (opts: { queue?: boolean } = {}) => {
       const st = sRef.current;
-      const next = nextStep(st.step, lesson, new Set(st.asked));
+      const next = nextStep(st.step, lesson, new Set(st.asked), new Set(knownRef.current));
       if (st.step.kind === "check" && st.step.adhoc) {
         // Return to where the student was. Re-ask an open question; otherwise
         // don't re-read the section, just offer to continue.
@@ -384,6 +418,152 @@ export function useLearningSession(
       goTo(next, { queue: opts.queue });
     },
     [goTo, lesson, say],
+  );
+
+  const begin = useCallback(
+    (step: LessonStep, opts: { fresh: boolean; prefix?: string }) => {
+      setSummary(null);
+      const base = sRef.current;
+      update(() => ({
+        ...base,
+        started: true,
+        step,
+        completed: false,
+        quizScores: opts.fresh ? [] : (saved?.quizScores ?? []),
+        asked: opts.fresh ? [] : (saved?.asked ?? []),
+        hints: {},
+        startedAt: opts.fresh || !saved ? new Date().toISOString() : saved.startedAt,
+      }));
+      sessionStartMs.current = Date.now();
+      lastBreakMs.current = null;
+      present(step, { prefix: opts.prefix });
+    },
+    [present, saved, update],
+  );
+
+  // ---------- warm-up (pretest) ----------
+
+  const [warm, setWarmState] = useState<WarmupState | null>(null);
+  const warmRef = useRef<WarmupState | null>(null);
+  const setWarm = useCallback((v: WarmupState | null) => {
+    warmRef.current = v;
+    setWarmState(v);
+  }, []);
+
+  const startWarmup = useCallback(() => {
+    const items = warmupQuestions(lesson, newSeed());
+    if (items.length < 2) return say("There's no warm-up for this lesson. Say next to begin.");
+    setSummary(null);
+    knownRef.current = [];
+    update((p) => ({
+      ...p,
+      started: true,
+      step: startFlow(),
+      completed: false,
+      quizScores: [],
+      asked: [],
+      hints: {},
+      startedAt: new Date().toISOString(),
+    }));
+    sessionStartMs.current = Date.now();
+    lastBreakMs.current = null;
+    setWarm({ items, index: 0, results: [] });
+    say(warmupIntro(items[0], items.length));
+    if (appVoiceOn()) turnPending.current = true;
+    else cue("yourTurn");
+  }, [appVoiceOn, cue, lesson, say, setWarm, update]);
+
+  const finishWarmup = useCallback(
+    (results: WarmupState["results"]) => {
+      setWarm(null);
+      const known = results.filter((r) => r.correct).map((r) => r.conceptId);
+      pretestRef.current = { at: new Date().toISOString(), correct: known.length, total: results.length, known };
+      knownRef.current = known;
+      const plan = planAfterWarmup(lesson, new Set(known));
+      cue("complete");
+      begin(plan.start, { fresh: true, prefix: `Warm-up done: ${known.length} of ${results.length} right. ${plan.message} ` });
+    },
+    [begin, cue, lesson, setWarm],
+  );
+
+  const warmAnswer = useCallback(
+    (text: string, skipped = false) => {
+      const wm = warmRef.current;
+      const q = wm?.items[wm.index];
+      if (!wm || !q) return;
+      const res = skipped ? null : evaluateAnswer(q, text, lesson.misconceptions);
+      if (res?.empty) return say(res.feedback);
+      const correct = Boolean(res?.correct);
+      if (correct) {
+        cue("correct");
+        // Knowing it already counts towards mastery; a miss before learning doesn't count against.
+        update((p) => ({
+          ...p,
+          concepts: recordAttempt(p.concepts, q.conceptId, { correct: true, at: new Date().toISOString() }),
+        }));
+      }
+      say(correct ? "Correct." : skipped ? "Okay." : "Not yet. We'll learn that one.", { tone: correct ? "correct" : "neutral" });
+      const results = [...wm.results, { conceptId: q.conceptId, correct }];
+      if (wm.index + 1 < wm.items.length) {
+        setWarm({ ...wm, index: wm.index + 1, results });
+        say(`Question ${wm.index + 2}: ${wm.items[wm.index + 1].prompt}`, { queue: true });
+        if (appVoiceOn()) turnPending.current = true;
+        else cue("yourTurn");
+      } else {
+        finishWarmup(results);
+      }
+    },
+    [appVoiceOn, cue, finishWarmup, lesson, say, setWarm, update],
+  );
+
+  /** Commands that mean something different during the warm-up. True if handled. */
+  const warmCommand = useCallback(
+    (kind: CommandKind): boolean => {
+      const wm = warmRef.current;
+      const q = wm?.items[wm.index];
+      if (!wm || !q) return false;
+      switch (kind) {
+        case "skip":
+        case "next":
+          warmAnswer("", true);
+          return true;
+        case "hint":
+          say("No hints in the warm-up. Say skip if you're not sure.");
+          return true;
+        case "readQuestion":
+          say(q.prompt, { log: false });
+          return true;
+        case "spell":
+          say(/\d/.test(q.prompt) ? spellOut(q.prompt) : "There are no numbers to spell out here.", { tone: "notice" });
+          return true;
+        case "where":
+          say(
+            `Warm-up before ${lesson.topic}, question ${wm.index + 1} of ${wm.items.length}. ` +
+              "Say skip if you don't know, or go back to start the lesson without it.",
+            { tone: "notice" },
+          );
+          return true;
+        case "help":
+          say("This is the warm-up. Say your answer, or skip if you don't know. Say go back to start the lesson without it.");
+          return true;
+        case "back":
+        case "quiz":
+          setWarm(null);
+          knownRef.current = [];
+          begin(startFlow(), { fresh: true, prefix: "Okay, no warm-up. " });
+          return true;
+        case "simplify":
+        case "example":
+        case "more":
+        case "basics":
+        case "warmup":
+          say("Let's finish the warm-up first. Say your answer, or skip if you don't know.");
+          return true;
+        default:
+          return false;
+      }
+    },
+    [begin, lesson, say, setWarm, warmAnswer],
   );
 
   // ---------- prerequisite repair ----------
@@ -484,7 +664,7 @@ export function useLearningSession(
     (kind: CommandKind): boolean => {
       const rp = repairRef.current;
       const q = rp?.items[rp.index];
-      if (!rp || !q) return false;
+      if (!rp || !q) return warmCommand(kind);
       switch (kind) {
         case "skip":
         case "next":
@@ -519,13 +699,14 @@ export function useLearningSession(
           return true;
         case "more":
         case "basics":
+        case "warmup":
           say("We're in a refresher now. Say your answer, or say go back to return to the lesson.");
           return true;
         default:
           return false;
       }
     },
-    [conceptTitle, endRepair, lesson, repairAnswer, say],
+    [conceptTitle, endRepair, lesson, repairAnswer, say, warmCommand],
   );
 
   const basics = useCallback(() => {
@@ -641,7 +822,7 @@ export function useLearningSession(
         const r = pickRefresher(refreshers, q.conceptId, repairedRef.current);
         if (r) {
           repairedRef.current.add(refresherKey(r));
-          setOffer({ r, then: nextStep(st.step, lesson, new Set(sRef.current.asked)) });
+          setOffer({ r, then: nextStep(st.step, lesson, new Set(sRef.current.asked), new Set(knownRef.current)) });
           cue("notice");
           say(offerText(r, conceptTitle(q.conceptId)), { tone: "notice", queue: true });
           return;
@@ -649,7 +830,7 @@ export function useLearningSession(
       }
       // Same mistake, new numbers: one more question that can reveal it again.
       if (r.misconceptionId) {
-        const then = nextStep(st.step, lesson, new Set(sRef.current.asked));
+        const then = nextStep(st.step, lesson, new Set(sRef.current.asked), new Set(knownRef.current));
         const follow = targetedFollowUp(st.step, lesson, q.id, r.misconceptionId, then, newSeed());
         if (follow) {
           goTo(follow, { queue: true, prefix: "Let's try one more like that, with new numbers. " });
@@ -793,8 +974,10 @@ export function useLearningSession(
       }
 
       const rp = repairRef.current;
-      const q = rp ? rp.items[rp.index] : currentQuestion(st.step, lesson);
-      const grade = (answerText: string) => (rp ? repairAnswer(answerText) : answer(answerText));
+      const wm = warmRef.current;
+      const q = rp ? rp.items[rp.index] : wm ? wm.items[wm.index] : currentQuestion(st.step, lesson);
+      const grade = (answerText: string) =>
+        rp ? repairAnswer(answerText) : wm ? warmAnswer(answerText) : answer(answerText);
       const pending = pendingAnswer.current;
       let confirmed = false;
       if (pending) {
@@ -808,10 +991,12 @@ export function useLearningSession(
         }
       }
 
-      const cmd = parseCommand(t, { answering: rp !== null || isAnswering(st.step) });
+      const cmd = parseCommand(t, { answering: rp !== null || wm !== null || isAnswering(st.step) });
       if (cmd.kind !== "answer" && cmd.kind !== "question" && repairCommand(cmd.kind)) return;
-      if (rp && cmd.kind === "question") {
-        return say("Let's finish this refresher first, then you can ask me anything. Say your answer, or say go back.");
+      if ((rp || wm) && cmd.kind === "question") {
+        return say(
+          `Let's finish this ${rp ? "refresher" : "warm-up"} first, then you can ask me anything. Say your answer, or say go back.`,
+        );
       }
       switch (cmd.kind) {
         case "answer":
@@ -874,6 +1059,10 @@ export function useLearningSession(
           return more();
         case "basics":
           return basics();
+        case "warmup":
+          return st.step.kind === "welcome"
+            ? startWarmup()
+            : say("The warm-up is at the start of a lesson. Say go back until you reach the welcome, then say warm up.");
       }
     },
     [
@@ -899,8 +1088,10 @@ export function useLearningSession(
       skip,
       spell,
       startRepair,
+      startWarmup,
       stop,
       voice,
+      warmAnswer,
       whereAmI,
     ],
   );
@@ -927,7 +1118,7 @@ export function useLearningSession(
     const was = wasSpeaking.current;
     wasSpeaking.current = voice.speaking;
     if (!was || voice.speaking) return;
-    if (turnPending.current && (isAnswering(sRef.current.step) || repairRef.current)) {
+    if (turnPending.current && (isAnswering(sRef.current.step) || repairRef.current || warmRef.current)) {
       turnPending.current = false;
       cue("yourTurn");
     }
@@ -943,28 +1134,10 @@ export function useLearningSession(
 
   // ---------- starting ----------
 
-  const begin = useCallback(
-    (step: LessonStep, opts: { fresh: boolean; prefix?: string }) => {
-      setSummary(null);
-      const base = sRef.current;
-      update(() => ({
-        ...base,
-        started: true,
-        step,
-        completed: false,
-        quizScores: opts.fresh ? [] : (saved?.quizScores ?? []),
-        asked: opts.fresh ? [] : (saved?.asked ?? []),
-        hints: {},
-        startedAt: opts.fresh || !saved ? new Date().toISOString() : saved.startedAt,
-      }));
-      sessionStartMs.current = Date.now();
-      lastBreakMs.current = null;
-      present(step, { prefix: opts.prefix });
-    },
-    [present, saved, update],
-  );
-
-  const startFresh = useCallback(() => begin(startFlow(), { fresh: true }), [begin]);
+  const startFresh = useCallback(() => {
+    knownRef.current = [];
+    begin(startFlow(), { fresh: true });
+  }, [begin]);
   const resume = useCallback(() => {
     if (!saved) return startFresh();
     begin(saved.position, { fresh: false, prefix: "Welcome back. Let's continue. " });
@@ -982,6 +1155,7 @@ export function useLearningSession(
     step: s.step,
     started: s.started,
     repair,
+    warm,
     offer: offer ? { title: offer.r.title, topic: offer.r.topic } : null,
     entries: s.entries,
     concepts: s.concepts,
@@ -1029,6 +1203,7 @@ export function useLearningSession(
     spell,
     more,
     basics,
+    startWarmup,
     acceptRefresher: () => {
       const o = offerRef.current;
       if (o) startRepair(o.r, o.then, true);

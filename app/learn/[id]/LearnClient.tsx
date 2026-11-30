@@ -1,8 +1,9 @@
 "use client";
 
+import { warmupQuestions } from "@/lib/learning/pretest";
 import type { Refresher } from "@/lib/learning/repair";
 import Link from "next/link";
-import { useEffect, useRef } from "react";
+import { useEffect, useMemo, useRef } from "react";
 import type { Lesson } from "@/lib/lessons/types";
 import { useLearningSession } from "@/lib/learning/useLearningSession";
 import { currentQuestion, isAnswering, phaseLabel } from "@/lib/learning/flow";
@@ -25,19 +26,22 @@ export function LearnClient({
   refreshers?: Record<string, Refresher[]>;
 }) {
   const session = useLearningSession(lesson, catalog, refreshers);
-  const { repair, offer } = session;
+  const { repair, offer, warm } = session;
   const { step, started, voice, tutor, settings, summary } = session;
   const inputRef = useRef<HTMLInputElement>(null);
   const helpRef = useRef<HTMLDialogElement>(null);
   const phaseRef = useRef<HTMLHeadingElement>(null);
 
-  const answering = repair !== null || isAnswering(step);
-  const question = repair ? undefined : currentQuestion(step, lesson);
+  const answering = repair !== null || warm !== null || isAnswering(step);
+  const question = repair || warm ? undefined : currentQuestion(step, lesson);
   const section = !repair && step.kind === "section" ? lesson.sections[step.index] : undefined;
+  const warmQ = warm?.items[warm.index];
   const repairQ = repair?.items[repair.index];
   const mastery = lessonMastery(lesson, session.concepts);
   const micAvailable = voice.sttSupported === true;
   const keys = settings.shortcuts ? settings.shortcutKeys : null;
+  // Deterministic seed: only the count is needed here (render must stay pure).
+  const warmupCount = useMemo(() => warmupQuestions(lesson, 1).length, [lesson]);
 
   useShortcuts(
     started && settings.shortcuts,
@@ -79,7 +83,7 @@ export function LearnClient({
     if (started && (phaseKey === "summary" || phaseKey === "quiz")) phaseRef.current?.focus();
   }, [phaseKey, started]);
   // Entering or leaving a refresher is a big change: move focus to the heading.
-  const repairKey = repair ? `${repair.r.lessonId}/${repair.r.conceptId}` : "";
+  const repairKey = repair ? `${repair.r.lessonId}/${repair.r.conceptId}` : warm ? "warm-up" : "";
   const hadRepair = useRef("");
   useEffect(() => {
     if (repairKey !== hadRepair.current) {
@@ -169,6 +173,8 @@ export function LearnClient({
           savedLabel={session.saved ? phaseLabel(session.saved.position, lesson) : ""}
           onStart={session.startFresh}
           onResume={session.resume}
+          onWarmup={session.startWarmup}
+          warmupCount={warmupCount}
           screenReaderMode={settings.screenReaderMode}
           prerequisites={lesson.prerequisites.map((id) => catalog.find((l) => l.id === id)?.topic ?? id)}
         />
@@ -177,7 +183,11 @@ export function LearnClient({
           <section aria-labelledby="phase-heading" className="card flex flex-col gap-3">
             <div className="flex flex-wrap items-baseline justify-between gap-2">
               <h2 id="phase-heading" ref={phaseRef} tabIndex={-1} className="text-xl font-semibold">
-                {repair ? `Refresher: ${repair.r.title}` : phaseLabel(step, lesson)}
+                {repair
+                  ? `Refresher: ${repair.r.title}`
+                  : warm
+                    ? `Warm-up: question ${warm.index + 1} of ${warm.items.length}`
+                    : phaseLabel(step, lesson)}
               </h2>
               <p className="text-sm text-muted">{progressPct}% through the lesson</p>
             </div>
@@ -192,7 +202,26 @@ export function LearnClient({
               <div className="h-full rounded-full bg-accent" style={{ width: `${progressPct}%` }} />
             </div>
 
-            {step.kind === "welcome" ? (
+            {warm && warmQ ? (
+              <div className="flex flex-col gap-3" data-testid="warmup">
+                <p className="text-muted">
+                  Ideas you already know will be skipped in the lesson. One try each, no hints. Say skip if you don&apos;t
+                  know.
+                </p>
+                <div className="rounded-lg border-2 border-accent p-4">
+                  <p className="text-sm font-semibold text-muted">Warm-up question</p>
+                  <p className="text-xl font-semibold" data-testid="warmup-prompt">
+                    {warmQ.prompt}
+                  </p>
+                </div>
+                <p>
+                  <button type="button" className="btn" onClick={session.back}>
+                    Skip the warm-up
+                  </button>
+                </p>
+              </div>
+            ) : null}
+            {!warm && step.kind === "welcome" ? (
               <div>
                 <h3 className="font-semibold">You will learn to</h3>
                 <ul className="ml-5 list-disc">
@@ -343,7 +372,7 @@ export function LearnClient({
             </div>
           ))}
         </dl>
-        <p className="mt-3">You can also say or type: next, go back, where am I, repeat, read the question, spell it, more practice, simplify, example, hint, skip, quiz me, slower, faster, louder, quieter.</p>
+        <p className="mt-3">You can also say or type: next, go back, where am I, repeat, read the question, spell it, more practice, back to basics, simplify, example, hint, skip, quiz me, slower, faster, louder, quieter. At the welcome, say warm up to skip what you already know.</p>
         <form method="dialog" className="mt-4">
           <button className="btn btn-primary" autoFocus>
             Close
@@ -363,6 +392,8 @@ function StartPanel(props: {
   prerequisites: string[];
   onStart: () => void;
   onResume: () => void;
+  onWarmup: () => void;
+  warmupCount: number;
 }) {
   const { lesson } = props;
   return (
@@ -389,12 +420,22 @@ function StartPanel(props: {
             </button>
           </>
         ) : (
-          <button type="button" className="btn btn-primary btn-lg" onClick={props.onStart} disabled={!props.loaded}>
-            Start lesson
-          </button>
+          <>
+            <button type="button" className="btn btn-primary btn-lg" onClick={props.onStart} disabled={!props.loaded}>
+              Start lesson
+            </button>
+            {props.warmupCount >= 2 ? (
+              <button type="button" className="btn btn-lg" onClick={props.onWarmup} disabled={!props.loaded}>
+                Warm up first ({props.warmupCount} quick questions)
+              </button>
+            ) : null}
+          </>
         )}
       </div>
       <p className="text-sm text-muted">
+        {props.warmupCount >= 2 && !props.hasSaved
+          ? "The warm-up finds what you already know, so the lesson can skip it. "
+          : ""}
         Starting the lesson turns on VaaNi&apos;s voice. You can stop it any time with the Stop button or the Escape key.
       </p>
     </section>
@@ -414,6 +455,11 @@ function Summary({
   const rec = summary.recommendation;
   return (
     <div className="flex flex-col gap-3" data-testid="summary">
+      {summary.improvement ? (
+        <p className="rounded-lg border-2 border-ok bg-ok-soft p-3" data-testid="improvement">
+          {summary.improvement}
+        </p>
+      ) : null}
       <p className="text-lg">
         Quiz: <strong>{summary.correct}</strong> of {summary.total} correct. Concepts mastered: {summary.mastered} of{" "}
         {summary.concepts}.

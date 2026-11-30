@@ -8,10 +8,12 @@ Usage: start the app (`LLM_PROVIDER=offline npm start`), then
     python scripts/acceptance.py [base_url]
 """
 
+import re
 import sys
 
 from playwright.sync_api import expect, sync_playwright
 
+QUIZ_LEN = 6  # Understanding Percentages
 BASE = sys.argv[1] if len(sys.argv) > 1 else "http://localhost:3000"
 
 
@@ -237,6 +239,34 @@ def main():
         expect(pp.locator("main")).to_contain_text("What a fraction means — Needs revision")
         print("ok  repair: stuck -> refresher on the earlier idea -> back with a new question; 'back to basics'")
         pr.close()
+
+        # 10d. warm-up: known ideas are skipped; the summary compares before/after
+        wu = browser.new_context()
+        wu.add_init_script("localStorage.setItem('vaani-settings', JSON.stringify({onboarded: true}))")
+        wp = wu.new_page()
+        wp.on("pageerror", lambda e: errors.append(str(e)))
+        wp.goto(BASE + "/learn/math-percentages")
+        wp.get_by_role("button", name="Warm up first (4 quick questions)").click()
+        expect(wp.get_by_role("heading", name="Warm-up: question 1 of 4")).to_be_focused()
+        prompt = wp.get_by_test_id("warmup-prompt").inner_text()
+        m = re.search(r"of 100 students, (\d+)", prompt)
+        assert m, prompt
+        say(wp, "hint")
+        expect(transcript(wp)).to_contain_text("No hints in the warm-up")
+        say(wp, m.group(1))
+        expect(wp.get_by_role("heading", name="Warm-up: question 2 of 4")).to_be_visible()
+        for _ in range(3):
+            say(wp, "I don't know")
+        expect(transcript(wp)).to_contain_text("Warm-up done: 1 of 4 right. You already know What percent means")
+        expect(wp.get_by_role("heading", name="Percent as a fraction and a decimal", exact=False)).to_be_visible()
+        say(wp, "quiz me")
+        for _ in range(QUIZ_LEN):
+            say(wp, "skip")
+        expect(wp.get_by_test_id("improvement")).to_contain_text("In the warm-up you got 1 of 4, 25 percent. In the quiz you got 0 percent.")
+        wp.goto(BASE + "/progress")
+        expect(wp.locator("main")).to_contain_text("warm-up 1 of 4")
+        print("ok  warm-up: a known idea is skipped; summary compares warm-up and quiz")
+        wu.close()
 
         # 11. screen-reader mode: tutor output goes to the live region
         sr = browser.new_context()

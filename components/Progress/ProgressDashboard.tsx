@@ -165,6 +165,7 @@ export function ProgressDashboard({ catalog }: { catalog: LessonMeta[] }) {
                   {p.completed ? "Completed" : "In progress"} · {m.mastered} of {m.total} concepts mastered · understanding{" "}
                   {m.percent}%
                   {p.quizScores.length ? ` · quiz ${correct} of ${p.quizScores.length} correct` : ""}
+                  {p.pretest ? ` · warm-up ${p.pretest.correct} of ${p.pretest.total}` : ""}
                 </p>
                 <ul className="flex flex-col gap-1">
                   {l.concepts.map((c) => {

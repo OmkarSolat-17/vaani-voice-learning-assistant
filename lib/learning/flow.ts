@@ -62,19 +62,32 @@ function isLastSectionOfConcept(lesson: Lesson, index: number): boolean {
 }
 
 /** The next step when the student says "next" (or finishes a question). */
-export function nextStep(step: LessonStep, lesson: Lesson, asked: ReadonlySet<string> = new Set()): LessonStep {
+/** Skip forward over sections whose concept the student already knows (warm-up). */
+function skipKnown(step: BaseStep, lesson: Lesson, known: ReadonlySet<string>): BaseStep {
+  let s = step;
+  while (s.kind === "section" && known.has(lesson.sections[s.index]?.conceptId)) s = afterSection(lesson, s.index);
+  return s;
+}
+
+export function nextStep(
+  step: LessonStep,
+  lesson: Lesson,
+  asked: ReadonlySet<string> = new Set(),
+  known: ReadonlySet<string> = new Set(),
+): LessonStep {
   switch (step.kind) {
     case "welcome":
-      return { kind: "section", index: 0 };
+      return skipKnown({ kind: "section", index: 0 }, lesson, known);
     case "section": {
       const sec = lesson.sections[step.index];
+      const after = skipKnown(afterSection(lesson, step.index), lesson, known);
       if (sec && isLastSectionOfConcept(lesson, step.index)) {
         const q = pickCheck(lesson, sec.conceptId, asked);
         if (q) {
-          return { kind: "check", questionId: q.id, attempt: 0, returnTo: afterSection(lesson, step.index), adhoc: false };
+          return { kind: "check", questionId: q.id, attempt: 0, returnTo: after, adhoc: false };
         }
       }
-      return afterSection(lesson, step.index);
+      return after;
     }
     case "check":
       return step.returnTo;

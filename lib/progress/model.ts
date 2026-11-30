@@ -1,3 +1,4 @@
+import { sanitizePretest, type PretestResult } from "@/lib/learning/pretest";
 import type { Lesson } from "@/lib/lessons/types";
 import { sanitizeStep, startFlow, type LessonStep } from "@/lib/learning/flow";
 import { applyAttempt, emptyMastery, type ConceptMastery, type MasteryMap } from "@/lib/learning/mastery";
@@ -21,6 +22,8 @@ export interface LessonProgressV2 {
   asked: string[];
   /** Spaced-revision (Leitner) schedule per concept. Optional: older records have none. */
   review?: ReviewMap;
+  /** Latest warm-up (pretest) result, for skipping and the before/after comparison. */
+  pretest?: PretestResult;
   startedAt: string;
   lastVisited: string;
   updatedAt: string;
@@ -113,6 +116,7 @@ export function migrateProgress(raw: unknown, lesson?: Lesson): LessonProgressV2
       quizScores: scoresOf(r.quizScores),
       asked: strArr(r.asked),
       review: sanitizeReview(r.review),
+      pretest: sanitizePretest(r.pretest),
       startedAt: typeof r.startedAt === "string" ? r.startedAt : now,
       lastVisited: typeof r.lastVisited === "string" ? r.lastVisited : now,
       updatedAt: typeof r.updatedAt === "string" ? r.updatedAt : now,
