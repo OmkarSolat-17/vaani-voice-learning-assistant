@@ -57,6 +57,9 @@ def main():
                 box.press("Enter")
             page.wait_for_timeout(300)
             failures += scan(page, f"{theme:8} lesson player (in progress)")
+            page.goto(BASE + "/progress")
+            page.get_by_test_id("progress-overview").wait_for()
+            failures += scan(page, f"{theme:8} /progress (with data)")
             ctx.close()
         browser.close()
     if failures:

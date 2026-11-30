@@ -40,3 +40,29 @@ export function friendlySpeechError(code: string): FriendlySpeechError {
       return { show: true, message: `Speech problem (${code}). ${TYPE_INSTEAD}` };
   }
 }
+
+/** Speech *output* (synthesis) errors. The text is always on screen as well. */
+export function friendlyTtsError(code: string): FriendlySpeechError {
+  switch (code) {
+    case "interrupted":
+    case "canceled":
+      return { show: false, message: "" };
+    case "not-allowed":
+      return {
+        show: true,
+        message: "The browser blocked VaaNi's voice until you interact with the page. Press any button, or turn on screen-reader mode in Settings.",
+      };
+    case "language-unavailable":
+    case "voice-unavailable":
+      return {
+        show: true,
+        message: "No voice is installed for this language. Change the speech language in Settings, or use screen-reader mode.",
+      };
+    default:
+      return {
+        show: true,
+        message:
+          "VaaNi's voice isn't working in this browser, so everything is shown as text and sent to your screen reader. You can turn on screen-reader mode in Settings.",
+      };
+  }
+}

@@ -4,7 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { getSttEngine } from "@/lib/speech/stt";
 import { getTtsEngine } from "@/lib/speech/tts";
 import type { SttEngine, TtsEngine } from "@/lib/speech/types";
-import { friendlySpeechError } from "@/lib/speech/errors";
+import { friendlySpeechError, friendlyTtsError } from "@/lib/speech/errors";
 import { playEarcon } from "@/lib/audio/earcons";
 import type { Announce } from "@/components/AccessibleUI/Announcer";
 
@@ -42,8 +42,10 @@ export function useVoice(announce: Announce, options: VoiceOptions = {}) {
   const [finalResult, setFinalResult] = useState<{ text: string; id: number } | null>(null);
   const [error, setError] = useState<string | null>(null);
 
+  const announceRef = useRef(announce);
   useEffect(() => {
     optsRef.current = options;
+    announceRef.current = announce;
   });
 
   useEffect(() => {
@@ -145,7 +147,11 @@ export function useVoice(announce: Announce, options: VoiceOptions = {}) {
         onEnd: done,
         onError: (e) => {
           done();
-          setError(`Speech output problem: ${e.message}`);
+          const friendly = friendlyTtsError(e.message);
+          if (!friendly.show) return;
+          setError(friendly.message);
+          // Never lose the content: hand it to the screen-reader live region.
+          announceRef.current(text);
         },
       },
     );
