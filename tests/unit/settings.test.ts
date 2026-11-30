@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { DEFAULT_SETTINGS, clampRate, sanitizeSettings } from "@/lib/settings/settings";
+import { DEFAULT_SETTINGS, clampRate, clampVolume, sanitizeSettings } from "@/lib/settings/settings";
 
 describe("settings", () => {
   it("returns defaults for garbage input", () => {
@@ -32,5 +32,20 @@ describe("settings", () => {
   it("keeps valid values", () => {
     const s = sanitizeSettings({ theme: "contrast", textSize: "xlarge", handsFree: true });
     expect(s).toMatchObject({ theme: "contrast", textSize: "xlarge", handsFree: true });
+  });
+});
+
+describe("volume", () => {
+  it("defaults to full volume and clamps to 0.2 – 1", () => {
+    expect(DEFAULT_SETTINGS.volume).toBe(1);
+    expect(clampVolume(1.4)).toBe(1);
+    expect(clampVolume(0)).toBe(0.2);
+    expect(clampVolume(0.6000001)).toBe(0.6);
+    expect(clampVolume(Number.NaN)).toBe(1);
+  });
+
+  it("is sanitised from storage", () => {
+    expect(sanitizeSettings({ volume: 0.4 }).volume).toBe(0.4);
+    expect(sanitizeSettings({ volume: "loud" }).volume).toBe(1);
   });
 });

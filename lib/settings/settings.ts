@@ -13,6 +13,8 @@ export interface Settings {
   lang: string;
   /** TTS rate, 0.6 – 1.6. */
   rate: number;
+  /** App voice volume, 0.2 – 1 ("louder" / "quieter"). */
+  volume: number;
   /** Speak tutor output aloud with the app's own voice. */
   autoSpeak: boolean;
   /**
@@ -36,6 +38,7 @@ export interface Settings {
 export const DEFAULT_SETTINGS: Settings = {
   lang: "en-IN",
   rate: 1,
+  volume: 1,
   autoSpeak: true,
   screenReaderMode: false,
   earcons: true,
@@ -65,6 +68,14 @@ export function clampRate(r: number): number {
   return Math.round(Math.min(RATE_MAX, Math.max(RATE_MIN, r)) * 10) / 10;
 }
 
+export const VOLUME_MIN = 0.2;
+export const VOLUME_MAX = 1;
+
+export function clampVolume(v: number): number {
+  if (!Number.isFinite(v)) return DEFAULT_SETTINGS.volume;
+  return Math.round(Math.min(VOLUME_MAX, Math.max(VOLUME_MIN, v)) * 10) / 10;
+}
+
 /** Turn any stored value into a complete, valid Settings object. */
 export function sanitizeSettings(raw: unknown): Settings {
   const r = (raw && typeof raw === "object" ? raw : {}) as Record<string, unknown>;
@@ -73,6 +84,7 @@ export function sanitizeSettings(raw: unknown): Settings {
   return {
     lang: oneOf(r.lang, SUPPORTED_LANGS.map((l) => l.code), d.lang),
     rate: clampRate(typeof r.rate === "number" ? r.rate : d.rate),
+    volume: clampVolume(typeof r.volume === "number" ? r.volume : d.volume),
     // Screen-reader mode always silences the app voice.
     autoSpeak: screenReaderMode ? false : bool(r.autoSpeak, d.autoSpeak),
     screenReaderMode,

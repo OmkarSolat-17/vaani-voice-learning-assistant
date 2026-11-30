@@ -8,13 +8,16 @@ import { useVoice } from "@/lib/speech/useVoice";
 import { takeSentences } from "@/lib/speech/sentences";
 import { useTutor } from "@/lib/tutor/useTutor";
 import type { TutorMode } from "@/lib/tutor/prompts";
-import { COMMAND_HELP, parseCommand } from "@/lib/tutor/commands";
+import { COMMAND_HELP, parseCommand, parseConfirmation } from "@/lib/tutor/commands";
 import { evaluateAnswer } from "@/lib/quiz/evaluate";
 import { offlineAnswer } from "@/lib/tutor/offline";
 import { useSettings } from "@/lib/settings/useSettings";
-import { clampRate } from "@/lib/settings/settings";
+import { clampRate, clampVolume } from "@/lib/settings/settings";
 import { playEarcon, vibrate, type Earcon } from "@/lib/audio/earcons";
 import { shortcutHelpText } from "@/lib/a11y/shortcuts";
+import type { SttAlternative } from "@/lib/speech/types";
+import { confirmPrompt, shouldConfirmAnswer } from "@/lib/speech/confirm";
+import { contextHelp, orientationText, spellOut } from "./orientation";
 import {
   adhocCheck,
   canRetry,
@@ -23,6 +26,7 @@ import {
   gotoQuiz,
   isAnswering,
   nextStep,
+  previousStep,
   retry,
   startFlow,
   type LessonStep,
@@ -73,7 +77,12 @@ const withStop = (t: string) => (/[.?!:]$/.test(t.trim()) ? t.trim() : `${t.trim
 export function useLearningSession(lesson: Lesson, catalog: LessonMeta[]) {
   const announce = useAnnouncer();
   const [settings, updateSettings] = useSettings();
-  const voice = useVoice(announce, { lang: settings.lang, rate: settings.rate, earcons: settings.earcons });
+  const voice = useVoice(announce, {
+    lang: settings.lang,
+    rate: settings.rate,
+    volume: settings.volume,
+    earcons: settings.earcons,
+  });
   const tutor = useTutor(lesson);
 
   const [s, setS] = useState<SessionState>(() => ({
@@ -453,21 +462,86 @@ export function useLearningSession(lesson: Lesson, catalog: LessonMeta[]) {
     [announce, updateSettings],
   );
 
+  const setVolume = useCallback(
+    (delta: number) => {
+      const volume = clampVolume(settingsRef.current.volume + delta);
+      updateSettings({ volume });
+      const msg =
+        delta > 0 && volume >= 1
+          ? "This is the loudest I can speak. Turn up your device volume for more."
+          : `Volume ${Math.round(volume * 100)} percent.`;
+      // Speak at the new volume so the student hears the change.
+      if (appVoiceOn()) voice.speak(msg, { volume });
+      else announce(msg);
+    },
+    [announce, appVoiceOn, updateSettings, voice],
+  );
+
+  const back = useCallback(() => {
+    const prev = previousStep(sRef.current.step, lesson);
+    if (!prev) return say("This is the start of the lesson. Say next to begin.");
+    goTo(prev, { prefix: "Going back. " });
+  }, [goTo, lesson, say]);
+
+  const whereAmI = useCallback(() => {
+    say(orientationText(sRef.current.step, lesson, catalog), { log: false });
+  }, [catalog, lesson, say]);
+
+  const readQuestion = useCallback(() => {
+    const st = sRef.current;
+    const q = currentQuestion(st.step, lesson);
+    say(q ? q.prompt : stepText(st.step, st), { log: false });
+  }, [lesson, say, stepText]);
+
+  const spell = useCallback(() => {
+    const q = currentQuestion(sRef.current.step, lesson);
+    const source = q?.prompt ?? lastSpoken.current;
+    if (!/\d/.test(source)) return say("There are no numbers to spell out here.", { log: false });
+    say(spellOut(source), { log: false });
+  }, [lesson, say]);
+
+  // Misheard-answer confirmation: a wrong-sounding answer waits here until
+  // the student says yes (grade it), no, or gives a new answer.
+  const pendingAnswer = useRef<{ text: string; questionId: string } | null>(null);
+
   const repeat = useCallback(() => {
     const text = lastSpoken.current || stepText(sRef.current.step, sRef.current);
     say(text, { log: false });
   }, [say, stepText]);
 
   const handleInput = useCallback(
-    (text: string, source: "voice" | "typed") => {
+    (text: string, source: "voice" | "typed", alternatives?: SttAlternative[]) => {
       const t = text.trim();
       if (!t) return;
       addEntry({ role: "student", text: t });
       const st = sRef.current;
       if (!st.started) return;
+
+      const q = currentQuestion(st.step, lesson);
+      const pending = pendingAnswer.current;
+      let confirmed = false;
+      if (pending) {
+        pendingAnswer.current = null;
+        if (q?.id === pending.questionId) {
+          const yn = parseConfirmation(t);
+          if (yn === "yes") return answer(pending.text);
+          if (yn === "no") return say("Okay. Say your answer again.");
+          // Anything else is a fresh answer (graded as heard) or a command.
+          confirmed = true;
+        }
+      }
+
       const cmd = parseCommand(t, { answering: isAnswering(st.step) });
       switch (cmd.kind) {
         case "answer":
+          if (q && source === "voice" && !confirmed) {
+            const d = shouldConfirmAnswer(q, cmd.text, alternatives, lesson.misconceptions);
+            if (d.confirm) {
+              pendingAnswer.current = { text: cmd.text, questionId: q.id };
+              cue("notice");
+              return say(confirmPrompt(d.heard));
+            }
+          }
           return answer(cmd.text);
         case "question":
           return void runTutor("ask", cmd.text);
@@ -491,15 +565,49 @@ export function useLearningSession(lesson: Lesson, catalog: LessonMeta[]) {
           return voice.pauseSpeech();
         case "resume":
           return voice.resumeSpeech();
-        case "help":
-          return say(source === "typed" ? `${COMMAND_HELP} ${shortcutHelpText()}` : COMMAND_HELP);
+        case "help": {
+          const now = contextHelp(st.step);
+          return say(source === "typed" ? `${now} ${COMMAND_HELP} ${shortcutHelpText()}` : `${now} ${COMMAND_HELP}`);
+        }
         case "slower":
           return setRate(-0.1);
         case "faster":
           return setRate(0.1);
+        case "back":
+          return back();
+        case "where":
+          return whereAmI();
+        case "readQuestion":
+          return readQuestion();
+        case "spell":
+          return spell();
+        case "louder":
+          return setVolume(0.2);
+        case "quieter":
+          return setVolume(-0.2);
       }
     },
-    [addEntry, advance, answer, goTo, hint, lesson, repeat, runTutor, say, setRate, skip, stop, voice],
+    [
+      addEntry,
+      advance,
+      answer,
+      back,
+      cue,
+      goTo,
+      hint,
+      lesson,
+      readQuestion,
+      repeat,
+      runTutor,
+      say,
+      setRate,
+      setVolume,
+      skip,
+      spell,
+      stop,
+      voice,
+      whereAmI,
+    ],
   );
 
   // Route finalised speech to the session.
@@ -508,7 +616,7 @@ export function useLearningSession(lesson: Lesson, catalog: LessonMeta[]) {
     const r = voice.finalResult;
     if (r && r.id !== lastResult.current) {
       lastResult.current = r.id;
-      handleInput(r.text, "voice");
+      handleInput(r.text, "voice", r.alternatives);
     }
   }, [voice.finalResult, handleInput]);
 
@@ -598,6 +706,12 @@ export function useLearningSession(lesson: Lesson, catalog: LessonMeta[]) {
     slower: () => setRate(-0.1),
     faster: () => setRate(0.1),
     toggleMic: () => (voice.listening ? voice.stopListening() : voice.startListening()),
-    help: () => say(`${COMMAND_HELP} ${shortcutHelpText()}`),
+    help: () => say(`${contextHelp(sRef.current.step)} ${COMMAND_HELP} ${shortcutHelpText()}`),
+    back,
+    whereAmI,
+    readQuestion,
+    spell,
+    louder: () => setVolume(0.2),
+    quieter: () => setVolume(-0.2),
   };
 }

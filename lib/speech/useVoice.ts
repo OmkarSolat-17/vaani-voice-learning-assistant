@@ -13,6 +13,8 @@ export interface VoiceOptions {
   lang?: string;
   /** Speech rate for synthesis. */
   rate?: number;
+  /** Synthesis volume, 0 – 1. */
+  volume?: number;
   /** Play listening start/end earcons. */
   earcons?: boolean;
 }
@@ -118,7 +120,7 @@ export function useVoice(announce: Announce, options: VoiceOptions = {}) {
     announce("Stopped listening.");
   }, [announce]);
 
-  const speak = useCallback((text: string, opts?: { rate?: number; queue?: boolean }) => {
+  const speak = useCallback((text: string, opts?: { rate?: number; volume?: number; queue?: boolean }) => {
     const tts = ttsRef.current;
     if (!text.trim()) return;
     if (!tts || !tts.isSupported()) {
@@ -143,6 +145,7 @@ export function useVoice(announce: Announce, options: VoiceOptions = {}) {
       {
         lang: optsRef.current.lang ?? "en-IN",
         rate: opts?.rate ?? optsRef.current.rate ?? 1,
+        volume: opts?.volume ?? optsRef.current.volume ?? 1,
         queue: opts?.queue,
       },
       {

@@ -39,6 +39,8 @@ export interface SttEngine {
 export interface TtsOptions {
   lang?: string;
   rate?: number;
+  /** 0 – 1. */
+  volume?: number;
   pitch?: number;
   voice?: string;
   // When true, the utterance is queued after any in-progress speech (used for

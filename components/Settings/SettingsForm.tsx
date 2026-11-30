@@ -3,7 +3,15 @@
 import { useId } from "react";
 import { useAnnouncer } from "@/components/AccessibleUI/Announcer";
 import { useSettings } from "@/lib/settings/useSettings";
-import { DEFAULT_SETTINGS, RATE_MAX, RATE_MIN, SUPPORTED_LANGS, type Settings } from "@/lib/settings/settings";
+import {
+  DEFAULT_SETTINGS,
+  RATE_MAX,
+  RATE_MIN,
+  SUPPORTED_LANGS,
+  VOLUME_MAX,
+  VOLUME_MIN,
+  type Settings,
+} from "@/lib/settings/settings";
 import { BrowserTtsEngine } from "@/lib/speech/adapters/browserTts";
 import { playEarcon } from "@/lib/audio/earcons";
 import { VOICE_PRIVACY_DETAILS } from "@/lib/privacy/notice";
@@ -100,6 +108,7 @@ export function SettingsForm() {
     tts.speak("This is how VaaNi sounds. Twenty five percent means twenty five out of a hundred.", {
       lang: s.lang,
       rate: s.rate,
+      volume: s.volume,
     });
   };
 
@@ -139,6 +148,23 @@ export function SettingsForm() {
             aria-valuetext={`${s.rate.toFixed(1)} times`}
             className="w-full max-w-md accent-[var(--accent)]"
           />
+        </div>
+        <div className="flex flex-col gap-2">
+          <label htmlFor="volume" className="font-semibold">
+            Volume: {Math.round(s.volume * 100)}%
+          </label>
+          <input
+            id="volume"
+            type="range"
+            min={VOLUME_MIN}
+            max={VOLUME_MAX}
+            step={0.1}
+            value={s.volume}
+            onChange={(e) => set({ volume: Number(e.target.value) })}
+            aria-valuetext={`${Math.round(s.volume * 100)} percent`}
+            className="w-full max-w-md accent-[var(--accent)]"
+          />
+          <p className="text-sm text-muted">In a lesson you can also say &ldquo;louder&rdquo; or &ldquo;quieter&rdquo;.</p>
         </div>
         <div className="flex flex-col gap-2">
           <label htmlFor="lang" className="font-semibold">

@@ -28,6 +28,7 @@ export class BrowserTtsEngine implements TtsEngine {
     const u = new SpeechSynthesisUtterance(text);
     if (opts?.lang) u.lang = opts.lang;
     if (opts?.rate) u.rate = opts.rate;
+    if (typeof opts?.volume === "number") u.volume = opts.volume;
     if (opts?.pitch) u.pitch = opts.pitch;
     if (opts?.voice) {
       const voices = this.synth.getVoices();
