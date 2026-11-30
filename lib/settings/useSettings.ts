@@ -1,9 +1,9 @@
 "use client";
 
 import { useCallback, useSyncExternalStore } from "react";
-import { DEFAULT_SETTINGS, sanitizeSettings, type Settings } from "./settings";
+import { DEFAULT_SETTINGS, SETTINGS_STORAGE_KEY, sanitizeSettings, type Settings } from "./settings";
 
-const KEY = "vaani-settings";
+const KEY = SETTINGS_STORAGE_KEY;
 const listeners = new Set<() => void>();
 let cache: Settings | null = null;
 
@@ -58,4 +58,3 @@ export function useSettings(): [Settings, (patch: Partial<Settings>) => void] {
   return [settings, update];
 }
 
-export const SETTINGS_STORAGE_KEY = KEY;

@@ -2,6 +2,9 @@
 // no server. Everything is sanitised on read so a corrupted or older value can
 // never break the app.
 
+/** localStorage key (shared by the client store and the pre-paint theme script). */
+export const SETTINGS_STORAGE_KEY = "vaani-settings";
+
 export type Theme = "light" | "dark" | "contrast";
 export type TextSize = "normal" | "large" | "xlarge";
 

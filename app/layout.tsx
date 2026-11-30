@@ -1,30 +1,50 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
+import Script from "next/script";
 import "./globals.css";
 import { AnnouncerProvider } from "@/components/AccessibleUI/Announcer";
+import { SiteHeader } from "@/components/Layout/SiteHeader";
+import { SETTINGS_STORAGE_KEY } from "@/lib/settings/settings";
 
 export const metadata: Metadata = {
   title: "VaaNi — Voice Learning Companion",
-  description: "A voice-first AI learning companion for visually impaired students.",
+  description:
+    "A voice-first, screen-reader-friendly AI maths tutor for visually impaired students in Classes 8–10.",
 };
 
-export default function RootLayout({
-  children,
-}: {
-  children: React.ReactNode;
-}) {
+export const viewport: Viewport = {
+  themeColor: "#1d4ed8",
+};
+
+// Applies the saved theme and text size before first paint (no flash of the
+// wrong theme for low-vision users who rely on high contrast).
+const themeBootstrap = `try{var s=JSON.parse(localStorage.getItem(${JSON.stringify(
+  SETTINGS_STORAGE_KEY,
+)})||"{}");var d=document.documentElement;d.dataset.theme=["light","dark","contrast"].indexOf(s.theme)>=0?s.theme:"light";d.dataset.textSize=["normal","large","xlarge"].indexOf(s.textSize)>=0?s.textSize:"normal";}catch(e){}`;
+
+export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en">
-      <body className="min-h-screen bg-slate-50 text-slate-900">
+    <html lang="en-IN" data-theme="light" data-text-size="normal" suppressHydrationWarning>
+      <body className="min-h-screen bg-bg text-ink">
+        <Script id="vaani-theme" strategy="beforeInteractive">
+          {themeBootstrap}
+        </Script>
         <a
           href="#main"
-          className="sr-only focus:not-sr-only focus:absolute focus:left-2 focus:top-2 focus:z-50 focus:rounded focus:bg-white focus:px-3 focus:py-2 focus:shadow"
+          className="sr-only focus:not-sr-only focus:absolute focus:left-2 focus:top-2 focus:z-50 focus:rounded focus:bg-surface focus:px-3 focus:py-2 focus:shadow"
         >
           Skip to main content
         </a>
         <AnnouncerProvider>
-          <main id="main" className="mx-auto max-w-3xl px-4 py-8">
+          <SiteHeader />
+          <main id="main" tabIndex={-1} className="mx-auto max-w-4xl px-4 py-8">
             {children}
           </main>
+          <footer className="mx-auto max-w-4xl px-4 pb-10 text-sm text-muted">
+            <p>
+              Privacy: VaaNi keeps your progress only on this device. No account, no audio recordings stored.
+              Lesson content is a draft awaiting teacher review.
+            </p>
+          </footer>
         </AnnouncerProvider>
       </body>
     </html>
