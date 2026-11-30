@@ -10,6 +10,7 @@ import { buildSystemPrompt } from "@/lib/tutor/prompts";
 import { parseCommand } from "@/lib/tutor/commands";
 import { evaluateAnswer } from "@/lib/quiz/evaluate";
 import { getProgressRepository, getStudentId } from "@/lib/progress/store";
+import { newProgress } from "@/lib/progress/model";
 import { takeSentences } from "@/lib/speech/sentences";
 import { startFlow, nextStep, gotoQuiz, phaseLabel, type LessonStep } from "@/lib/lessons/flow";
 
@@ -48,14 +49,14 @@ export function LearnClient({ lesson }: { lesson: Lesson }) {
   // Persist lesson completion (sections done + quiz scores) to IndexedDB.
   const saveProgress = useCallback(
     (finalScores: { questionId: string; correct: boolean }[]) => {
+      const now = new Date().toISOString();
       getProgressRepository()
         .save({
-          lessonId: lesson.id,
-          studentId: getStudentId(),
+          ...newProgress(lesson.id, getStudentId(), now),
+          position: { kind: "summary" },
+          completed: true,
           completedSections: lesson.sections.map((s) => s.id),
           quizScores: finalScores,
-          lastVisited: new Date().toISOString(),
-          updatedAt: new Date().toISOString(),
         })
         .then(() => announce("Your progress has been saved."))
         .catch(() => announce("Could not save progress on this device."));
