@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { extractNumbers, lastNumber, normalizeAnswer, wordsToDigits } from "@/lib/quiz/numbers";
+import { extractNumbers, formatIndian, indianWords, lastNumber, normalizeAnswer, wordsToDigits } from "@/lib/quiz/numbers";
 
 describe("wordsToDigits", () => {
   it.each([
@@ -59,5 +59,37 @@ describe("number extraction", () => {
 
   it("ignores division by zero", () => {
     expect(extractNumbers("1/0")).toEqual([]);
+  });
+});
+
+describe("Indian number system", () => {
+  it.each([
+    ["two lakh fifty thousand", 250000],
+    ["2 lakh 50 thousand", 250000],
+    ["1.5 lakh", 150000],
+    ["₹1,50,000", 150000],
+    ["12,34,567", 1234567],
+    ["one crore twenty lakh", 12000000],
+    ["2 lakh 500 rupees", 200500],
+    ["ten lakh", 1000000],
+    ["five million", 5000000],
+    ["2.3 lakh", 230000],
+  ])("%s -> %d", (input, expected) => {
+    expect(lastNumber(input)).toBe(expected);
+  });
+  it("leaves ordinary numbers alone", () => {
+    expect(normalizeAnswer("45 times 12")).toBe("45 times 12");
+    expect(normalizeAnswer("2, 3 and 4")).toBe("2 3 and 4");
+    expect(normalizeAnswer("1,200")).toBe("1200");
+  });
+  it("formats and speaks the Indian way", () => {
+    expect(formatIndian(150000)).toBe("1,50,000");
+    expect(formatIndian(12345678)).toBe("1,23,45,678");
+    expect(formatIndian(999)).toBe("999");
+    expect(indianWords(150000)).toBe("1 lakh 50 thousand");
+    expect(indianWords(12500000)).toBe("1 crore 25 lakh");
+    expect(indianWords(100300)).toBe("1 lakh 300");
+    expect(indianWords(99999)).toBe("99999");
+    expect(indianWords(2.5)).toBe("2.5");
   });
 });

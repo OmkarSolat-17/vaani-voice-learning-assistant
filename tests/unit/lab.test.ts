@@ -20,6 +20,8 @@ describe("lab text", () => {
     expect(labText("two thirds plus a quarter")).toBe("2/3 plus 1/4");
     expect(labText("Cut into four, take three")).toBe("cut into 4 take 3");
     expect(labText("fifteen percent of eight hundred")).toBe("15 percent of 800");
+    expect(labText("read 1,50,000")).toBe("read 150000");
+    expect(labText("two lakh fifty thousand")).toBe("250000");
   });
 });
 
@@ -198,6 +200,18 @@ describe("step-by-step calculator", () => {
       "Add them: 450 plus 90 is 540.",
     ]);
     expect(w("17 divided by 5").steps[0].say).toBe("5 goes into 17 3 times, with 2 left over.");
+  });
+  it("reads big numbers the Indian way and converts to million", () => {
+    const r = w("read 1,50,000");
+    expect(r.value).toBe(150000);
+    expect(r.answer).toBe("1 50 000 is read as 1 lakh 50 thousand.");
+    expect(r.steps[0].say).toContain("The groups are 1, then 50, then 0 0 0.");
+    expect(r.steps[2].say).toContain("150 thousand");
+    expect(w("12345678 in words").answer).toContain("1 crore 23 lakh 45 thousand 678");
+    expect(w("five million in lakh").answer).toBe("5 million is 50 lakh.");
+    expect(w("2 crore in million").answer).toBe("2 crore is 20 million.");
+    expect(w("2 crore in million").value).toBe(20);
+    expect(w("20 percent discount on 2 lakh").answer).toBe("The new amount is 1 lakh 60 thousand.");
   });
   it("explains impossible sums and ignores what it can't do", () => {
     expect(solve("5 divided by 0")).toBe("You can't divide by 0.");

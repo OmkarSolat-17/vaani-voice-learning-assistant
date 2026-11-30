@@ -17,14 +17,27 @@ export interface Working {
   value: number;
 }
 
+import { formatIndian, indianWords } from "@/lib/quiz/numbers";
+
 const gcd = (a: number, b: number): number => (b === 0 ? Math.abs(a) : gcd(b, a % b));
 const lcm = (a: number, b: number) => Math.abs(a / gcd(a, b)) * Math.abs(b);
 const r2 = (x: number) => Math.round(x * 100) / 100;
-/** Spoken number: "minus 3", "2.5", "1,50,000" stays digits (TTS reads them). */
+/** Spoken number: "minus 3", "2.5", and big ones the Indian way: "1 lakh 50 thousand". */
 const n = (x: number) => {
   const v = r2(x);
-  return v < 0 ? `minus ${-v}` : String(v);
+  return v < 0 ? `minus ${indianWords(-v)}` : indianWords(v);
 };
+
+const SCALE: Record<string, [number, string]> = {
+  thousand: [1_000, "thousand"],
+  lakh: [100_000, "lakh"],
+  crore: [10_000_000, "crore"],
+  million: [1_000_000, "million"],
+  billion: [1_000_000_000, "billion"],
+};
+// A bare unit word has already become digits by the time rules run ("in lakh" -> "in 100000").
+const BY_SIZE: Record<string, string> = { "1000": "thousand", "100000": "lakh", "10000000": "crore", "1000000": "million", "1000000000": "billion" };
+const scaleOf = (w: string) => SCALE[BY_SIZE[w] ?? w.replace(/s$/, "").replace(/^lac$/, "lakh")];
 const fr = (a: number, b: number) => `${n(a)} over ${n(b)}`;
 
 function simplify(a: number, b: number): [number, number] {
@@ -66,6 +79,60 @@ const NUM = String.raw`(-?\d+(?:\.\d+)?)`;
 const INT = String.raw`(\d+)`;
 
 const RULES: Rule[] = [
+  // Place value, Indian system: "read 150000", "1,50,000 in words"
+  {
+    re: new RegExp(`^(?:read|say|how (?:do (?:i|you)|to) (?:read|say)|place value(?: of)?|write) ${INT}(?: in words)?$|^${INT} in (?:words|lakhs?|the indian system)$`),
+    make: (m) => {
+      const v = Number(m[1] ?? m[2]);
+      if (v < 1000) return { problem: `reading ${v}`, steps: [{ say: `${v} is read as ${v}.`, why: "Numbers below 1000 need no grouping." }], answer: `${v}.`, value: v };
+      const grouped = formatIndian(v).split(",");
+      const groupsSaid = grouped.map((g) => (/^0+$/.test(g) ? g.split("").join(" ") : String(Number(g)))).join(", then ");
+      const intl = v >= 1_000_000 ? `${r2(v / 1_000_000)} million` : `${r2(v / 1000)} thousand`;
+      return {
+        problem: `reading ${n(v)}`,
+        steps: [
+          {
+            say: `Group the digits from the right: the last 3, then 2 at a time. The groups are ${groupsSaid}.`,
+            why: "In the Indian system, after hundreds and thousands we count in lakhs and crores, so digits are grouped in twos after the first three.",
+          },
+          { say: `Read each group with its name: ${indianWords(v)}.`, why: "From the left, the groups are crores, lakhs, thousands, then hundreds, tens and ones." },
+          { say: `In the international system, the same number is ${intl}.`, why: "10 lakh is 1 million, and 1 crore is 10 million." },
+        ],
+        answer: `${formatIndian(v).replace(/,/g, " ")} is read as ${indianWords(v)}.`,
+        value: v,
+      };
+    },
+  },
+  // 5 million in lakh, 2 crore in million (number words are already digits: "5000000 in lakh")
+  {
+    re: new RegExp(`^(?:convert )?${NUM} (?:in|to|into|in terms of) (thousands?|lakhs?|lacs?|crores?|millions?|billions?|1000|100000|10000000|1000000|1000000000)$`),
+    make: (m) => {
+      const v = +m[1];
+      const [size, word] = scaleOf(m[2]);
+      const q = r2(v / size);
+      const toIndian = word === "lakh" || word === "crore";
+      // Say the starting number in the *other* system: "5 million is 50 lakh".
+      const from = toIndian
+        ? v >= 1e9 ? `${r2(v / 1e9)} billion` : v >= 1e6 ? `${r2(v / 1e6)} million` : `${r2(v / 1000)} thousand`
+        : n(v);
+      const UNIT: Record<string, string> = {
+        thousand: "1 thousand is 1000.",
+        lakh: "1 lakh is 100 thousand.",
+        crore: "1 crore is 100 lakh, which is 10 million.",
+        million: "1 million is 10 lakh.",
+        billion: "1 billion is 100 crore.",
+      };
+      return {
+        problem: `${from} in ${word}`,
+        steps: [
+          { say: UNIT[word], why: "10 lakh make 1 million, and 1 crore is 10 million." },
+          { say: `Divide: ${n(v)} divided by ${n(size)} is ${q}.`, why: `This counts how many ${word}s fit into the number.` },
+        ],
+        answer: `${from} is ${q} ${word}.`,
+        value: q,
+      };
+    },
+  },
   // P percent of N
   {
     re: new RegExp(`^(?:what is |find |calculate )?${NUM} percent of ${NUM}$`),
@@ -306,6 +373,8 @@ export const CALC_EXAMPLES = [
   "simplify 18 over 24",
   "cost 400, sold for 500",
   "45 times 12",
+  "read 150000",
+  "5 million in lakh",
 ];
 
 export const CALC_HELP =

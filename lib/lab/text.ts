@@ -3,7 +3,7 @@
 // Unlike normalizeAnswer it never reads "50 to 50" as a ratio or "4 and 2/3"
 // as a mixed number, because lab commands use those words literally.
 
-import { wordsToDigits } from "@/lib/quiz/numbers";
+import { stripDigitCommas, wordsToDigits } from "@/lib/quiz/numbers";
 
 const DEN: Record<string, number> = {
   half: 2, halves: 2, third: 3, thirds: 3, quarter: 4, quarters: 4, fourth: 4, fourths: 4,
@@ -14,7 +14,7 @@ const DEN: Record<string, number> = {
 const DEN_RE = new RegExp(`\\b(\\d+) (${Object.keys(DEN).join("|")})\\b`, "g");
 
 export function labText(raw: string): string {
-  return wordsToDigits(raw.toLowerCase().replace(/[,;]/g, " "))
+  return wordsToDigits(stripDigitCommas(raw.toLowerCase()).replace(/[,;]/g, " "))
     .replace(/\b(?:a|an) (half|third|quarter|fourth|fifth|sixth|eighth|tenth)\b/g, "1 $1")
     .replace(DEN_RE, (_, n: string, w: string) => `${n}/${DEN[w]}`)
     .replace(/\b(\d+) (?:over|upon) (\d+)\b/g, "$1/$2")
