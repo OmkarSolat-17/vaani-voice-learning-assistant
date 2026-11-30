@@ -1,0 +1,212 @@
+"use client";
+
+import { useCallback, useEffect, useRef, useState } from "react";
+import { usePathname, useRouter } from "next/navigation";
+import { useAnnouncer } from "@/components/AccessibleUI/Announcer";
+import { useVoice } from "@/lib/speech/useVoice";
+import { useSettings } from "@/lib/settings/useSettings";
+import { clampRate, clampVolume } from "@/lib/settings/settings";
+import { useShortcuts } from "@/lib/a11y/useShortcuts";
+import { ariaShortcut, shortcutLabel } from "@/lib/a11y/shortcuts";
+import { recommendNext, type LessonMeta } from "@/lib/learning/recommend";
+import { getProgressRepository, getStudentId } from "@/lib/progress/store";
+import { PAGE_HELP, lessonsList, pageOrientation, parsePageCommand, progressSummary } from "@/lib/voice/pageCommands";
+
+const ACTION_WORD = { continue: "Continuing", start: "Starting", revise: "Revising", review: "Reviewing", done: "Reviewing" };
+
+// "Talk to VaaNi" bar on every page outside a lesson (lessons have their own
+// voice loop). Speak or type: "continue", "open percentages", "how am I
+// doing", "settings". Results are spoken and also sent to screen readers.
+export function PageVoice({ catalog }: { catalog: LessonMeta[] }) {
+  const pathname = usePathname();
+  const router = useRouter();
+  const announce = useAnnouncer();
+  const [settings, updateSettings] = useSettings();
+  const voice = useVoice(announce, {
+    lang: settings.lang,
+    rate: settings.rate,
+    volume: settings.volume,
+    earcons: settings.earcons,
+  });
+  const [text, setText] = useState("");
+  const [reply, setReply] = useState("");
+  const inLesson = pathname.startsWith("/learn/");
+  const lastSpoken = useRef("");
+  const settingsRef = useRef(settings);
+  useEffect(() => {
+    settingsRef.current = settings;
+  });
+
+  const say = useCallback(
+    (msg: string) => {
+      lastSpoken.current = msg;
+      setReply(msg);
+      const s = settingsRef.current;
+      if (s.autoSpeak && !s.screenReaderMode && voice.ttsSupported !== false) voice.speak(msg);
+      else announce(msg);
+    },
+    [announce, voice],
+  );
+
+  const progressRows = useCallback(async () => {
+    try {
+      return await getProgressRepository().list(getStudentId());
+    } catch {
+      return [];
+    }
+  }, []);
+
+  const act = useCallback(
+    async (input: string) => {
+      const cmd = parsePageCommand(input, catalog);
+      const topic = (id: string) => catalog.find((l) => l.id === id)?.topic ?? "the lesson";
+      switch (cmd.kind) {
+        case "open":
+          say(`Opening ${topic(cmd.lessonId)}.`);
+          return router.push(`/learn/${cmd.lessonId}`);
+        case "continue": {
+          const rec = recommendNext(catalog, await progressRows());
+          if (!rec) return say("There are no lessons yet.");
+          say(`${ACTION_WORD[rec.kind]} ${topic(rec.lessonId)}.`);
+          return router.push(`/learn/${rec.lessonId}`);
+        }
+        case "progress":
+          if (!pathname.startsWith("/progress")) router.push("/progress");
+          return say(progressSummary(catalog, await progressRows()));
+        case "settings":
+          router.push("/settings");
+          return say(pageOrientation("/settings"));
+        case "home":
+          router.push("/");
+          return say(pageOrientation("/"));
+        case "lessons":
+          return say(lessonsList(catalog));
+        case "where":
+          return say(pageOrientation(pathname));
+        case "help":
+          return say(PAGE_HELP);
+        case "stop":
+          voice.cancelSpeech();
+          return voice.listening ? voice.stopListening() : undefined;
+        case "repeat":
+          return say(lastSpoken.current || pageOrientation(pathname));
+        case "louder":
+        case "quieter": {
+          const volume = clampVolume(settingsRef.current.volume + (cmd.kind === "louder" ? 0.2 : -0.2));
+          updateSettings({ volume });
+          settingsRef.current = { ...settingsRef.current, volume };
+          lastSpoken.current = `Volume ${Math.round(volume * 100)} percent.`;
+          setReply(lastSpoken.current);
+          return voice.speak(lastSpoken.current, { volume });
+        }
+        case "slower":
+        case "faster": {
+          const rate = clampRate(settingsRef.current.rate + (cmd.kind === "faster" ? 0.1 : -0.1));
+          updateSettings({ rate });
+          lastSpoken.current = `Speed ${rate.toFixed(1)}.`;
+          setReply(lastSpoken.current);
+          return voice.speak(lastSpoken.current, { rate });
+        }
+        case "openUnknown":
+          return say(`I don't have a lesson on ${cmd.text} yet. ${lessonsList(catalog)}`);
+        case "unknown":
+          return say(`I heard: ${cmd.text}. I didn't understand that. Say help to hear what you can say.`);
+      }
+    },
+    [catalog, pathname, progressRows, router, say, updateSettings, voice],
+  );
+
+  // Finalised speech -> command.
+  const lastResult = useRef(0);
+  useEffect(() => {
+    const r = voice.finalResult;
+    if (!r || r.id === lastResult.current || inLesson) return;
+    lastResult.current = r.id;
+    void act(r.text);
+  }, [voice.finalResult, act, inLesson]);
+
+  // Entering a lesson hands the microphone to the lesson.
+  const stopRef = useRef(voice.stopListening);
+  useEffect(() => {
+    stopRef.current = voice.stopListening;
+  });
+  const wasListening = useRef(false);
+  useEffect(() => {
+    wasListening.current = voice.listening;
+  });
+  useEffect(() => {
+    if (inLesson && wasListening.current) stopRef.current();
+  }, [inLesson]);
+
+  const toggleMic = () => (voice.listening ? voice.stopListening() : voice.startListening());
+  const keys = settings.shortcuts ? settings.shortcutKeys : null;
+  useShortcuts(
+    !inLesson && settings.shortcuts,
+    {
+      toggleMic: voice.sttSupported ? toggleMic : undefined,
+      where: () => say(pageOrientation(pathname)),
+      help: () => say(`${PAGE_HELP} Press ${shortcutLabel("toggleMic", settings.shortcutKeys)} to talk.`),
+      stop: () => voice.cancelSpeech(),
+    },
+    settings.shortcutKeys,
+  );
+
+  if (inLesson) return null;
+
+  return (
+    <div role="region" aria-label="Talk to VaaNi" className="border-b border-line bg-accent-soft/40">
+      <form
+        className="mx-auto flex max-w-4xl flex-wrap items-center gap-2 px-4 py-2"
+        onSubmit={(e) => {
+          e.preventDefault();
+          const t = text.trim();
+          if (!t) return;
+          setText("");
+          void act(t);
+        }}
+      >
+        <label htmlFor="page-command" className="font-semibold">
+          Tell VaaNi
+        </label>
+        <input
+          id="page-command"
+          className="field min-w-0 flex-1"
+          value={text}
+          onChange={(e) => setText(e.target.value)}
+          placeholder="continue, open percentages, how am I doing"
+          aria-describedby="page-command-hint"
+          autoComplete="off"
+          enterKeyHint="go"
+          data-testid="page-command"
+        />
+        <button type="submit" className="btn" disabled={!text.trim()}>
+          Go
+        </button>
+        {voice.sttSupported ? (
+          <button
+            type="button"
+            className="btn btn-primary"
+            onClick={toggleMic}
+            aria-pressed={voice.listening}
+            aria-keyshortcuts={keys ? ariaShortcut("toggleMic", keys) : undefined}
+          >
+            {voice.listening ? "Stop listening" : "Talk"}
+            {keys ? (
+              <span aria-hidden="true" className="kbd">
+                {shortcutLabel("toggleMic", keys)}
+              </span>
+            ) : null}
+          </button>
+        ) : null}
+        <p id="page-command-hint" className="sr-only">
+          {PAGE_HELP}
+        </p>
+        {reply ? (
+          <p className="basis-full text-sm" data-testid="page-reply">
+            {reply}
+          </p>
+        ) : null}
+      </form>
+    </div>
+  );
+}

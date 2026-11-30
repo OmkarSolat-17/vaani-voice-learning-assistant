@@ -5,6 +5,9 @@ import { AnnouncerProvider } from "@/components/AccessibleUI/Announcer";
 import { SiteHeader } from "@/components/Layout/SiteHeader";
 import { SETTINGS_STORAGE_KEY } from "@/lib/settings/settings";
 import { PRIVACY_SHORT } from "@/lib/privacy/notice";
+import { PageVoice } from "@/components/VoiceNav/PageVoice";
+import { listLessons } from "@/lib/lessons/loader";
+import { toLessonMeta } from "@/lib/learning/recommend";
 
 export const metadata: Metadata = {
   title: "VaaNi — Voice Learning Companion",
@@ -37,6 +40,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         </a>
         <AnnouncerProvider>
           <SiteHeader />
+          <PageVoice catalog={listLessons().map(toLessonMeta)} />
           <main id="main" tabIndex={-1} className="mx-auto max-w-4xl px-4 py-8">
             {children}
           </main>

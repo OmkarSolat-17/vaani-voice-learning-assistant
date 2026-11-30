@@ -1,0 +1,90 @@
+import { describe, expect, it } from "vitest";
+import { listLessons } from "@/lib/lessons/loader";
+import { toLessonMeta } from "@/lib/learning/recommend";
+import { emptyMastery } from "@/lib/learning/mastery";
+import { lessonsList, matchLesson, pageOrientation, parsePageCommand, progressSummary } from "@/lib/voice/pageCommands";
+
+const catalog = listLessons().map(toLessonMeta);
+
+describe("parsePageCommand", () => {
+  it.each([
+    ["open percentages", "math-percentages"],
+    ["Open Percentages.", "math-percentages"],
+    ["teach me ratios", "math-ratio-proportion"],
+    ["I want to learn profit and loss", "math-profit-loss-discount"],
+    ["discount", "math-profit-loss-discount"],
+    ["start fractions", "math-fractions-decimals"],
+    ["decimals", "math-fractions-decimals"],
+    ["go to proportion", "math-ratio-proportion"],
+  ])("%s -> open %s", (said, id) => {
+    expect(parsePageCommand(said, catalog)).toEqual({ kind: "open", lessonId: id });
+  });
+
+  it.each([
+    ["continue", "continue"],
+    ["What should I learn next?", "continue"],
+    ["how am I doing", "progress"],
+    ["show my progress", "progress"],
+    ["settings", "settings"],
+    ["go home", "home"],
+    ["list lessons", "lessons"],
+    ["what can I learn", "lessons"],
+    ["where am I", "where"],
+    ["help", "help"],
+    ["what can I say", "help"],
+    ["louder", "louder"],
+    ["slower", "slower"],
+    ["stop", "stop"],
+    ["hey vaani continue", "continue"],
+  ])("%s -> %s", (said, kind) => {
+    expect(parsePageCommand(said, catalog).kind).toBe(kind);
+  });
+
+  it("says when a requested topic doesn't exist", () => {
+    expect(parsePageCommand("open trigonometry", catalog)).toEqual({ kind: "openUnknown", text: "trigonometry" });
+    expect(parsePageCommand("banana", catalog).kind).toBe("unknown");
+  });
+});
+
+describe("matchLesson", () => {
+  it("ignores filler words", () => {
+    expect(matchLesson("the lesson on", catalog)).toBeNull();
+    expect(matchLesson("percentage", catalog)?.id).toBe("math-percentages");
+  });
+});
+
+describe("progressSummary", () => {
+  it("guides a new student", () => {
+    expect(progressSummary(catalog, [])).toMatch(/^You haven't started any lessons yet\. .*Say continue/);
+  });
+
+  it("counts mastery and names what needs revision", () => {
+    const pct = catalog.find((l) => l.id === "math-percentages")!;
+    const [a, b] = pct.concepts;
+    const rows = [
+      {
+        lessonId: pct.id,
+        completed: true,
+        lastVisited: "2026-11-30T10:00:00Z",
+        concepts: {
+          [a.id]: { ...emptyMastery(a.id), status: "mastered" as const },
+          [b.id]: { ...emptyMastery(b.id), status: "needs-revision" as const },
+        },
+      },
+    ];
+    const s = progressSummary(catalog, rows);
+    expect(s).toMatch(/finished 1 of 4 lessons and mastered 1 of 15 ideas/);
+    expect(s).toMatch(/Needs revision: Percent as a fraction and a decimal in Understanding Percentages/);
+  });
+});
+
+describe("speech helpers", () => {
+  it("lists lessons with numbers", () => {
+    expect(lessonsList(catalog)).toMatch(/^There are 4 lessons\. 1, /);
+  });
+  it("orients on each page", () => {
+    expect(pageOrientation("/")).toMatch(/^Home page/);
+    expect(pageOrientation("/progress")).toMatch(/^Progress page/);
+    expect(pageOrientation("/settings")).toMatch(/^Settings page/);
+  });
+});

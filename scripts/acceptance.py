@@ -22,6 +22,13 @@ def say(page, text):
     box.press("Enter")
 
 
+def tell(page, text):
+    """Type into the 'Tell VaaNi' command bar (same parser as speaking)."""
+    box = page.get_by_test_id("page-command")
+    box.fill(text)
+    box.press("Enter")
+
+
 def transcript(page):
     return page.get_by_test_id("transcript")
 
@@ -38,6 +45,12 @@ def main():
         page.goto(BASE + "/")
         expect(page.get_by_test_id("continue-card")).to_contain_text("Fractions and Decimals")
         print("ok  home: Continue Learning recommends the first lesson in the path")
+        tell(page, "how am I doing")
+        expect(page.get_by_test_id("page-reply")).to_contain_text("You haven't started any lessons yet")
+        expect(page).to_have_url(BASE + "/progress")
+        tell(page, "go home")
+        expect(page).to_have_url(BASE + "/")
+        print("ok  voice bar: 'how am I doing' opens progress with a spoken summary; 'go home'")
 
         # 2. choose percentages from the lesson list (keyboard-reachable link)
         page.get_by_role("link", name="Percentages").first.click()
@@ -111,6 +124,13 @@ def main():
         page.goto(BASE + "/")
         expect(page.get_by_test_id("continue-card")).to_contain_text("Percentages")
         print("ok  home recommends continuing Percentages")
+        tell(page, "continue")
+        expect(page.get_by_role("heading", level=1)).to_have_text("Understanding Percentages")
+        expect(page.get_by_test_id("page-command")).to_have_count(0)  # lessons own the mic
+        page.goto(BASE + "/settings")
+        tell(page, "open ratios")
+        expect(page.get_by_role("heading", level=1)).to_have_text("Ratio and Proportion")
+        print("ok  voice bar: 'continue' and 'open ratios' open lessons from any page")
 
         # 11. screen-reader mode: tutor output goes to the live region
         sr = browser.new_context()
