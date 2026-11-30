@@ -1,5 +1,5 @@
 import type { NextRequest } from "next/server";
-import { createTutorClient, type TutorMessage } from "@/lib/tutor/client";
+import { createTutorProvider, type TutorMessage } from "@/lib/tutor/client";
 
 // Server-only: the LLM key lives here (process.env), never in the browser.
 // (Cache Components is enabled in Next 16, so the legacy `runtime`/`dynamic`
@@ -13,19 +13,19 @@ export async function POST(req: NextRequest) {
     return new Response("messages required", { status: 400 });
   }
 
-  if (!process.env.LLM_API_KEY) {
+  const client = createTutorProvider();
+  if (!client) {
     return Response.json(
       { error: "LLM_API_KEY is not set. Copy .env.example to .env.local and add your key." },
       { status: 500 },
     );
   }
 
-  const client = createTutorClient();
   const encoder = new TextEncoder();
   const stream = new ReadableStream<Uint8Array>({
     async start(controller) {
       try {
-        for await (const token of client.streamReply(messages)) {
+        for await (const token of client.stream(messages)) {
           controller.enqueue(encoder.encode(token));
         }
       } catch (e) {
