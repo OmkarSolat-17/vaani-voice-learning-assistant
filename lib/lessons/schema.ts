@@ -167,3 +167,25 @@ export function parseLesson(raw: unknown, source = "lesson"): LessonV2 {
   }
   return r.data;
 }
+
+/**
+ * A lesson's explanations in another language ("Hindi mein samjhao"). Questions
+ * and grading stay with the English lesson; this only re-tells the sections.
+ */
+export const TranslationSchema = z.object({
+  schemaVersion: z.literal(1),
+  lessonId: id,
+  language: z.enum(["hi-IN", "gu-IN"]),
+  status: z.enum(["draft", "reviewed"]),
+  verified: z.boolean(),
+  note: z.string().optional(),
+  topic: text,
+  concepts: z.record(id, z.object({ title: text })),
+  sections: z.record(
+    id,
+    z.object({ title: text, narration: text, simpler: text.optional(), examples: z.array(text).default([]) }),
+  ),
+});
+
+export type LessonTranslation = z.infer<typeof TranslationSchema>;
+export type ExplainLang = LessonTranslation["language"];
