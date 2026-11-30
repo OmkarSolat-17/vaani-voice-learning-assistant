@@ -2,6 +2,7 @@ import type { Lesson } from "./types";
 import { parseLesson } from "./schema";
 import fractionsDecimals from "@/content/lessons/math/fractions-decimals.json";
 import percentages from "@/content/lessons/math/percentages.json";
+import profitLossDiscount from "@/content/lessons/math/profit-loss-discount.json";
 import ratioProportion from "@/content/lessons/math/ratio-proportion.json";
 
 // Registry of available lessons. Every lesson is validated against the schema
@@ -12,6 +13,7 @@ const sources: [file: string, raw: unknown][] = [
   ["content/lessons/math/fractions-decimals.json", fractionsDecimals],
   ["content/lessons/math/percentages.json", percentages],
   ["content/lessons/math/ratio-proportion.json", ratioProportion],
+  ["content/lessons/math/profit-loss-discount.json", profitLossDiscount],
 ];
 
 const lessons: Record<string, Lesson> = {};

@@ -1,0 +1,419 @@
+{
+  "schemaVersion": 2,
+  "id": "math-profit-loss-discount",
+  "subject": "Mathematics",
+  "topic": "Profit, Loss and Discount",
+  "classLevel": "8-10",
+  "language": "en-IN",
+  "verified": false,
+  "status": "draft",
+  "note": "Authored for the VaaNi prototype. Every numeric answer is checked by an automated test; needs review by a mathematics teacher before classroom use.",
+  "estimatedMinutes": 15,
+  "curriculum": {
+    "board": "NCERT (CBSE)",
+    "source": "NCERT Mathematics, 'Comparing Quantities' chapters (Classes 7 and 8)",
+    "topics": [
+      "Cost price and selling price",
+      "Profit and loss percent",
+      "Marked price and discount"
+    ],
+    "mappingVerified": false
+  },
+  "objectives": [
+    "Decide whether a sale is a profit or a loss and find the amount.",
+    "Find profit or loss percent on the cost price.",
+    "Find the discount and the selling price from a marked price."
+  ],
+  "prerequisites": [
+    "math-percentages"
+  ],
+  "concepts": [
+    {
+      "id": "cp-sp",
+      "title": "Cost price, selling price, profit and loss",
+      "description": "Profit is SP minus CP when SP is more; loss is CP minus SP when SP is less."
+    },
+    {
+      "id": "profit-percent",
+      "title": "Profit and loss percent",
+      "description": "Profit or loss divided by the cost price, times 100."
+    },
+    {
+      "id": "discount",
+      "title": "Marked price and discount",
+      "description": "Discount is a percentage of the marked price; selling price is marked price minus discount."
+    }
+  ],
+  "sections": [
+    {
+      "id": "cp-sp",
+      "conceptId": "cp-sp",
+      "title": "Cost price and selling price",
+      "narration": "The cost price is what a shopkeeper pays for an item. The selling price is what the item is sold for. If the selling price is more than the cost price, there is a profit: profit equals selling price minus cost price. If the selling price is less, there is a loss: loss equals cost price minus selling price.",
+      "simpler": "If you buy a toy for 100 rupees and sell it for 120 rupees, you made 20 rupees profit. If you sell it for 90 rupees, you lost 10 rupees.",
+      "examples": [
+        "Bought for 300 rupees, sold for 360 rupees: profit of 60 rupees.",
+        "Bought for 150 rupees, sold for 120 rupees: loss of 30 rupees."
+      ]
+    },
+    {
+      "id": "percent",
+      "conceptId": "profit-percent",
+      "title": "Profit and loss percent",
+      "narration": "Profit percent tells us how big the profit is compared to what was spent. Profit percent equals profit divided by cost price, times 100. Loss percent works the same way, using the loss. We always divide by the cost price. If an item bought for 200 rupees is sold for 250 rupees, the profit is 50 rupees, and 50 divided by 200, times 100, is 25 percent.",
+      "simpler": "Ask: for every 100 rupees spent, how many rupees were gained or lost? Spend 200, gain 50. That is 25 rupees gained for every 100 spent, so 25 percent profit.",
+      "examples": [
+        "Bought for 100, sold for 80: loss of 20 rupees, which is 20 percent.",
+        "Bought for 800, sold for 1000: profit of 200 rupees, which is 25 percent."
+      ],
+      "workedExample": {
+        "problem": "A cycle is bought for 2000 rupees and sold for 2300 rupees. Find the profit percent.",
+        "steps": [
+          "Profit is 2300 minus 2000, which is 300 rupees.",
+          "Divide the profit by the cost price: 300 divided by 2000 is 0.15.",
+          "Multiply by 100 to get 15 percent."
+        ],
+        "answer": "15 percent"
+      }
+    },
+    {
+      "id": "discount",
+      "conceptId": "discount",
+      "title": "Marked price and discount",
+      "narration": "The marked price is the price written on the tag. A discount is a reduction on the marked price, usually given as a percentage. First find the discount: the percentage of the marked price. Then subtract it to get the price you pay. For a 500 rupee shirt with 20 percent off, the discount is 100 rupees, so you pay 400 rupees.",
+      "simpler": "20 percent off means you save 20 rupees for every 100 rupees. On a 500 rupee shirt, that is 5 lots of 20, so you save 100 rupees and pay 400.",
+      "examples": [
+        "A book marked 80 rupees with 10 percent off: discount 8 rupees, you pay 72 rupees.",
+        "Shoes marked 1200 rupees with 25 percent off: discount 300 rupees, you pay 900 rupees."
+      ],
+      "workedExample": {
+        "problem": "A bag is marked 600 rupees with a 10 percent discount. What do you pay?",
+        "steps": [
+          "10 percent of 600 is 60 rupees. That is the discount.",
+          "Subtract: 600 minus 60.",
+          "You pay 540 rupees."
+        ],
+        "answer": "540 rupees"
+      }
+    }
+  ],
+  "misconceptions": [
+    {
+      "id": "m-percent-on-sp",
+      "conceptId": "profit-percent",
+      "description": "Calculates profit or loss percent on the selling price instead of the cost price.",
+      "remediation": "Profit and loss percent are always worked out on the cost price, the money that was spent. So divide the profit or loss by the cost price, not by the selling price."
+    },
+    {
+      "id": "m-discount-as-price",
+      "conceptId": "discount",
+      "description": "Gives the discount amount as the price to pay.",
+      "remediation": "That number is the discount, the money you save. To find what you pay, subtract the discount from the marked price."
+    },
+    {
+      "id": "m-profit-loss-swap",
+      "conceptId": "cp-sp",
+      "description": "Mixes up profit and loss.",
+      "remediation": "Compare the two prices. If you sell for more than you paid, it is a profit. If you sell for less than you paid, it is a loss."
+    },
+    {
+      "id": "m-percent-as-rupees",
+      "conceptId": "discount",
+      "description": "Subtracts the percentage number directly from the price, for example 20 percent off 500 rupees becomes 480 rupees.",
+      "remediation": "20 percent off does not mean 20 rupees off. First find 20 percent of the price: 20 over 100, times 500, is 100 rupees. Then subtract it: 500 minus 100 is 400 rupees."
+    }
+  ],
+  "faq": [
+    {
+      "id": "why-cost-price",
+      "conceptId": "profit-percent",
+      "question": "Why do we divide by the cost price and not the selling price?",
+      "keywords": [
+        "cost price",
+        "selling price",
+        "why",
+        "divide"
+      ],
+      "answer": "Profit percent measures how much was gained compared to the money that was spent. The money spent is the cost price, so that is what we compare with."
+    },
+    {
+      "id": "what-marked-price",
+      "conceptId": "discount",
+      "question": "What is the marked price?",
+      "keywords": [
+        "marked",
+        "tag",
+        "list price",
+        "mrp"
+      ],
+      "answer": "The marked price is the price printed on the tag or label, before any discount. On many products in India it is shown as the M R P, the maximum retail price."
+    },
+    {
+      "id": "discount-and-profit",
+      "conceptId": "discount",
+      "question": "Can a shop give a discount and still make a profit?",
+      "keywords": [
+        "discount",
+        "still",
+        "profit",
+        "shop"
+      ],
+      "answer": "Yes. The discount is taken off the marked price, not the cost price. If the shopkeeper bought a shirt for 300 rupees, marked it at 500, and gave 20 percent off, it sells for 400 rupees, which is still 100 rupees profit."
+    },
+    {
+      "id": "profit-formula",
+      "conceptId": "cp-sp",
+      "question": "How do I find the profit?",
+      "keywords": [
+        "find",
+        "profit",
+        "formula",
+        "how"
+      ],
+      "answer": "Profit equals selling price minus cost price. If you sell for 360 rupees something you bought for 300 rupees, the profit is 60 rupees."
+    }
+  ],
+  "checks": [
+    {
+      "id": "pl-c-cpsp",
+      "conceptId": "cp-sp",
+      "prompt": "A shopkeeper buys a bag for 300 rupees and sells it for 360 rupees. What is the profit in rupees?",
+      "expected": "60",
+      "type": "numeric",
+      "hints": [
+        "Subtract the cost price from the selling price."
+      ],
+      "explanation": "360 minus 300 is 60 rupees profit."
+    },
+    {
+      "id": "pl-c-percent",
+      "conceptId": "profit-percent",
+      "prompt": "An item bought for 200 rupees is sold for 250 rupees. What is the profit percent?",
+      "expected": "25",
+      "type": "numeric",
+      "accept": [
+        "25 percent"
+      ],
+      "hints": [
+        "Profit is 50 rupees. Divide it by the cost price, 200."
+      ],
+      "explanation": "Profit is 50. 50 divided by 200, times 100, is 25 percent.",
+      "misconceptionAnswers": [
+        {
+          "answer": "20",
+          "misconceptionId": "m-percent-on-sp"
+        }
+      ]
+    },
+    {
+      "id": "pl-c-discount",
+      "conceptId": "discount",
+      "prompt": "A shirt is marked 500 rupees with a 20 percent discount. How many rupees do you pay?",
+      "expected": "400",
+      "type": "numeric",
+      "hints": [
+        "First find 20 percent of 500.",
+        "Then subtract it from 500."
+      ],
+      "explanation": "20 percent of 500 is 100 rupees. 500 minus 100 is 400 rupees.",
+      "misconceptionAnswers": [
+        {
+          "answer": "100",
+          "misconceptionId": "m-discount-as-price"
+        },
+        {
+          "answer": "480",
+          "misconceptionId": "m-percent-as-rupees"
+        }
+      ]
+    },
+    {
+      "id": "pl-c-cpsp-2",
+      "conceptId": "cp-sp",
+      "prompt": "A toy is bought for 150 rupees and sold for 120 rupees. Is that a profit or a loss?",
+      "expected": "loss",
+      "type": "short-answer",
+      "hints": [
+        "Was it sold for more or less than it cost?"
+      ],
+      "explanation": "It was sold for less than it cost, so it is a loss of 30 rupees.",
+      "misconceptionAnswers": [
+        {
+          "answer": "profit",
+          "misconceptionId": "m-profit-loss-swap"
+        }
+      ]
+    },
+    {
+      "id": "pl-c-percent-2",
+      "conceptId": "profit-percent",
+      "prompt": "A phone cover bought for 100 rupees is sold for 80 rupees. What is the loss percent?",
+      "expected": "20",
+      "type": "numeric",
+      "hints": [
+        "Loss is 20 rupees. Divide by the cost price."
+      ],
+      "explanation": "Loss is 20 rupees. 20 divided by 100, times 100, is 20 percent.",
+      "misconceptionAnswers": [
+        {
+          "answer": "25",
+          "misconceptionId": "m-percent-on-sp"
+        }
+      ]
+    },
+    {
+      "id": "pl-c-discount-2",
+      "conceptId": "discount",
+      "prompt": "A book marked 80 rupees has a 10 percent discount. How many rupees is the discount?",
+      "expected": "8",
+      "type": "numeric",
+      "hints": [
+        "10 percent means divide by 10."
+      ],
+      "explanation": "10 percent of 80 is 8 rupees.",
+      "misconceptionAnswers": [
+        {
+          "answer": "10",
+          "misconceptionId": "m-percent-as-rupees"
+        }
+      ]
+    }
+  ],
+  "practice": [
+    {
+      "id": "pl-p-cycle",
+      "conceptId": "profit-percent",
+      "prompt": "A cycle is bought for 2000 rupees and sold for 2300 rupees. What is the profit percent?",
+      "expected": "15",
+      "type": "numeric",
+      "hints": [
+        "Profit is 300 rupees.",
+        "Divide 300 by 2000, then multiply by 100."
+      ],
+      "explanation": "Profit is 300. 300 divided by 2000, times 100, is 15 percent.",
+      "misconceptionAnswers": [
+        {
+          "answer": "13.04",
+          "misconceptionId": "m-percent-on-sp"
+        }
+      ]
+    },
+    {
+      "id": "pl-p-shoes",
+      "conceptId": "discount",
+      "prompt": "Shoes marked 1200 rupees are sold at 25 percent off. What is the selling price in rupees?",
+      "expected": "900",
+      "type": "numeric",
+      "hints": [
+        "25 percent is one quarter."
+      ],
+      "explanation": "25 percent of 1200 is 300. 1200 minus 300 is 900 rupees.",
+      "misconceptionAnswers": [
+        {
+          "answer": "300",
+          "misconceptionId": "m-discount-as-price"
+        },
+        {
+          "answer": "1175",
+          "misconceptionId": "m-percent-as-rupees"
+        }
+      ]
+    },
+    {
+      "id": "pl-p-mangoes",
+      "conceptId": "cp-sp",
+      "prompt": "A fruit seller buys mangoes for 500 rupees and sells them for 450 rupees. What is the loss in rupees?",
+      "expected": "50",
+      "type": "numeric",
+      "hints": [
+        "Subtract the selling price from the cost price."
+      ],
+      "explanation": "500 minus 450 is a loss of 50 rupees."
+    }
+  ],
+  "quiz": [
+    {
+      "id": "pl-q1",
+      "conceptId": "cp-sp",
+      "prompt": "The cost price is 400 rupees and the selling price is 500 rupees. What is the profit in rupees?",
+      "expected": "100",
+      "type": "numeric",
+      "hints": [
+        "Selling price minus cost price."
+      ],
+      "explanation": "500 minus 400 is 100 rupees profit."
+    },
+    {
+      "id": "pl-q2",
+      "conceptId": "cp-sp",
+      "prompt": "An item bought for 50 rupees is sold for 40 rupees. Profit or loss?",
+      "expected": "loss",
+      "type": "short-answer",
+      "hints": [
+        "Compare 40 with 50."
+      ],
+      "explanation": "It was sold for less than it cost, so it is a loss.",
+      "misconceptionAnswers": [
+        {
+          "answer": "profit",
+          "misconceptionId": "m-profit-loss-swap"
+        }
+      ]
+    },
+    {
+      "id": "pl-q3",
+      "conceptId": "profit-percent",
+      "prompt": "Bought for 800 rupees and sold for 1000 rupees. What is the profit percent?",
+      "expected": "25",
+      "type": "numeric",
+      "hints": [
+        "Profit is 200 rupees. Divide by 800."
+      ],
+      "explanation": "Profit is 200. 200 divided by 800, times 100, is 25 percent.",
+      "misconceptionAnswers": [
+        {
+          "answer": "20",
+          "misconceptionId": "m-percent-on-sp"
+        }
+      ]
+    },
+    {
+      "id": "pl-q4",
+      "conceptId": "discount",
+      "prompt": "A bag marked 600 rupees has a 10 percent discount. How many rupees do you pay?",
+      "expected": "540",
+      "type": "numeric",
+      "hints": [
+        "10 percent of 600 is 60."
+      ],
+      "explanation": "10 percent of 600 is 60. 600 minus 60 is 540 rupees.",
+      "misconceptionAnswers": [
+        {
+          "answer": "60",
+          "misconceptionId": "m-discount-as-price"
+        },
+        {
+          "answer": "590",
+          "misconceptionId": "m-percent-as-rupees"
+        }
+      ]
+    },
+    {
+      "id": "pl-q5",
+      "conceptId": "profit-percent",
+      "prompt": "Bought for 250 rupees and sold for 200 rupees. What is the loss percent?",
+      "expected": "20",
+      "type": "numeric",
+      "hints": [
+        "Loss is 50 rupees. Divide by 250."
+      ],
+      "explanation": "Loss is 50. 50 divided by 250, times 100, is 20 percent.",
+      "misconceptionAnswers": [
+        {
+          "answer": "25",
+          "misconceptionId": "m-percent-on-sp"
+        }
+      ]
+    }
+  ]
+}
