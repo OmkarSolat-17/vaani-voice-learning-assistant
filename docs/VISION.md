@@ -10,8 +10,9 @@ The goal is not merely to convert textbooks into audio. VaaNi aims to provide an
 interactive learning experience where a student can listen, ask questions, interrupt,
 practise, receive feedback, and continue learning without relying on a visual interface.
 
-> **Note on this file:** This (`README.md`) is the canonical specification. The older
-> `VaaNi_README.md` is superseded by this document.
+> **Note on this file:** This is the original product vision and MVP specification,
+> kept for reference. The current status, setup and audit live in the
+> [README](../README.md) and [AUDIT.md](AUDIT.md).
 
 ---
 
