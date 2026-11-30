@@ -10,6 +10,7 @@ import { buildSystemPrompt } from "@/lib/tutor/prompts";
 import { parseCommand } from "@/lib/tutor/commands";
 import { evaluateAnswer } from "@/lib/quiz/evaluate";
 import { getProgressRepository, getStudentId } from "@/lib/progress/store";
+import { takeSentences } from "@/lib/speech/sentences";
 import { startFlow, nextStep, gotoQuiz, phaseLabel, type LessonStep } from "@/lib/lessons/flow";
 
 // Phase 3/4 lesson view: walks the student through the lesson step by step and
@@ -31,11 +32,9 @@ export function LearnClient({ lesson }: { lesson: Lesson }) {
   const speakChunk = useCallback(
     (chunk: string) => {
       ttsBuffer.current += chunk;
-      const m = ttsBuffer.current.match(/^(.*?[.!?])\s*([\s\S]*)$/);
-      if (m && m[1].trim()) {
-        voice.speak(m[1].trim(), { queue: true });
-        ttsBuffer.current = m[2] || "";
-      }
+      const { sentences, rest } = takeSentences(ttsBuffer.current);
+      sentences.forEach((sentence) => voice.speak(sentence, { queue: true }));
+      ttsBuffer.current = rest;
     },
     [voice],
   );
