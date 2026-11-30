@@ -9,8 +9,9 @@ the problems; VaaNi is not "accessible" until blind students have used it.
 | Check | Tool | Result | How to re-run |
 | --- | --- | --- | --- |
 | WCAG 2.0/2.1/2.2 A + AA and best-practice rules on `/`, `/learn/…` (before and during a lesson), `/progress` (empty and with data), `/settings` | axe-core 4 in headless Chromium | **0 violations** in light, dark and high-contrast themes | `npm run a11y` |
-| Full lesson by keyboard only, no microphone, no AI key: start, next, ask "why", simplify, wrong answer → hint → correct, N shortcut, reload, resume, progress page; screen-reader mode sends speech to the live region | Playwright | **Passes** | `npm run e2e` |
-| Shortcut rules: never fire while typing (except Esc), ignore Ctrl/Alt/Meta, no duplicates | Vitest | Passes | `npm test` |
+| Full lesson by keyboard only, no microphone, no AI key: audio tour (focus moves per step), Tell VaaNi bar ("how am I doing", "go home", "continue", "open ratios"), start, next, ask "why", simplify, wrong answer → hint → correct, Alt+Shift+N (bare N is just typing), "where am I", reload, resume, progress page; screen-reader mode sends speech to the live region | Playwright | **Passes** (17 checks) | `npm run e2e` |
+| Shortcut rules: Alt+Shift chords by physical key (macOS Option safe), bare letters ignored by default, single-letter scheme never fires while typing, Esc always stops, no duplicates | Vitest | Passes | `npm test` |
+| Misheard-answer confirmation, orientation text, digit-by-digit numbers, mic-permission steps per platform | Vitest | Passes | `npm test` |
 | Friendly messages for every speech-recognition and speech-synthesis error | Vitest | Passes | `npm test` |
 
 The first axe run found one serious issue — the conversation history scrolled but could
@@ -21,7 +22,9 @@ not be reached by keyboard — which was fixed (`scrollable-region-focusable`).
 - **Landmarks**: header/nav (`aria-current`), `main` with skip link, footer; one `h1` per page and a logical heading order.
 - **Keyboard**: every action is a native `button`, link or form control. Visible focus
   ring (3 px, high contrast) on everything, including the visually hidden radio inputs
-  in Settings. Single-key shortcuts (`?` lists them) can be turned off (WCAG 2.1.4).
+  in Settings. Shortcuts default to Alt+Shift+letter so they don't collide with
+  screen-reader browse-mode keys; single letters are optional; all can be turned off
+  (WCAG 2.1.4). Alt+Shift+? lists them.
 - **No unstoppable audio**: nothing speaks until the student presses Start. Esc, the Stop
   button and the `stop` command stop speech *and* cancel a streaming AI answer.
 - **Screen-reader mode**: the app voice is silenced and all tutor output goes to a
@@ -59,8 +62,10 @@ not be reached by keyboard — which was fixed (`scrollable-region-focusable`).
 Things to watch for in those tests:
 
 - Does screen-reader mode read each tutor reply exactly once, without cutting off?
-- Do single-key shortcuts conflict with browse-mode keys (NVDA/JAWS quick navigation)?
-  If so, students should turn shortcuts off or use focus mode in the text box.
+- Do Alt+Shift shortcuts reach the page in NVDA/JAWS browse mode on every browser?
+  (They were chosen because bare letters are quick-navigation keys.)
+- Is the "your turn" cue clear without being annoying? Is confirming a misheard answer
+  helpful, or too frequent with real accents?
 - Is the hands-free (auto-listen) mode usable, or does it pick up the speakers?
 - Are spoken numbers ("three by four", "twenty-five percent") recognised reliably?
 

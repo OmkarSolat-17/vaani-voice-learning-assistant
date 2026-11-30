@@ -11,7 +11,7 @@ the student stopped.
 Everything works **by keyboard and screen reader alone**, even with no microphone, no
 speech recognition and no AI provider.
 
-![status](https://img.shields.io/badge/status-prototype-orange) ![tests](https://img.shields.io/badge/unit%20tests-439%20passing-brightgreen) ![wcag](https://img.shields.io/badge/axe%20WCAG%202.2%20AA-0%20violations-brightgreen) ![license](https://img.shields.io/badge/license-MIT-blue)
+![status](https://img.shields.io/badge/status-prototype-orange) ![tests](https://img.shields.io/badge/unit%20tests-523%20passing-brightgreen) ![wcag](https://img.shields.io/badge/axe%20WCAG%202.2%20AA-0%20violations-brightgreen) ![license](https://img.shields.io/badge/license-MIT-blue)
 
 ---
 
@@ -91,7 +91,7 @@ student. Keys are only ever read on the server.
 | --- | --- |
 | `npm run dev` / `build` / `start` | Next.js dev server / production build / serve |
 | `npm run check` | typecheck + lint (0 warnings) + unit tests |
-| `npm test` | 439 Vitest unit, content and API tests |
+| `npm test` | 523 Vitest unit, content and API tests |
 | `npm run e2e` | Keyboard-only acceptance walk-through (needs a running app + Playwright) |
 | `npm run a11y` | axe-core WCAG 2.2 AA scan of every page in all three themes |
 
@@ -107,8 +107,9 @@ Verified by running it — not by the presence of files. Details in
 | --- | --- | --- | --- | --- |
 | Build & CI | typecheck, lint (0 warnings), unit tests, build, e2e + axe job | | | `npm run check && npm run build` locally; CI config |
 | Lesson player | welcome → sections → checks → practice → quiz → summary, resume | | | e2e acceptance |
-| Voice | STT/TTS adapters, sentence streaming, pause/resume, stop, speed, earcons | hands-free mode (experimental) | server-side STT/TTS | unit tests; manual in Chrome |
-| Commands | next, repeat, simplify, example, hint, skip, quiz me, pause, resume, stop, slower, faster, help | Hindi commands | | 27 parser tests, e2e |
+| Voice | STT/TTS adapters, sentence streaming, pause/resume, stop, speed, volume, earcons incl. "your turn", recogniser alternatives + misheard-answer confirmation | hands-free mode (experimental) | server-side STT/TTS | unit tests; manual in Chrome |
+| Commands | lesson: next, go back, where am I, repeat, read the question, spell it, simplify, example, hint, skip, quiz me, pause, resume, stop, slower, faster, louder, quieter, help; every other page: continue, open <topic>, list lessons, how am I doing, settings, home | Hindi commands | | parser tests, e2e |
+| Onboarding | one-minute audio tour with mic test, blocked-microphone coach per platform, replay from Settings | | | unit tests, e2e |
 | Tutor | grounded prompts, NDJSON streaming, abort, timeout, rate limit, zod validation, prompt-injection defences, offline fallback | | moderation API | API tests with mocks, curl |
 | Grading | numeric + spoken numbers, fractions, tolerance, accepted phrasings, misconceptions | free-text conceptual answers (keyword-based) | | 71 evaluator + 28 number tests |
 | Mastery & recommendation | per-concept score/status, revision, next-step reasons | spaced repetition | | unit tests, e2e |
@@ -122,9 +123,21 @@ Verified by running it — not by the presence of files. Details in
 - **Screen-reader mode** silences VaaNi's own voice and sends everything to an
   `aria-live` region, so NVDA / JAWS / VoiceOver / TalkBack read it in the student's
   own voice — two voices never talk over each other.
-- **Single-key shortcuts** (M talk, N next, R repeat, S simplify, E example, H hint,
-  P pause, Q quiz, T type, +/− speed, ? help, Esc stop). Disabled while typing; can be
-  turned off (WCAG 2.1.4).
+- **Never stuck, never lost**: say *where am I*, *go back*, *read the question*,
+  *spell it* (numbers digit by digit) or *what can I say* at any moment. Outside lessons,
+  the **Tell VaaNi** bar takes spoken or typed commands: *continue*, *open percentages*,
+  *how am I doing*.
+- **Misheard answers are confirmed, not graded**: if the recogniser is unsure, or another
+  hypothesis would grade differently, VaaNi asks "I heard 2.5. Is that right?" first.
+- **Screen-reader-safe shortcuts**: Alt+Shift+M talk, N next, B back, W where am I,
+  R repeat, S simplify, E example, H hint, P pause, Q quiz, T type, +/− speed, ? help;
+  Esc stops. Alt+Shift chords don't collide with NVDA/JAWS browse-mode keys and work in
+  the answer box; single letters are an option; all can be turned off (WCAG 2.1.4).
+  Hold **Space** in the empty answer box to talk.
+- **First-run audio tour** with a microphone test, and step-by-step help (TalkBack,
+  iPhone, Chrome, Safari) when the microphone is blocked.
+- **Sound cues** with a "Learn the sounds" guide in Settings, and a gentle break
+  reminder after 25 minutes.
 - Every spoken line is also shown as text; every voice action has a button and a typed
   equivalent; nothing auto-plays until the student presses Start, and Esc always stops.
 - Light, dark and high-contrast themes; three text sizes; reduced-motion support.

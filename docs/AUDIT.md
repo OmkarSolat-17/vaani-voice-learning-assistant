@@ -36,7 +36,7 @@ pushed by an AI coding agent under the author `VaaNi Dev <dev@vaani.local>`.
 | B11 | Dark mode made headings nearly invisible | **Fixed** — design tokens and light/dark/high-contrast themes |
 | B12 | `lib/i18n/strings.ts` unused | **Partly fixed** — catalogue with `t()` + fallback used on the home page; other pages still have inline English |
 | B13 | Only lesson was a stub | **Fixed** — 4 full lessons |
-| B14 | README promised tests that didn't exist | **Fixed** — 439 Vitest tests, Playwright walk-through, axe scan |
+| B14 | README promised tests that didn't exist | **Fixed** — Vitest tests (523 now), Playwright walk-through, axe scan |
 | — | Progress page showed raw lesson ids | **Fixed** — titles and per-concept text |
 
 ## 3. Bugs found *by* the new tests during this work
@@ -59,7 +59,8 @@ pushed by an AI coding agent under the author `VaaNi Dev <dev@vaani.local>`.
 | Build, lint, CI | tsc, ESLint (0 warnings), Vitest, build; CI with e2e + axe job | | | Watch the first CI run of the e2e job |
 | Adaptive learning loop | explain → ask → intent → simplify/example → verification check → evaluate → mastery → remediation/next → save | | | User testing |
 | Voice I/O | browser STT/TTS adapters, sentence streaming, pause/resume, stop, speed, earcons, haptics | hands-free auto-listen (experimental) | server STT/TTS, Indian-language voices | Evaluate Bhashini / cloud TTS |
-| Commands | 13 commands by voice or typing, answer-mode aware | Hindi commands | | Add Hindi/Gujarati phrase lists |
+| Commands | 19 lesson commands (incl. go back, where am I, read the question, spell it, louder/quieter) plus page commands on every page, answer-mode aware | Hindi commands | | Add Hindi/Gujarati phrase lists |
+| Trust & independence | misheard-answer confirmation from recogniser alternatives, Alt+Shift shortcuts, Space push-to-talk, audio tour + mic coach, "your turn" cue, break reminders | | | Validate with blind students (pilot) |
 | AI tutor | grounded prompts, NDJSON streaming, abort, timeout, rate limit, strict validation, injection defences, structured `KIND`, offline fallback | | content moderation API, persistent rate limit store | Add moderation for production; Redis/Upstash limiter for multi-instance |
 | Grading | deterministic numeric/fraction/phrase grading, tolerance, misconceptions | conceptual free text (keyword based) | | More accepted phrasings from real answers |
 | Mastery & recommendations | per-concept score/status/misconceptions, revision, explained next step | | spaced repetition | Add review scheduling |
@@ -83,10 +84,25 @@ pushed by an AI coding agent under the author `VaaNi Dev <dev@vaani.local>`.
 
 ```bash
 npm install
-npm run check          # typecheck + lint + 439 tests
+npm run check          # typecheck + lint + 523 tests
 npm run build
 LLM_PROVIDER=offline npm start &
 pip install playwright && python -m playwright install --with-deps chromium
 npm run e2e            # keyboard-only acceptance walk-through
 npm run a11y           # axe-core WCAG 2.2 AA, three themes
 ```
+
+## 6. Next-level batch (trust and independence)
+
+From the gap analysis in the next-level plan, the blockers for a blind student using
+VaaNi alone were fixed first, each verified by unit tests and the e2e walk-through:
+
+| Gap | Fix |
+| --- | --- |
+| G1 Privacy wording overclaimed "no audio leaves the device" | One shared, honest notice (`lib/privacy/notice.ts`), Settings › Voice and privacy |
+| G2 No way to go back or ask where you are | `go back`, `where am I`, `read the question`, `spell it`, context help |
+| G3 Voice only inside lessons | Tell VaaNi bar on every other page |
+| G4 Misheard answers graded silently | Recogniser alternatives + confidence; wrong-sounding answers are confirmed first |
+| G5 Single-letter shortcuts collide with NVDA/JAWS | Alt+Shift default, Space push-to-talk |
+| G9 No onboarding; blocked mic = dead end | Audio tour with mic test; per-platform mic coach |
+
