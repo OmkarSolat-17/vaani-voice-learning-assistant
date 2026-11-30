@@ -1,0 +1,157 @@
+import { z } from "zod";
+
+// Validated lesson format (v2). Lesson JSON in content/lessons/** is the
+// source of truth for what VaaNi teaches; the LLM may explain it but never
+// overrides it. Every lesson is parsed with this schema at build time, so a
+// malformed or inconsistent lesson fails `next build` and CI.
+
+const id = z.string().regex(/^[a-z0-9][a-z0-9-]*$/, "ids are lowercase-kebab-case");
+const text = z.string().trim().min(1);
+
+export const ConceptSchema = z.object({
+  id,
+  title: text,
+  description: text,
+});
+
+export const MisconceptionSchema = z.object({
+  id,
+  conceptId: id,
+  /** What the student wrongly believes (teacher-facing). */
+  description: text,
+  /** Short, spoken, targeted re-explanation (student-facing). */
+  remediation: text,
+});
+
+export const QuestionSchema = z.object({
+  id,
+  conceptId: id,
+  prompt: text,
+  expected: text,
+  accept: z.array(text).default([]),
+  type: z.enum(["numeric", "short-answer", "conceptual"]),
+  /** Allowed absolute difference for numeric answers (default exact). */
+  tolerance: z.number().nonnegative().optional(),
+  hints: z.array(text).default([]),
+  explanation: text,
+  /** Specific wrong answers that reveal a known misconception. */
+  misconceptionAnswers: z.array(z.object({ answer: text, misconceptionId: id })).default([]),
+});
+
+export const WorkedExampleSchema = z.object({
+  problem: text,
+  steps: z.array(text).min(1),
+  answer: text,
+});
+
+export const SectionSchema = z.object({
+  id,
+  conceptId: id,
+  title: text,
+  narration: text,
+  /** An even simpler, everyday re-telling used for "simplify". */
+  simpler: text.optional(),
+  examples: z.array(text).default([]),
+  workedExample: WorkedExampleSchema.optional(),
+});
+
+export const FaqSchema = z.object({
+  id,
+  conceptId: id.optional(),
+  question: text,
+  /** Extra words that should match this answer in offline mode. */
+  keywords: z.array(text).default([]),
+  answer: text,
+});
+
+export const CurriculumSchema = z.object({
+  board: text,
+  source: text,
+  topics: z.array(text).min(1),
+  /** true only after a teacher has checked the mapping. */
+  mappingVerified: z.boolean(),
+});
+
+export const LessonSchema = z
+  .object({
+    schemaVersion: z.literal(2),
+    id,
+    subject: text,
+    topic: text,
+    classLevel: text,
+    language: text,
+    verified: z.boolean(),
+    status: z.enum(["draft", "reviewed", "stub"]),
+    note: z.string().optional(),
+    estimatedMinutes: z.number().int().positive(),
+    curriculum: CurriculumSchema,
+    objectives: z.array(text).min(1),
+    prerequisites: z.array(id).default([]),
+    concepts: z.array(ConceptSchema).min(1),
+    sections: z.array(SectionSchema).min(1),
+    misconceptions: z.array(MisconceptionSchema).default([]),
+    faq: z.array(FaqSchema).default([]),
+    checks: z.array(QuestionSchema).default([]),
+    practice: z.array(QuestionSchema).default([]),
+    quiz: z.array(QuestionSchema).min(1),
+  })
+  .superRefine((l, ctx) => {
+    const issue = (message: string, path: (string | number)[]) =>
+      ctx.addIssue({ code: z.ZodIssueCode.custom, message, path });
+
+    const conceptIds = new Set(l.concepts.map((c) => c.id));
+    const misconceptionIds = new Set(l.misconceptions.map((m) => m.id));
+
+    const unique = (items: { id: string }[], path: string) => {
+      const seen = new Set<string>();
+      items.forEach((it, i) => {
+        if (seen.has(it.id)) issue(`duplicate id "${it.id}"`, [path, i, "id"]);
+        seen.add(it.id);
+      });
+    };
+    unique(l.concepts, "concepts");
+    unique(l.sections, "sections");
+    unique(l.misconceptions, "misconceptions");
+    unique(l.faq, "faq");
+    unique([...l.checks, ...l.practice, ...l.quiz], "questions");
+
+    const needConcept = (cid: string | undefined, path: (string | number)[]) => {
+      if (cid && !conceptIds.has(cid)) issue(`unknown conceptId "${cid}"`, path);
+    };
+    l.sections.forEach((s, i) => needConcept(s.conceptId, ["sections", i, "conceptId"]));
+    l.misconceptions.forEach((m, i) => needConcept(m.conceptId, ["misconceptions", i, "conceptId"]));
+    l.faq.forEach((f, i) => needConcept(f.conceptId, ["faq", i, "conceptId"]));
+
+    (["checks", "practice", "quiz"] as const).forEach((group) =>
+      l[group].forEach((q, i) => {
+        needConcept(q.conceptId, [group, i, "conceptId"]);
+        q.misconceptionAnswers.forEach((ma, j) => {
+          if (!misconceptionIds.has(ma.misconceptionId))
+            issue(`unknown misconceptionId "${ma.misconceptionId}"`, [group, i, "misconceptionAnswers", j]);
+        });
+      }),
+    );
+
+    // Every concept must be taught somewhere.
+    l.concepts.forEach((c, i) => {
+      if (!l.sections.some((s) => s.conceptId === c.id))
+        issue(`concept "${c.id}" has no section teaching it`, ["concepts", i]);
+    });
+  });
+
+export type Concept = z.output<typeof ConceptSchema>;
+export type Misconception = z.output<typeof MisconceptionSchema>;
+export type Question = z.output<typeof QuestionSchema>;
+export type Section = z.output<typeof SectionSchema>;
+export type Faq = z.output<typeof FaqSchema>;
+export type LessonV2 = z.output<typeof LessonSchema>;
+
+/** Parse a lesson or throw a readable error listing every problem. */
+export function parseLesson(raw: unknown, source = "lesson"): LessonV2 {
+  const r = LessonSchema.safeParse(raw);
+  if (!r.success) {
+    const lines = r.error.issues.map((i) => `  - ${i.path.join(".") || "(root)"}: ${i.message}`);
+    throw new Error(`Invalid lesson in ${source}:\n${lines.join("\n")}`);
+  }
+  return r.data;
+}
