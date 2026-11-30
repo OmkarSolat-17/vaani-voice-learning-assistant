@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { getSttEngine } from "@/lib/speech/stt";
 import { getTtsEngine } from "@/lib/speech/tts";
 import type { SttEngine, TtsEngine } from "@/lib/speech/types";
+import { friendlySpeechError } from "@/lib/speech/errors";
 
 // Client hook that owns the speech engines and exposes a small, accessible
 // voice API: start/stop listening, speak, interrupt. Status changes are
@@ -61,8 +62,10 @@ export function useVoice(announce: (m: string) => void) {
         },
         onError: (e) => {
           setListening(false);
-          setError(e.message);
-          announce("Speech error: " + e.message);
+          const friendly = friendlySpeechError(e.message);
+          if (!friendly.show) return;
+          setError(friendly.message);
+          announce(friendly.message);
         },
         onEnd: () => setListening(false),
       },
