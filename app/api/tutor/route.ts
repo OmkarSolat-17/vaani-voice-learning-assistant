@@ -1,47 +1,17 @@
-import type { NextRequest } from "next/server";
-import { createTutorProvider, type TutorMessage } from "@/lib/tutor/client";
+import { createTutorProvider } from "@/lib/tutor/client";
+import { createTutorHandler } from "@/lib/tutor/handler";
+import { createRateLimiter } from "@/lib/tutor/rateLimit";
 
-// Server-only: the LLM key lives here (process.env), never in the browser.
-// (Cache Components is enabled in Next 16, so the legacy `runtime`/`dynamic`
-// segment configs are omitted; route handlers default to the Node.js runtime
-// and become dynamic automatically when they read the request / stream.)
+// Server-only: LLM keys live in process.env and never reach the browser.
+// The handler validates input, rate-limits, builds lesson-grounded prompts on
+// the server, and streams NDJSON events (see lib/tutor/protocol.ts). With no
+// LLM configured it answers from the lesson content (offline tutor).
+// (Cache Components is enabled in Next 16, so legacy `runtime`/`dynamic`
+// segment configs are omitted; this handler is dynamic because it reads the request.)
 
-export async function POST(req: NextRequest) {
-  const body = (await req.json().catch(() => null)) as { messages?: TutorMessage[] } | null;
-  const messages = body?.messages;
-  if (!Array.isArray(messages) || messages.length === 0) {
-    return new Response("messages required", { status: 400 });
-  }
+const limiter = createRateLimiter({ capacity: 20, refillPerMinute: 10 });
 
-  const client = createTutorProvider();
-  if (!client) {
-    return Response.json(
-      { error: "LLM_API_KEY is not set. Copy .env.example to .env.local and add your key." },
-      { status: 500 },
-    );
-  }
-
-  const encoder = new TextEncoder();
-  const stream = new ReadableStream<Uint8Array>({
-    async start(controller) {
-      try {
-        for await (const token of client.stream(messages)) {
-          controller.enqueue(encoder.encode(token));
-        }
-      } catch (e) {
-        controller.enqueue(
-          encoder.encode(`\n[error] ${e instanceof Error ? e.message : "tutor error"}`),
-        );
-      } finally {
-        controller.close();
-      }
-    },
-  });
-
-  return new Response(stream, {
-    headers: {
-      "Content-Type": "text/plain; charset=utf-8",
-      "Cache-Control": "no-cache, no-transform",
-    },
-  });
-}
+export const POST = createTutorHandler({
+  getProvider: () => createTutorProvider(process.env),
+  limiter,
+});
