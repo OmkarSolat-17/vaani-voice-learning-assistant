@@ -1,0 +1,176 @@
+# VaaNi — Voice-First Learning Companion
+
+> **Learn by listening. Understand by speaking.**
+
+VaaNi is a voice-first, screen-reader-friendly maths tutor for **visually impaired
+students in Classes 8–10** in India. It explains each idea out loud, answers the
+student's own questions *from the lesson*, checks understanding with a short question
+after every explanation, tracks mastery concept by concept, and remembers exactly where
+the student stopped.
+
+Everything works **by keyboard and screen reader alone**, even with no microphone, no
+speech recognition and no AI provider.
+
+![status](https://img.shields.io/badge/status-prototype-orange) ![tests](https://img.shields.io/badge/unit%20tests-439%20passing-brightgreen) ![wcag](https://img.shields.io/badge/axe%20WCAG%202.2%20AA-0%20violations-brightgreen) ![license](https://img.shields.io/badge/license-MIT-blue)
+
+---
+
+## What a session looks like
+
+```
+VaaNi:   What is a percentage? Percent means per hundred... Say next, or ask me anything.
+Student: why do we divide by 100?                      (voice, or typed)
+VaaNi:   Because percent means out of one hundred. 25 percent is really 25 over 100...
+VaaNi:   Let's check you've got it. In your own words, what does 40 percent mean?
+Student: explain it more simply
+VaaNi:   Imagine a box with 100 sweets. If you take 30, you have taken 30 percent...
+Student: 4
+VaaNi:   Not quite. Percent means out of one hundred. So 40 percent means 40 out of how many?
+Student: 40 out of 100
+VaaNi:   Correct! 40 percent means 40 out of every 100.      (sound cue + vibration)
+          ...close the tab, come back tomorrow...
+VaaNi:   Welcome back. Let's continue. Percent as a fraction and a decimal...
+```
+
+This exact walk-through is automated in [`scripts/acceptance.py`](scripts/acceptance.py)
+and runs in CI.
+
+## The Adaptive Voice Learning Loop
+
+```
+ listen ──► ask (voice / keyboard) ──► intent + misconception detection
+   ▲                                              │
+   │                                              ▼
+ resume ◄── save ◄── mastery update ◄── evaluate ◄── verification question
+ (exact concept)        (rules)        (deterministic)    ▲
+                                                          │
+                              simpler explanation / worked example
+```
+
+- **Grounded tutor.** Answers come from the lesson's FAQ, explanations, simpler
+  versions and worked examples. With an LLM configured, the model is given *only* the
+  lesson as context and told to say "that's not in this lesson" rather than invent.
+  Without one, the on-device tutor answers from the lesson text.
+- **Deterministic grading.** Answers are graded by rules (spoken numbers like
+  "twenty five", "point two five", "three by four", tolerances, accepted phrasings).
+  The LLM never grades.
+- **Misconception detection.** Known wrong answers (e.g. `2.5` for "25% as a decimal" →
+  *divided by ten instead of a hundred*) trigger targeted remediation, then a retry.
+- **Rule-based mastery** per concept (see [docs/MASTERY.md](docs/MASTERY.md)) drives
+  "needs revision", the Continue Learning card and the end-of-lesson recommendation.
+
+## Quick start
+
+```bash
+git clone https://github.com/krishnakumarmaurya0897-dev/vaani-voice-learning-assistant
+cd vaani-voice-learning-assistant
+npm install
+cp .env.example .env.local      # optional — works without any key
+npm run dev                     # http://localhost:3000
+```
+
+Voice input needs a browser with the Web Speech API (Chrome or Edge). Firefox and
+Safari work fully with typing and the screen reader.
+
+### Tutor provider (`LLM_PROVIDER`)
+
+| Value | What happens | Needs |
+| --- | --- | --- |
+| `openai` (default) | Any OpenAI-compatible endpoint (OpenAI, Groq, OpenRouter, Gemini's OpenAI endpoint) | `LLM_API_KEY`, optional `LLM_BASE_URL`, `LLM_MODEL` |
+| `ollama` | Local model via Ollama's OpenAI-compatible API | Ollama running; `LLM_MODEL` (default `llama3.1`) |
+| `mock` | Canned streaming reply — for demos and tests | nothing |
+| `offline` / `none` | No LLM; the on-device tutor answers from the lesson | nothing |
+
+If `openai` is selected without a key, or the provider fails or times out
+(`LLM_TIMEOUT_MS`, default 20 s), VaaNi falls back to the on-device tutor and tells the
+student. Keys are only ever read on the server.
+
+### Scripts
+
+| Command | Does |
+| --- | --- |
+| `npm run dev` / `build` / `start` | Next.js dev server / production build / serve |
+| `npm run check` | typecheck + lint (0 warnings) + unit tests |
+| `npm test` | 439 Vitest unit, content and API tests |
+| `npm run e2e` | Keyboard-only acceptance walk-through (needs a running app + Playwright) |
+| `npm run a11y` | axe-core WCAG 2.2 AA scan of every page in all three themes |
+
+E2E setup: `pip install playwright && python -m playwright install --with-deps chromium`,
+then `LLM_PROVIDER=offline npm start` in another terminal.
+
+## Status
+
+Verified by running it — not by the presence of files. Details in
+[docs/AUDIT.md](docs/AUDIT.md).
+
+| Area | Implemented | Partial | Missing | How it was verified |
+| --- | --- | --- | --- | --- |
+| Build & CI | typecheck, lint (0 warnings), unit tests, build, e2e + axe job | | | `npm run check && npm run build` locally; CI config |
+| Lesson player | welcome → sections → checks → practice → quiz → summary, resume | | | e2e acceptance |
+| Voice | STT/TTS adapters, sentence streaming, pause/resume, stop, speed, earcons | hands-free mode (experimental) | server-side STT/TTS | unit tests; manual in Chrome |
+| Commands | next, repeat, simplify, example, hint, skip, quiz me, pause, resume, stop, slower, faster, help | Hindi commands | | 27 parser tests, e2e |
+| Tutor | grounded prompts, NDJSON streaming, abort, timeout, rate limit, zod validation, prompt-injection defences, offline fallback | | moderation API | API tests with mocks, curl |
+| Grading | numeric + spoken numbers, fractions, tolerance, accepted phrasings, misconceptions | free-text conceptual answers (keyword-based) | | 71 evaluator + 28 number tests |
+| Mastery & recommendation | per-concept score/status, revision, next-step reasons | spaced repetition | | unit tests, e2e |
+| Progress | IndexedDB v2 with migration from v1, memory fallback + warning, clear data | | cross-device sync | unit tests, e2e reload |
+| Curriculum | 4 lessons (fractions & decimals, percentages, ratio & proportion, profit/loss/discount), zod-validated | | teacher review | schema tests + every answer checked against the evaluator |
+| Accessibility | landmarks, skip link, focus management, live regions, shortcuts, screen-reader mode, themes, text sizes | | | axe (0 violations, 3 themes); **screen-reader testing still needed** |
+| i18n | string catalogue with fallback | Hindi UI (experimental) | Hindi lessons | unit tests |
+
+## Accessibility
+
+- **Screen-reader mode** silences VaaNi's own voice and sends everything to an
+  `aria-live` region, so NVDA / JAWS / VoiceOver / TalkBack read it in the student's
+  own voice — two voices never talk over each other.
+- **Single-key shortcuts** (M talk, N next, R repeat, S simplify, E example, H hint,
+  P pause, Q quiz, T type, +/− speed, ? help, Esc stop). Disabled while typing; can be
+  turned off (WCAG 2.1.4).
+- Every spoken line is also shown as text; every voice action has a button and a typed
+  equivalent; nothing auto-plays until the student presses Start, and Esc always stops.
+- Light, dark and high-contrast themes; three text sizes; reduced-motion support.
+
+What was tested automatically and what still needs human testing is listed honestly in
+[ACCESSIBILITY.md](ACCESSIBILITY.md).
+
+## Privacy and responsible AI
+
+- No accounts. Progress lives only in the browser (IndexedDB). No audio is recorded or
+  stored — speech recognition runs in the browser and only the text is used.
+- The tutor API accepts a strict schema (unknown fields and `system` roles are
+  rejected), limits length, rate-limits per client, wraps student text in
+  `<student>` tags treated as data, and keeps replies short, kind and age-appropriate.
+  Off-topic or unsafe requests get a gentle redirect back to the lesson.
+- Lesson content is **draft** and marked as such until reviewed by a teacher
+  ([docs/CURRICULUM.md](docs/CURRICULUM.md)).
+
+## Project structure
+
+```
+app/                     routes: / (home), /learn/[id], /progress, /settings, /api/tutor
+components/              Learn (VoiceStatus, AnswerInput, TranscriptLog), VoiceControls,
+                         Home, Progress, Settings, Layout, AccessibleUI (Announcer)
+content/lessons/math/    lesson JSON (schema v2)
+lib/learning/            flow state machine, mastery, recommendations, useLearningSession
+lib/lessons/             zod schema, loader (prerequisite ordering)
+lib/quiz/                spoken-number normalisation, deterministic evaluator
+lib/tutor/               commands, prompts, providers, offline tutor, validation,
+                         rate limit, NDJSON protocol, route handler, useTutor
+lib/speech/              STT/TTS adapters, useVoice, sentence splitter, friendly errors
+lib/progress/            progress model + migration, IndexedDB repository
+lib/settings/, lib/a11y/, lib/audio/, lib/i18n/
+scripts/                 acceptance.py (e2e), axe_audit.py (WCAG scan)
+tests/unit/              Vitest unit + API tests
+docs/                    AUDIT, MASTERY, CURRICULUM, VISION
+```
+
+## Roadmap
+
+1. Real-user testing with NVDA, JAWS, VoiceOver and TalkBack users, and a teacher review
+   of all four lessons.
+2. Hindi and Gujarati lessons and commands; Indian-language TTS/STT (e.g. Bhashini).
+3. Spaced-repetition revision queue and a teacher dashboard.
+4. PWA / offline install for low-connectivity schools.
+
+## Licence
+
+[MIT](LICENSE) © 2026 Krishna Kumar Maurya
