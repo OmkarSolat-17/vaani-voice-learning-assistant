@@ -1,5 +1,6 @@
 import type { Lesson } from "./types";
 import { parseLesson } from "./schema";
+import fractionsDecimals from "@/content/lessons/math/fractions-decimals.json";
 import percentages from "@/content/lessons/math/percentages.json";
 
 // Registry of available lessons. Every lesson is validated against the schema
@@ -7,6 +8,7 @@ import percentages from "@/content/lessons/math/percentages.json";
 // fails the build instead of breaking a student's session at runtime.
 // Add a lesson: drop a JSON file in content/lessons/<subject>/ and list it here.
 const sources: [file: string, raw: unknown][] = [
+  ["content/lessons/math/fractions-decimals.json", fractionsDecimals],
   ["content/lessons/math/percentages.json", percentages],
 ];
 
