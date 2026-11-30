@@ -30,3 +30,25 @@ export function AnnouncerProvider({ children }: { children: React.ReactNode }) {
     </AnnouncerContext.Provider>
   );
 }
+
+/** Simple component that forwards a string to the announcer context. */
+export function Announcer({
+  children,
+  assertive = false,
+}: {
+  children: React.ReactNode;
+  assertive?: boolean;
+}) {
+  const announce = useAnnouncer();
+  React.useEffect(() => {
+    if (typeof children === 'string') {
+      announce(children);
+    }
+  }, [children, announce]);
+
+  return (
+    <div aria-live={assertive ? 'assertive' : 'polite'} aria-atomic='true' className='sr-only'>
+      {typeof children === 'string' ? children : String(children)}
+    </div>
+  );
+}
