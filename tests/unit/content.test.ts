@@ -1,3 +1,4 @@
+import { evaluateAnswer } from "@/lib/quiz/evaluate";
 import { describe, expect, it } from "vitest";
 import { getLesson, listLessons, orderByPrerequisites } from "@/lib/lessons/loader";
 import type { Lesson } from "@/lib/lessons/types";
@@ -36,5 +37,40 @@ describe("lesson registry", () => {
     // Never claim teacher verification that hasn't happened.
     expect(l.verified).toBe(false);
     expect(l.curriculum.mappingVerified).toBe(false);
+  });
+});
+
+describe("lesson answers are consistent with the real evaluator", () => {
+  const lessons = listLessons();
+  const all = lessons.flatMap((l) =>
+    [...l.checks, ...l.practice, ...l.quiz].map((q) => [`${l.id}/${q.id}`, l, q] as const),
+  );
+
+  it.each(all)("%s accepts its expected answer and alternatives", (_id, l, q) => {
+    for (const a of [q.expected, ...q.accept]) {
+      const r = evaluateAnswer(q, a, l.misconceptions);
+      expect(r.correct, `"${a}"`).toBe(true);
+    }
+  });
+
+  it.each(all)("%s detects every mapped misconception", (_id, l, q) => {
+    for (const m of q.misconceptionAnswers) {
+      const r = evaluateAnswer(q, m.answer, l.misconceptions);
+      expect(r.correct, `"${m.answer}" should be wrong`).toBe(false);
+      expect(r.misconceptionId).toBe(m.misconceptionId);
+      expect(l.misconceptions.some((x) => x.id === m.misconceptionId)).toBe(true);
+    }
+  });
+
+  it.each(all)("%s has a hint and an explanation", (_id, _l, q) => {
+    expect(q.hints.length).toBeGreaterThan(0);
+    expect(q.explanation.trim()).not.toBe("");
+  });
+
+  it.each(lessons.map((l) => [l.id, l] as const))("%s links every section and question to a real concept", (_id, l) => {
+    const ids = new Set(l.concepts.map((c) => c.id));
+    for (const s of l.sections) expect(ids.has(s.conceptId), s.id).toBe(true);
+    for (const q of [...l.checks, ...l.practice, ...l.quiz]) expect(ids.has(q.conceptId), q.id).toBe(true);
+    for (const c of l.concepts) expect(l.sections.some((s) => s.conceptId === c.id), c.id).toBe(true);
   });
 });
