@@ -14,7 +14,7 @@ import {
   type Settings,
 } from "@/lib/settings/settings";
 import { BrowserTtsEngine } from "@/lib/speech/adapters/browserTts";
-import { playEarcon } from "@/lib/audio/earcons";
+import { EARCON_GUIDE, playEarcon } from "@/lib/audio/earcons";
 import { VOICE_PRIVACY_DETAILS } from "@/lib/privacy/notice";
 
 function Toggle({
@@ -195,13 +195,36 @@ export function SettingsForm() {
         </h2>
         <Toggle
           label="Sound cues"
-          description="Short tones when VaaNi starts listening, and for correct and try-again answers."
+          description="Short tones when VaaNi starts listening, when it is your turn, and for correct and try-again answers."
           checked={s.earcons}
           onChange={(v) => {
             set({ earcons: v });
             if (v) playEarcon("correct");
           }}
         />
+        {s.earcons ? (
+          <details className="flex flex-col gap-2">
+            <summary className="cursor-pointer font-semibold">Learn the sounds</summary>
+            <ul className="mt-2 flex flex-col gap-2">
+              {EARCON_GUIDE.map((e) => (
+                <li key={e.name} className="flex flex-wrap items-center gap-2">
+                  <button
+                    type="button"
+                    className="btn"
+                    onClick={() => {
+                      playEarcon(e.name);
+                      announce(e.meaning);
+                    }}
+                  >
+                    Play
+                    <span className="sr-only">: {e.meaning}</span>
+                  </button>
+                  <span aria-hidden="true">{e.meaning}</span>
+                </li>
+              ))}
+            </ul>
+          </details>
+        ) : null}
         <Toggle
           label="Vibration"
           description="Vibrate on answers, on phones that support it."

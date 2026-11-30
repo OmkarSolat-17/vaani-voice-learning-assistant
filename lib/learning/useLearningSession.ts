@@ -18,6 +18,7 @@ import { shortcutHelpText } from "@/lib/a11y/shortcuts";
 import type { SttAlternative } from "@/lib/speech/types";
 import { confirmPrompt, shouldConfirmAnswer } from "@/lib/speech/confirm";
 import { contextHelp, orientationText, spellOut } from "./orientation";
+import { breakMessage, shouldOfferBreak } from "./breaks";
 import {
   adhocCheck,
   canRetry,
@@ -190,11 +191,29 @@ export function useLearningSession(lesson: Lesson, catalog: LessonMeta[]) {
     [lesson],
   );
 
+  // "Your turn" cue: played once VaaNi has finished asking a question (or at
+  // once in screen-reader mode, where the reader speaks instead).
+  const turnPending = useRef(false);
+  const sessionStartMs = useRef<number | null>(null);
+  const lastBreakMs = useRef<number | null>(null);
+
   const present = useCallback(
     (step: LessonStep, opts: { prefix?: string; queue?: boolean } = {}) => {
-      say(`${opts.prefix ?? ""}${stepText(step, sRef.current)}`, { queue: opts.queue });
+      let suffix = "";
+      if (step.kind === "section" && sessionStartMs.current !== null) {
+        const now = Date.now();
+        if (shouldOfferBreak(sessionStartMs.current, now, lastBreakMs.current)) {
+          lastBreakMs.current = now;
+          suffix = ` ${breakMessage(sessionStartMs.current, now)}`;
+        }
+      }
+      say(`${opts.prefix ?? ""}${stepText(step, sRef.current)}${suffix}`, { queue: opts.queue });
+      if (isAnswering(step)) {
+        if (appVoiceOn()) turnPending.current = true;
+        else cue("yourTurn");
+      }
     },
-    [say, stepText],
+    [appVoiceOn, cue, say, stepText],
   );
 
   // ---------- persistence ----------
@@ -403,6 +422,7 @@ export function useLearningSession(lesson: Lesson, catalog: LessonMeta[]) {
         const help = remediation ?? q.hints[hintIdx] ?? "Think about the explanation again.";
         update((p) => ({ ...p, step: retry(p.step), hints: remediation ? p.hints : { ...p.hints, [q.id]: hintIdx + 1 } }));
         say(`Not quite. ${help} Try again: ${q.prompt}`, { tone: "incorrect" });
+        if (appVoiceOn()) turnPending.current = true;
         return;
       }
 
@@ -415,7 +435,7 @@ export function useLearningSession(lesson: Lesson, catalog: LessonMeta[]) {
       }
       advance({ queue: true });
     },
-    [advance, cue, lesson, say, update],
+    [advance, appVoiceOn, cue, lesson, say, update],
   );
 
   const skip = useCallback(() => {
@@ -636,6 +656,10 @@ export function useLearningSession(lesson: Lesson, catalog: LessonMeta[]) {
     const was = wasSpeaking.current;
     wasSpeaking.current = voice.speaking;
     if (!was || voice.speaking) return;
+    if (turnPending.current && isAnswering(sRef.current.step)) {
+      turnPending.current = false;
+      cue("yourTurn");
+    }
     const t = setTimeout(() => {
       const st = sRef.current;
       const v = voiceRef.current;
@@ -644,7 +668,7 @@ export function useLearningSession(lesson: Lesson, catalog: LessonMeta[]) {
       v.startListening();
     }, 450);
     return () => clearTimeout(t);
-  }, [voice.speaking]);
+  }, [voice.speaking, cue]);
 
   // ---------- starting ----------
 
@@ -662,6 +686,8 @@ export function useLearningSession(lesson: Lesson, catalog: LessonMeta[]) {
         hints: {},
         startedAt: opts.fresh || !saved ? new Date().toISOString() : saved.startedAt,
       }));
+      sessionStartMs.current = Date.now();
+      lastBreakMs.current = null;
       present(step, { prefix: opts.prefix });
     },
     [present, saved, update],
