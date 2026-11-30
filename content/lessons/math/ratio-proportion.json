@@ -1,0 +1,462 @@
+{
+  "schemaVersion": 2,
+  "id": "math-ratio-proportion",
+  "subject": "Mathematics",
+  "topic": "Ratio and Proportion",
+  "classLevel": "8-10",
+  "language": "en-IN",
+  "verified": false,
+  "status": "draft",
+  "note": "Authored for the VaaNi prototype. Every numeric answer is checked by an automated test; needs review by a mathematics teacher before classroom use.",
+  "estimatedMinutes": 15,
+  "curriculum": {
+    "board": "NCERT (CBSE)",
+    "source": "NCERT Mathematics, 'Ratio and Proportion' (Class 6) and 'Comparing Quantities' (Classes 7 and 8) chapters",
+    "topics": [
+      "Ratio as a comparison",
+      "Simplest form and same units",
+      "Proportion",
+      "Unitary method"
+    ],
+    "mappingVerified": false
+  },
+  "objectives": [
+    "Write a ratio in the correct order.",
+    "Simplify a ratio, making units the same first.",
+    "Check whether two ratios are in proportion.",
+    "Use the unitary method to solve problems."
+  ],
+  "prerequisites": [
+    "math-fractions-decimals"
+  ],
+  "concepts": [
+    {
+      "id": "ratio-meaning",
+      "title": "What a ratio is",
+      "description": "A ratio compares two quantities of the same kind, in a fixed order."
+    },
+    {
+      "id": "simplify-ratio",
+      "title": "Simplifying ratios",
+      "description": "Divide both parts by the same number, after converting to the same units."
+    },
+    {
+      "id": "proportion",
+      "title": "Proportion",
+      "description": "Two equal ratios are in proportion; scaling multiplies both parts."
+    },
+    {
+      "id": "unitary",
+      "title": "Unitary method",
+      "description": "Find the value of one item, then multiply."
+    }
+  ],
+  "sections": [
+    {
+      "id": "meaning",
+      "conceptId": "ratio-meaning",
+      "title": "What is a ratio?",
+      "narration": "A ratio compares two quantities of the same kind. If a basket has 3 mangoes and 2 apples, the ratio of mangoes to apples is 3 to 2. We can write it with a colon, 3 colon 2. The order matters: the ratio of apples to mangoes is 2 to 3.",
+      "simpler": "A ratio says how many of one thing for every so many of another. 3 to 2 means for every 3 mangoes, there are 2 apples.",
+      "examples": [
+        "A class with 12 boys and 10 girls has a boys to girls ratio of 12 to 10.",
+        "A recipe with 2 cups of rice and 1 cup of dal has a rice to dal ratio of 2 to 1."
+      ]
+    },
+    {
+      "id": "simplify",
+      "conceptId": "simplify-ratio",
+      "title": "Simplifying ratios",
+      "narration": "Like fractions, ratios can be simplified by dividing both parts by the same number. 10 to 15: both divide by 5, so the ratio is 2 to 3. Before comparing, the units must be the same. To compare 50 paise with 2 rupees, first change 2 rupees into 200 paise. Then 50 to 200 simplifies to 1 to 4.",
+      "simpler": "Simplifying a ratio is like simplifying a fraction: divide both numbers by the same number until you can't any more.",
+      "examples": [
+        "12 to 16 simplifies to 3 to 4.",
+        "1 metre to 25 centimetres is 100 to 25, which is 4 to 1."
+      ],
+      "workedExample": {
+        "problem": "Simplify the ratio 18 to 24.",
+        "steps": [
+          "Find the biggest number that divides both 18 and 24. That is 6.",
+          "18 divided by 6 is 3.",
+          "24 divided by 6 is 4."
+        ],
+        "answer": "3 to 4"
+      }
+    },
+    {
+      "id": "proportion",
+      "conceptId": "proportion",
+      "title": "Proportion",
+      "narration": "When two ratios are equal, we say they are in proportion. 2 to 3 and 4 to 6 are in proportion, because 4 to 6 simplifies to 2 to 3. To scale a ratio, multiply both parts by the same number, never add. A quick check: in 2 to 3 and 4 to 6, multiply the outer numbers, 2 times 6 is 12, and the inner numbers, 3 times 4 is 12. They match, so the ratios are in proportion.",
+      "simpler": "If you double a recipe, you double everything. 2 cups of rice and 3 cups of water becomes 4 cups of rice and 6 cups of water.",
+      "examples": [
+        "1 to 2 is in proportion with 5 to 10.",
+        "3 to 4 is not in proportion with 6 to 9, because 3 times 9 is 27 but 4 times 6 is 24."
+      ]
+    },
+    {
+      "id": "unitary",
+      "conceptId": "unitary",
+      "title": "The unitary method",
+      "narration": "The unitary method means first finding the value of one, then multiplying. If 5 pens cost 40 rupees, one pen costs 40 divided by 5, which is 8 rupees. So 3 pens cost 3 times 8, which is 24 rupees.",
+      "simpler": "Find the price of one, then multiply by how many you want.",
+      "examples": [
+        "If 4 notebooks cost 100 rupees, one costs 25 rupees.",
+        "If 6 bananas cost 30 rupees, one costs 5 rupees, so 10 bananas cost 50 rupees."
+      ],
+      "workedExample": {
+        "problem": "If 3 kilograms of sugar cost 120 rupees, how much do 5 kilograms cost?",
+        "steps": [
+          "One kilogram costs 120 divided by 3, which is 40 rupees.",
+          "5 kilograms cost 5 times 40.",
+          "That is 200 rupees."
+        ],
+        "answer": "200 rupees"
+      }
+    }
+  ],
+  "misconceptions": [
+    {
+      "id": "m-order-ignored",
+      "conceptId": "ratio-meaning",
+      "description": "Thinks 3 to 2 is the same as 2 to 3; ignores the order of the ratio.",
+      "remediation": "In a ratio, the order matters. Say the first thing asked for first. Mangoes to apples, 3 to 2, means 3 mangoes for every 2 apples. Swapping it would mean something different."
+    },
+    {
+      "id": "m-subtract-ratio",
+      "conceptId": "simplify-ratio",
+      "description": "Subtracts instead of dividing when simplifying, for example 10 to 15 becomes 5 to 10.",
+      "remediation": "To simplify a ratio we divide both parts by the same number, just like a fraction. 10 to 15: both divide by 5, giving 2 to 3."
+    },
+    {
+      "id": "m-mixed-units",
+      "conceptId": "simplify-ratio",
+      "description": "Compares quantities written in different units without converting them first.",
+      "remediation": "First make the units the same. 1 metre is 100 centimetres, so 1 metre to 25 centimetres is 100 to 25, which simplifies to 4 to 1."
+    },
+    {
+      "id": "m-additive-scaling",
+      "conceptId": "proportion",
+      "description": "Adds the same amount to both parts instead of multiplying, for example 2 to 3 becomes 4 to 5.",
+      "remediation": "In proportion we multiply, not add. 2 became 4, so it was multiplied by 2. Multiply the other part by 2 as well: 3 becomes 6."
+    }
+  ],
+  "faq": [
+    {
+      "id": "why-order",
+      "conceptId": "ratio-meaning",
+      "question": "Why does the order of a ratio matter?",
+      "keywords": [
+        "order",
+        "swap",
+        "first",
+        "matter"
+      ],
+      "answer": "Because the ratio says which quantity comes first. 3 boys to 2 girls means there are more boys. 2 to 3 would mean there are more girls."
+    },
+    {
+      "id": "why-same-units",
+      "conceptId": "simplify-ratio",
+      "question": "Why must the units be the same in a ratio?",
+      "keywords": [
+        "units",
+        "same",
+        "paise",
+        "rupees",
+        "metre",
+        "centimetre"
+      ],
+      "answer": "A ratio compares like with like. Comparing 50 paise with 2 rupees directly would be like comparing 50 with 2, which is wrong. Change both to paise first: 50 to 200."
+    },
+    {
+      "id": "what-unitary",
+      "conceptId": "unitary",
+      "question": "What is the unitary method?",
+      "keywords": [
+        "unitary",
+        "one",
+        "method",
+        "price of one"
+      ],
+      "answer": "Unitary means one. First find the value of one item by dividing, then multiply by the number of items you need."
+    },
+    {
+      "id": "ratio-vs-fraction",
+      "conceptId": "ratio-meaning",
+      "question": "Is a ratio the same as a fraction?",
+      "keywords": [
+        "fraction",
+        "same",
+        "difference"
+      ],
+      "answer": "They are closely related. A ratio of 3 to 2 compares two parts. If there are 3 mangoes and 2 apples, mangoes are 3 out of 5 fruits, which is the fraction three fifths."
+    },
+    {
+      "id": "why-multiply-proportion",
+      "conceptId": "proportion",
+      "question": "Why do we multiply and not add to keep a proportion?",
+      "keywords": [
+        "multiply",
+        "add",
+        "why",
+        "scale",
+        "double"
+      ],
+      "answer": "Proportion is about keeping the same relationship. If you add 2 to both parts of 2 to 3, you get 4 to 5, and 4 to 5 is not the same relationship. Doubling both parts gives 4 to 6, which keeps it."
+    }
+  ],
+  "checks": [
+    {
+      "id": "r-c-meaning",
+      "conceptId": "ratio-meaning",
+      "prompt": "A basket has 4 mangoes and 7 apples. What is the ratio of mangoes to apples?",
+      "expected": "4:7",
+      "type": "short-answer",
+      "hints": [
+        "Say the number of mangoes first."
+      ],
+      "explanation": "Mangoes come first: 4 to 7.",
+      "misconceptionAnswers": [
+        {
+          "answer": "7:4",
+          "misconceptionId": "m-order-ignored"
+        }
+      ]
+    },
+    {
+      "id": "r-c-simplify",
+      "conceptId": "simplify-ratio",
+      "prompt": "Simplify the ratio 10 to 15.",
+      "expected": "2:3",
+      "type": "short-answer",
+      "hints": [
+        "Which number divides both 10 and 15?"
+      ],
+      "explanation": "Both divide by 5, giving 2 to 3.",
+      "misconceptionAnswers": [
+        {
+          "answer": "5:10",
+          "misconceptionId": "m-subtract-ratio"
+        }
+      ]
+    },
+    {
+      "id": "r-c-proportion",
+      "conceptId": "proportion",
+      "prompt": "Complete the proportion: 2 is to 3 as 4 is to what?",
+      "expected": "6",
+      "type": "numeric",
+      "hints": [
+        "What was 2 multiplied by to get 4?"
+      ],
+      "explanation": "2 was doubled to get 4, so 3 is doubled to get 6.",
+      "misconceptionAnswers": [
+        {
+          "answer": "5",
+          "misconceptionId": "m-additive-scaling"
+        }
+      ]
+    },
+    {
+      "id": "r-c-unitary",
+      "conceptId": "unitary",
+      "prompt": "If 4 notebooks cost 100 rupees, how many rupees does 1 notebook cost?",
+      "expected": "25",
+      "type": "numeric",
+      "hints": [
+        "Divide 100 by 4."
+      ],
+      "explanation": "100 divided by 4 is 25 rupees."
+    },
+    {
+      "id": "r-c-meaning-2",
+      "conceptId": "ratio-meaning",
+      "prompt": "A recipe uses 2 cups of rice and 1 cup of dal. What is the ratio of dal to rice?",
+      "expected": "1:2",
+      "type": "short-answer",
+      "hints": [
+        "The question asks for dal first."
+      ],
+      "explanation": "Dal comes first: 1 to 2.",
+      "misconceptionAnswers": [
+        {
+          "answer": "2:1",
+          "misconceptionId": "m-order-ignored"
+        }
+      ]
+    },
+    {
+      "id": "r-c-simplify-2",
+      "conceptId": "simplify-ratio",
+      "prompt": "What is the ratio of 50 paise to 2 rupees, in simplest form?",
+      "expected": "1:4",
+      "type": "short-answer",
+      "hints": [
+        "Change 2 rupees into paise first."
+      ],
+      "explanation": "2 rupees is 200 paise. 50 to 200 simplifies to 1 to 4.",
+      "misconceptionAnswers": [
+        {
+          "answer": "25:1",
+          "misconceptionId": "m-mixed-units"
+        }
+      ]
+    },
+    {
+      "id": "r-c-proportion-2",
+      "conceptId": "proportion",
+      "prompt": "Are 3 to 4 and 6 to 9 in proportion? Answer yes or no.",
+      "expected": "no",
+      "type": "short-answer",
+      "hints": [
+        "Multiply the outer numbers and the inner numbers."
+      ],
+      "explanation": "No. 3 times 9 is 27, but 4 times 6 is 24, so they are not equal."
+    },
+    {
+      "id": "r-c-unitary-2",
+      "conceptId": "unitary",
+      "prompt": "If 3 pens cost 30 rupees, how many rupees do 5 pens cost?",
+      "expected": "50",
+      "type": "numeric",
+      "hints": [
+        "Find the cost of one pen first."
+      ],
+      "explanation": "One pen costs 10 rupees, so 5 pens cost 50 rupees.",
+      "misconceptionAnswers": [
+        {
+          "answer": "32",
+          "misconceptionId": "m-additive-scaling"
+        }
+      ]
+    }
+  ],
+  "practice": [
+    {
+      "id": "r-p-simplify",
+      "conceptId": "simplify-ratio",
+      "prompt": "Simplify the ratio 12 to 16.",
+      "expected": "3:4",
+      "type": "short-answer",
+      "hints": [
+        "Both numbers divide by 4."
+      ],
+      "explanation": "Both divide by 4, giving 3 to 4.",
+      "misconceptionAnswers": [
+        {
+          "answer": "8:12",
+          "misconceptionId": "m-subtract-ratio"
+        }
+      ]
+    },
+    {
+      "id": "r-p-bananas",
+      "conceptId": "unitary",
+      "prompt": "If 6 bananas cost 30 rupees, how many rupees do 10 bananas cost?",
+      "expected": "50",
+      "type": "numeric",
+      "hints": [
+        "One banana costs 30 divided by 6."
+      ],
+      "explanation": "One banana costs 5 rupees, so 10 bananas cost 50 rupees."
+    },
+    {
+      "id": "r-p-proportion",
+      "conceptId": "proportion",
+      "prompt": "Complete: 5 is to 10 as 7 is to what?",
+      "expected": "14",
+      "type": "numeric",
+      "hints": [
+        "10 is how many times 5?"
+      ],
+      "explanation": "10 is double 5, so the answer is double 7, which is 14.",
+      "misconceptionAnswers": [
+        {
+          "answer": "12",
+          "misconceptionId": "m-additive-scaling"
+        }
+      ]
+    }
+  ],
+  "quiz": [
+    {
+      "id": "r-q1",
+      "conceptId": "ratio-meaning",
+      "prompt": "A team won 7 matches and lost 3. What is the ratio of wins to losses?",
+      "expected": "7:3",
+      "type": "short-answer",
+      "hints": [
+        "Say the wins first."
+      ],
+      "explanation": "Wins come first: 7 to 3.",
+      "misconceptionAnswers": [
+        {
+          "answer": "3:7",
+          "misconceptionId": "m-order-ignored"
+        }
+      ]
+    },
+    {
+      "id": "r-q2",
+      "conceptId": "simplify-ratio",
+      "prompt": "Simplify the ratio 20 to 30.",
+      "expected": "2:3",
+      "type": "short-answer",
+      "hints": [
+        "Both numbers divide by 10."
+      ],
+      "explanation": "Both divide by 10, giving 2 to 3.",
+      "misconceptionAnswers": [
+        {
+          "answer": "10:20",
+          "misconceptionId": "m-subtract-ratio"
+        }
+      ]
+    },
+    {
+      "id": "r-q3",
+      "conceptId": "simplify-ratio",
+      "prompt": "What is the ratio of 1 metre to 25 centimetres, in simplest form?",
+      "expected": "4:1",
+      "type": "short-answer",
+      "hints": [
+        "Change 1 metre into centimetres first."
+      ],
+      "explanation": "1 metre is 100 centimetres. 100 to 25 simplifies to 4 to 1.",
+      "misconceptionAnswers": [
+        {
+          "answer": "1:25",
+          "misconceptionId": "m-mixed-units"
+        }
+      ]
+    },
+    {
+      "id": "r-q4",
+      "conceptId": "unitary",
+      "prompt": "If 5 kilograms of rice cost 250 rupees, how many rupees do 2 kilograms cost?",
+      "expected": "100",
+      "type": "numeric",
+      "hints": [
+        "Find the cost of one kilogram first."
+      ],
+      "explanation": "One kilogram costs 50 rupees, so 2 kilograms cost 100 rupees."
+    },
+    {
+      "id": "r-q5",
+      "conceptId": "proportion",
+      "prompt": "Complete: 3 is to 4 as 9 is to what?",
+      "expected": "12",
+      "type": "numeric",
+      "hints": [
+        "9 is how many times 3?"
+      ],
+      "explanation": "9 is 3 times 3, so multiply 4 by 3 as well: 12.",
+      "misconceptionAnswers": [
+        {
+          "answer": "10",
+          "misconceptionId": "m-additive-scaling"
+        }
+      ]
+    }
+  ]
+}
