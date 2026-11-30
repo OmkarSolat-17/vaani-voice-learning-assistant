@@ -1,0 +1,45 @@
+// Provider-agnostic speech engine contracts.
+// The app only depends on these interfaces; concrete implementations live in
+// ./adapters and are selected by getSttEngine()/getTtsEngine(). Swapping
+// browser STT/TTS for dedicated services later touches only the adapters.
+
+export type SttResult = { transcript: string; isFinal: boolean };
+
+export interface SttOptions {
+  lang?: string;
+  continuous?: boolean;
+  interimResults?: boolean;
+}
+
+export interface SttHandlers {
+  onResult: (r: SttResult) => void;
+  onError: (e: Error) => void;
+  onEnd: () => void;
+}
+
+export interface SttEngine {
+  readonly name: string;
+  isSupported(): boolean;
+  start(opts: SttOptions, handlers: SttHandlers): void;
+  stop(): void;
+}
+
+export interface TtsOptions {
+  lang?: string;
+  rate?: number;
+  pitch?: number;
+  voice?: string;
+}
+
+export interface TtsHandlers {
+  onEnd?: () => void;
+  onError?: (e: Error) => void;
+}
+
+export interface TtsEngine {
+  readonly name: string;
+  isSupported(): boolean;
+  speak(text: string, opts?: TtsOptions, handlers?: TtsHandlers): void;
+  cancel(): void;
+  isSpeaking(): boolean;
+}

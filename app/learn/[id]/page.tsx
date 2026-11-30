@@ -1,0 +1,24 @@
+import { notFound } from "next/navigation";
+import { getLesson, listLessonIds } from "@/lib/lessons/loader";
+import { LearnClient } from "./LearnClient";
+
+// Opt out of Next 16 "instant" route optimization: this page reads dynamic
+// params and is statically generated via generateStaticParams, so a blocking
+// route is correct and avoids the Suspense-around-params warning.
+export const instant = false;
+
+// Pre-render the known lessons so this dynamic route builds statically.
+export function generateStaticParams() {
+  return listLessonIds().map((id) => ({ id }));
+}
+
+export default async function LearnPage({
+  params,
+}: {
+  params: { id: string } | Promise<{ id: string }>;
+}) {
+  const { id } = await params;
+  const lesson = getLesson(id);
+  if (!lesson) notFound();
+  return <LearnClient lesson={lesson} />;
+}
