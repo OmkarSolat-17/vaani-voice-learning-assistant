@@ -1,4 +1,3 @@
-import type { Lesson } from "@/lib/lessons/types";
 
 // Transparent, rule-based mastery model (documented in docs/MASTERY.md).
 // Mastery is earned only by demonstrated understanding — answering
@@ -101,7 +100,7 @@ export interface LessonMasterySummary {
   notStarted: string[];
 }
 
-export function lessonMastery(lesson: Pick<Lesson, "concepts">, map: MasteryMap): LessonMasterySummary {
+export function lessonMastery(lesson: { concepts: { id: string }[] }, map: MasteryMap): LessonMasterySummary {
   const states = lesson.concepts.map((c) => map[c.id] ?? emptyMastery(c.id));
   const total = states.length;
   return {
