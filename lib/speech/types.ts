@@ -3,12 +3,24 @@
 // ./adapters and are selected by getSttEngine()/getTtsEngine(). Swapping
 // browser STT/TTS for dedicated services later touches only the adapters.
 
-export type SttResult = { transcript: string; isFinal: boolean };
+export interface SttAlternative {
+  transcript: string;
+  /** 0–1, or 0 when the engine doesn't report it. */
+  confidence: number;
+}
+
+export type SttResult = {
+  transcript: string;
+  isFinal: boolean;
+  /** Best guess first. Present on final results when the engine supports it. */
+  alternatives?: SttAlternative[];
+};
 
 export interface SttOptions {
   lang?: string;
   continuous?: boolean;
   interimResults?: boolean;
+  maxAlternatives?: number;
 }
 
 export interface SttHandlers {

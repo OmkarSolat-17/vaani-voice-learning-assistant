@@ -26,6 +26,8 @@ export class BrowserSttEngine implements SttEngine {
     rec.lang = opts.lang ?? "en-US";
     rec.continuous = opts.continuous ?? false;
     rec.interimResults = opts.interimResults ?? true;
+    // Several hypotheses let VaaNi notice "25" vs "2.5" and ask before grading.
+    rec.maxAlternatives = opts.maxAlternatives ?? 3;
 
     rec.onresult = (event: any) => {
       let transcript = "";
@@ -35,7 +37,15 @@ export class BrowserSttEngine implements SttEngine {
         transcript += res[0].transcript;
         if (!res.isFinal) isFinal = false;
       }
-      handlers.onResult({ transcript: transcript.trim(), isFinal });
+      let alternatives: { transcript: string; confidence: number }[] | undefined;
+      const last = event.results[event.results.length - 1];
+      if (isFinal && last && event.results.length - event.resultIndex === 1) {
+        alternatives = [];
+        for (let k = 0; k < last.length; k++) {
+          alternatives.push({ transcript: String(last[k].transcript).trim(), confidence: Number(last[k].confidence) || 0 });
+        }
+      }
+      handlers.onResult({ transcript: transcript.trim(), isFinal, alternatives });
     };
     rec.onerror = (e: any) => handlers.onError(new Error(e?.error ?? "speech-error"));
     rec.onend = () => handlers.onEnd();

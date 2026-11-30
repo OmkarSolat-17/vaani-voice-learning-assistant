@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { getSttEngine } from "@/lib/speech/stt";
 import { getTtsEngine } from "@/lib/speech/tts";
-import type { SttEngine, TtsEngine } from "@/lib/speech/types";
+import type { SttAlternative, SttEngine, TtsEngine } from "@/lib/speech/types";
 import { friendlySpeechError, friendlyTtsError } from "@/lib/speech/errors";
 import { playEarcon } from "@/lib/audio/earcons";
 import type { Announce } from "@/components/AccessibleUI/Announcer";
@@ -39,7 +39,9 @@ export function useVoice(announce: Announce, options: VoiceOptions = {}) {
   const [transcript, setTranscript] = useState("");
   // Final transcript plus a counter, so saying the same thing twice
   // ("next", "next") is still delivered as two separate events.
-  const [finalResult, setFinalResult] = useState<{ text: string; id: number } | null>(null);
+  const [finalResult, setFinalResult] = useState<{ text: string; id: number; alternatives?: SttAlternative[] } | null>(
+    null,
+  );
   const [error, setError] = useState<string | null>(null);
 
   const announceRef = useRef(announce);
@@ -93,7 +95,7 @@ export function useVoice(announce: Announce, options: VoiceOptions = {}) {
         onResult: (r) => {
           setTranscript(r.transcript);
           if (r.isFinal) {
-            setFinalResult((prev) => ({ text: r.transcript, id: (prev?.id ?? 0) + 1 }));
+            setFinalResult((prev) => ({ text: r.transcript, id: (prev?.id ?? 0) + 1, alternatives: r.alternatives }));
             setListening(false);
             if (optsRef.current.earcons !== false) playEarcon("listenEnd");
           }
