@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { isLikelyQuestion, parseCommand } from "@/lib/tutor/commands";
+import { isLikelyQuestion, matchCommand, parseCommand, parseConfirmation } from "@/lib/tutor/commands";
 
 describe("parseCommand (lesson mode)", () => {
   it.each([
@@ -46,7 +46,7 @@ describe("parseCommand (answering mode)", () => {
 
   it("keeps answering-safe commands", () => {
     expect(parseCommand("hint", ans).kind).toBe("hint");
-    expect(parseCommand("repeat the question", ans).kind).toBe("repeat");
+    expect(parseCommand("repeat the question", ans).kind).toBe("readQuestion");
     expect(parseCommand("I don't know", ans).kind).toBe("skip");
     expect(parseCommand("next", ans).kind).toBe("skip");
   });
@@ -65,5 +65,47 @@ describe("isLikelyQuestion", () => {
     expect(isLikelyQuestion("how does this work")).toBe(true);
     expect(isLikelyQuestion("is that right?")).toBe(true);
     expect(isLikelyQuestion("0.25")).toBe(false);
+  });
+});
+
+describe("navigation and orientation commands", () => {
+  it.each([
+    ["go back", "back"],
+    ["previous section", "back"],
+    ["where am I", "where"],
+    ["what lesson is this", "where"],
+    ["read the question again", "readQuestion"],
+    ["repeat the question", "readQuestion"],
+    ["spell it", "spell"],
+    ["say the numbers slowly", "spell"],
+    ["I can't hear", "louder"],
+    ["too loud", "quieter"],
+    ["what can I say now", "help"],
+  ])("%s -> %s", (text, kind) => {
+    expect(matchCommand(text)).toBe(kind);
+  });
+
+  it("works while answering (never graded as an answer)", () => {
+    expect(parseCommand("go back", { answering: true }).kind).toBe("back");
+    expect(parseCommand("read the question", { answering: true }).kind).toBe("readQuestion");
+    expect(parseCommand("where am i", { answering: true }).kind).toBe("where");
+  });
+
+  it("doesn't hijack longer questions", () => {
+    expect(parseCommand("why do we go back to the fraction?").kind).toBe("question");
+  });
+});
+
+describe("parseConfirmation", () => {
+  it.each([
+    ["yes", "yes"],
+    ["Yeah, that's right", null],
+    ["that's right", "yes"],
+    ["haan", "yes"],
+    ["no", "no"],
+    ["nahi", "no"],
+    ["25", null],
+  ])("%s -> %s", (text, want) => {
+    expect(parseConfirmation(text)).toBe(want);
   });
 });

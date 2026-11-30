@@ -96,3 +96,25 @@ describe("flow v2", () => {
     expect(sanitizeStep(ok, lesson)).toEqual(ok);
   });
 });
+
+describe("previousStep (go back)", () => {
+  it("walks backwards through the lesson", async () => {
+    const { previousStep } = await import("@/lib/learning/flow");
+    expect(previousStep({ kind: "welcome" }, lesson)).toEqual({ kind: "welcome" });
+    expect(previousStep({ kind: "section", index: 0 }, lesson)).toEqual({ kind: "welcome" });
+    expect(previousStep({ kind: "section", index: 2 }, lesson)).toEqual({ kind: "section", index: 1 });
+    expect(previousStep({ kind: "practice", index: 0, attempt: 1 }, lesson)).toEqual({
+      kind: "section",
+      index: lesson.sections.length - 1,
+    });
+    expect(previousStep({ kind: "quiz", index: 0 }, lesson).kind).toBe("practice");
+    expect(previousStep({ kind: "summary" }, lesson)).toEqual({ kind: "quiz", index: lesson.quiz.length - 1 });
+  });
+
+  it("a check goes back to its explanation", async () => {
+    const { previousStep, nextStep } = await import("@/lib/learning/flow");
+    const check = nextStep({ kind: "section", index: 0 }, lesson);
+    expect(check.kind).toBe("check");
+    expect(previousStep(check, lesson)).toEqual({ kind: "section", index: 0 });
+  });
+});

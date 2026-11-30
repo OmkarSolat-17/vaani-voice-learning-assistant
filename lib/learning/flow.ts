@@ -88,6 +88,42 @@ export function nextStep(step: LessonStep, lesson: Lesson, asked: ReadonlySet<st
   }
 }
 
+function lastSection(lesson: Lesson): BaseStep {
+  return lesson.sections.length ? { kind: "section", index: lesson.sections.length - 1 } : { kind: "welcome" };
+}
+
+function lastPractice(lesson: Lesson): BaseStep {
+  return lesson.practice.length ? { kind: "practice", index: lesson.practice.length - 1, attempt: 0 } : lastSection(lesson);
+}
+
+/**
+ * "Go back": the previous place in the lesson. A check returns to the section
+ * it belongs to, so the student can hear the explanation again.
+ */
+export function previousStep(step: LessonStep, lesson: Lesson): LessonStep {
+  switch (step.kind) {
+    case "welcome":
+      return step;
+    case "section":
+      return step.index > 0 ? { kind: "section", index: step.index - 1 } : { kind: "welcome" };
+    case "check":
+      // An ad-hoc check returns to where the student was; an end-of-concept
+      // check goes back to the last section of its concept.
+      if (step.adhoc) return step.returnTo;
+      {
+        const conceptId = lesson.checks.find((q) => q.id === step.questionId)?.conceptId;
+        const sec = lesson.sections.findLastIndex((s) => s.conceptId === conceptId);
+        return sec >= 0 ? { kind: "section", index: sec } : step.returnTo;
+      }
+    case "practice":
+      return step.index > 0 ? { kind: "practice", index: step.index - 1, attempt: 0 } : lastSection(lesson);
+    case "quiz":
+      return step.index > 0 ? { kind: "quiz", index: step.index - 1 } : lastPractice(lesson);
+    case "summary":
+      return lesson.quiz.length ? { kind: "quiz", index: lesson.quiz.length - 1 } : lastPractice(lesson);
+  }
+}
+
 /** Same question, one more attempt (after a wrong answer + hint/remediation). */
 export function retry(step: LessonStep): LessonStep {
   if (step.kind === "check" || step.kind === "practice") return { ...step, attempt: step.attempt + 1 };

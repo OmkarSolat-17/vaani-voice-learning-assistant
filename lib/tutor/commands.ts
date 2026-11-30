@@ -18,7 +18,13 @@ export type CommandKind =
   | "help"
   | "slower"
   | "faster"
-  | "skip";
+  | "skip"
+  | "back"
+  | "where"
+  | "readQuestion"
+  | "spell"
+  | "louder"
+  | "quieter";
 
 export type Command = { kind: CommandKind } | { kind: "question"; text: string } | { kind: "answer"; text: string };
 
@@ -27,7 +33,13 @@ const LEADING = /^(?:(?:hey|ok|okay|vaani|vani|please|so|um+|uh+|can you|could y
 const TRAILING = /(?:\s+(?:please|vaani|vani|now|for me))+$/;
 
 const PHRASES: [CommandKind, RegExp][] = [
-  ["repeat", /^(?:repeat(?: that| it| please)?|say (?:that|it) again|again|one more time|pardon|sorry what|what did you say|repeat the question)$/],
+  ["readQuestion", /^(?:(?:repeat|read|say) (?:the |that |this )?question(?: again)?|what (?:is|was) the question|question again)$/],
+  ["repeat", /^(?:repeat(?: that| it| please)?|say (?:that|it) again|again|one more time|pardon|sorry what|what did you say)$/],
+  ["back", /^(?:(?:go )?back|go back(?: one)?|previous(?: one| section| step)?|last section|before that)$/],
+  ["where", /^(?:where am i|where are we|what (?:lesson|section|part) (?:is this|am i (?:on|in))|which (?:lesson|section) is this)$/],
+  ["spell", /^(?:spell(?: it| that| the numbers?)?|say (?:it|that|the numbers?) slowly|digit by digit|read the numbers?(?: slowly)?)$/],
+  ["louder", /^(?:louder|speak louder|volume up|i can't hear|i cannot hear|too quiet)$/],
+  ["quieter", /^(?:quieter|softer|speak softly|volume down|too loud)$/],
   ["simplify", /^(?:simplify|simpler|make it simpler|explain (?:it |that )?(?:again )?(?:more )?simply|explain (?:it |that )?in (?:a )?simple(?:r)? (?:way|words)|i (?:do not|don't|didn't|did not) (?:understand|get it)|i am confused|i'm confused|confused|too hard)$/],
   ["example", /^(?:(?:give|tell|show) (?:me )?(?:an|another|one more) example|example|another example|for example|an example)$/],
   ["hint", /^(?:hint|(?:give|need) (?:me )?a hint|i need a hint|help me(?: with this)?|clue)$/],
@@ -36,7 +48,7 @@ const PHRASES: [CommandKind, RegExp][] = [
   ["resume", /^(?:resume|unpause|play|continue speaking|keep going)$/],
   ["stop", /^(?:stop|stop (?:talking|speaking|it)|quiet|be quiet|silence|shut up|hush|enough)$/],
   ["quiz", /^(?:quiz(?: me)?|test me|start (?:the )?quiz|take (?:the )?quiz|go to (?:the )?quiz)$/],
-  ["help", /^(?:help|what can i say|commands|what are the commands|options)$/],
+  ["help", /^(?:help|what can i say(?: now)?|what can i do(?: now)?|commands|what are the commands|options)$/],
   ["slower", /^(?:slower|speak slower|slow down|too fast|speak slowly)$/],
   ["faster", /^(?:faster|speak faster|speed up|too slow)$/],
   ["skip", /^(?:skip(?: (?:this|it|question|this question))?|i (?:do not|don't) know|don't know|no idea|pass)$/],
@@ -45,6 +57,7 @@ const PHRASES: [CommandKind, RegExp][] = [
 /** Commands still recognised while the student is answering a question. */
 const WHILE_ANSWERING: ReadonlySet<CommandKind> = new Set([
   "repeat", "hint", "skip", "stop", "pause", "resume", "help", "slower", "faster", "example", "simplify",
+  "back", "where", "readQuestion", "spell", "louder", "quieter",
 ]);
 
 export function cleanUtterance(transcript: string): string {
@@ -94,4 +107,15 @@ export function parseCommand(transcript: string, ctx: { answering?: boolean } = 
 }
 
 export const COMMAND_HELP =
-  "You can say: next, repeat, simplify, give me an example, hint, quiz me, pause, resume, stop, slower, or faster. You can also ask any question about the lesson. Or press question mark to hear the keyboard shortcuts.";
+  "You can say: next, go back, repeat, read the question, where am I, simplify, give me an example, hint, spell it, quiz me, pause, resume, stop, slower, faster, louder or quieter. You can also ask any question about the lesson.";
+
+const YES = /^(?:yes|yeah|yep|yup|correct|right|that's right|that is right|haan|ha|han|ok|okay|sure|confirm)$/;
+const NO = /^(?:no|nope|nah|wrong|not right|that's wrong|that is wrong|nahi|nahin|na|incorrect)$/;
+
+/** Answer to a yes/no confirmation ("I heard 2.5 — is that right?"). */
+export function parseConfirmation(transcript: string): "yes" | "no" | null {
+  const t = cleanUtterance(transcript);
+  if (YES.test(t)) return "yes";
+  if (NO.test(t)) return "no";
+  return null;
+}
