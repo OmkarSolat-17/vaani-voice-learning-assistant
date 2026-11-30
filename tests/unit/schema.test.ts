@@ -43,6 +43,15 @@ describe("lesson schema", () => {
     expect(() => parseLesson(raw)).toThrow(/unknown conceptId "nope"/);
   });
 
+  it("defaults buildsOn and only allows references into prerequisite lessons", () => {
+    expect(parseLesson(minimal()).concepts[0].buildsOn).toEqual([]);
+    const raw = { ...minimal(), concepts: [{ id: "c1", title: "C1", description: "d", buildsOn: ["other/x"] }] };
+    expect(() => parseLesson(raw)).toThrow(/must point into a prerequisite lesson/);
+    expect(parseLesson({ ...raw, prerequisites: ["other"] }).concepts[0].buildsOn).toEqual(["other/x"]);
+    const bad = { ...minimal(), concepts: [{ id: "c1", title: "C1", description: "d", buildsOn: ["no-slash"] }] };
+    expect(() => parseLesson(bad)).toThrow(/lessonId\/conceptId/);
+  });
+
   it("rejects unknown misconception references", () => {
     const raw = minimal();
     raw.quiz[0].misconceptionAnswers[0].misconceptionId = "ghost";

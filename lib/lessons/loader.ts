@@ -44,7 +44,21 @@ export function orderByPrerequisites(all: Record<string, Lesson>): Lesson[] {
   return ordered;
 }
 
+/** Every buildsOn reference must name a real concept (fails CI otherwise). */
+export function checkConceptRefs(all: Record<string, Lesson>): void {
+  for (const lesson of Object.values(all)) {
+    for (const c of lesson.concepts) {
+      for (const ref of c.buildsOn) {
+        const [lid, cid] = ref.split("/");
+        if (!all[lid]?.concepts.some((x) => x.id === cid))
+          throw new Error(`Lesson "${lesson.id}" concept "${c.id}" builds on unknown concept "${ref}"`);
+      }
+    }
+  }
+}
+
 const ordered = orderByPrerequisites(byId);
+checkConceptRefs(byId);
 
 export function getLesson(id: string): Lesson | undefined {
   return byId[id];

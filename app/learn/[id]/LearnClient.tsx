@@ -1,5 +1,6 @@
 "use client";
 
+import type { Refresher } from "@/lib/learning/repair";
 import Link from "next/link";
 import { useEffect, useRef } from "react";
 import type { Lesson } from "@/lib/lessons/types";
@@ -14,16 +15,26 @@ import { TranscriptLog } from "@/components/Learn/TranscriptLog";
 import { AnswerInput } from "@/components/Learn/AnswerInput";
 import { VoiceControls } from "@/components/VoiceControls/VoiceControls";
 
-export function LearnClient({ lesson, catalog }: { lesson: Lesson; catalog: LessonMeta[] }) {
-  const session = useLearningSession(lesson, catalog);
+export function LearnClient({
+  lesson,
+  catalog,
+  refreshers,
+}: {
+  lesson: Lesson;
+  catalog: LessonMeta[];
+  refreshers?: Record<string, Refresher[]>;
+}) {
+  const session = useLearningSession(lesson, catalog, refreshers);
+  const { repair, offer } = session;
   const { step, started, voice, tutor, settings, summary } = session;
   const inputRef = useRef<HTMLInputElement>(null);
   const helpRef = useRef<HTMLDialogElement>(null);
   const phaseRef = useRef<HTMLHeadingElement>(null);
 
-  const answering = isAnswering(step);
-  const question = currentQuestion(step, lesson);
-  const section = step.kind === "section" ? lesson.sections[step.index] : undefined;
+  const answering = repair !== null || isAnswering(step);
+  const question = repair ? undefined : currentQuestion(step, lesson);
+  const section = !repair && step.kind === "section" ? lesson.sections[step.index] : undefined;
+  const repairQ = repair?.items[repair.index];
   const mastery = lessonMastery(lesson, session.concepts);
   const micAvailable = voice.sttSupported === true;
   const keys = settings.shortcuts ? settings.shortcutKeys : null;
@@ -67,6 +78,15 @@ export function LearnClient({ lesson, catalog }: { lesson: Lesson; catalog: Less
   useEffect(() => {
     if (started && (phaseKey === "summary" || phaseKey === "quiz")) phaseRef.current?.focus();
   }, [phaseKey, started]);
+  // Entering or leaving a refresher is a big change: move focus to the heading.
+  const repairKey = repair ? `${repair.r.lessonId}/${repair.r.conceptId}` : "";
+  const hadRepair = useRef("");
+  useEffect(() => {
+    if (repairKey !== hadRepair.current) {
+      hadRepair.current = repairKey;
+      if (started) phaseRef.current?.focus();
+    }
+  }, [repairKey, started]);
 
   const state: VoiceState = voice.listening
     ? "listening"
@@ -157,7 +177,7 @@ export function LearnClient({ lesson, catalog }: { lesson: Lesson; catalog: Less
           <section aria-labelledby="phase-heading" className="card flex flex-col gap-3">
             <div className="flex flex-wrap items-baseline justify-between gap-2">
               <h2 id="phase-heading" ref={phaseRef} tabIndex={-1} className="text-xl font-semibold">
-                {phaseLabel(step, lesson)}
+                {repair ? `Refresher: ${repair.r.title}` : phaseLabel(step, lesson)}
               </h2>
               <p className="text-sm text-muted">{progressPct}% through the lesson</p>
             </div>
@@ -183,6 +203,28 @@ export function LearnClient({ lesson, catalog }: { lesson: Lesson; catalog: Less
               </div>
             ) : null}
             {section ? <p className="text-lg leading-relaxed">{section.narration}</p> : null}
+            {repair && repairQ ? (
+              <div className="flex flex-col gap-3" data-testid="refresher">
+                <p className="text-sm text-muted">
+                  From {repair.r.topic} · question {repair.index + 1} of {repair.items.length} · then back to this lesson
+                </p>
+                <p className="text-lg leading-relaxed">
+                  {repair.r.explanation}
+                  {repair.r.example ? ` For example: ${repair.r.example}` : ""}
+                </p>
+                <div className="rounded-lg border-2 border-accent p-4">
+                  <p className="text-sm font-semibold text-muted">Refresher question</p>
+                  <p className="text-xl font-semibold" data-testid="refresher-prompt">
+                    {repairQ.prompt}
+                  </p>
+                </div>
+                <p>
+                  <button type="button" className="btn" onClick={session.back}>
+                    Back to the lesson now
+                  </button>
+                </p>
+              </div>
+            ) : null}
             {question ? (
               <div className="rounded-lg border-2 border-accent p-4">
                 <p className="text-sm font-semibold text-muted">Question</p>
@@ -191,6 +233,21 @@ export function LearnClient({ lesson, catalog }: { lesson: Lesson; catalog: Less
                 </p>
                 <p className="mt-1 text-sm text-muted">
                   {question.type === "numeric" ? "Answer with a number — words like “twenty five” work too." : "Answer in a few words."}
+                </p>
+              </div>
+            ) : null}
+            {offer ? (
+              <div role="group" aria-labelledby="offer-text" className="card flex flex-col gap-2 border-warn bg-warn-soft" data-testid="refresher-offer">
+                <p id="offer-text">
+                  This builds on <strong>{offer.title}</strong>, from {offer.topic}. A quick refresher first? About 3 minutes.
+                </p>
+                <p className="flex flex-wrap gap-2">
+                  <button type="button" className="btn btn-primary" onClick={session.acceptRefresher}>
+                    Yes, refresh it
+                  </button>
+                  <button type="button" className="btn" onClick={session.declineRefresher}>
+                    No, carry on
+                  </button>
                 </p>
               </div>
             ) : null}
@@ -233,7 +290,7 @@ export function LearnClient({ lesson, catalog }: { lesson: Lesson; catalog: Less
             onBack={session.back}
             onWhere={session.whereAmI}
             onMore={session.more}
-            allowMore
+            allowMore={!repair}
             keys={keys}
           />
 

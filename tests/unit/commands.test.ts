@@ -110,6 +110,16 @@ describe("parseConfirmation", () => {
   });
 });
 
+describe("back to basics", () => {
+  it.each(["go back to basics", "back to the basics", "basics", "refresher", "give me a refresher", "I don't understand the basics"])(
+    "%s",
+    (said) => {
+      expect(parseCommand(said, { answering: false }).kind).toBe("basics");
+      expect(parseCommand(said, { answering: true }).kind).toBe("basics");
+    },
+  );
+});
+
 describe("more practice", () => {
   it.each(["more practice", "another one", "another question", "give me another question", "let me practise", "practice more"])(
     "%s",

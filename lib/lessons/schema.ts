@@ -8,10 +8,15 @@ import { z } from "zod";
 const id = z.string().regex(/^[a-z0-9][a-z0-9-]*$/, "ids are lowercase-kebab-case");
 const text = z.string().trim().min(1);
 
+/** "lessonId/conceptId": an idea from a prerequisite lesson this one builds on. */
+const conceptRef = z.string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*\/[a-z0-9]+(?:-[a-z0-9]+)*$/, "use lessonId/conceptId");
+
 export const ConceptSchema = z.object({
   id,
   title: text,
   description: text,
+  /** Used for prerequisite repair: a short refresher on these when stuck. */
+  buildsOn: z.array(conceptRef).default([]),
 });
 
 export const MisconceptionSchema = z.object({
@@ -100,6 +105,13 @@ export const LessonSchema = z
       ctx.addIssue({ code: z.ZodIssueCode.custom, message, path });
 
     const conceptIds = new Set(l.concepts.map((c) => c.id));
+    l.concepts.forEach((c, i) =>
+      c.buildsOn.forEach((ref, j) => {
+        const lessonId = ref.split("/")[0];
+        if (!l.prerequisites.includes(lessonId))
+          issue(`buildsOn "${ref}" must point into a prerequisite lesson`, ["concepts", i, "buildsOn", j]);
+      }),
+    );
     const misconceptionIds = new Set(l.misconceptions.map((m) => m.id));
 
     const unique = (items: { id: string }[], path: string) => {

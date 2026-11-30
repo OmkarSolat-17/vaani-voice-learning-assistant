@@ -36,12 +36,18 @@
     {
       "id": "profit-percent",
       "title": "Profit and loss percent",
-      "description": "Profit or loss divided by the cost price, times 100."
+      "description": "Profit or loss divided by the cost price, times 100.",
+      "buildsOn": [
+        "math-percentages/as-percent"
+      ]
     },
     {
       "id": "discount",
       "title": "Marked price and discount",
-      "description": "Discount is a percentage of the marked price; selling price is marked price minus discount."
+      "description": "Discount is a percentage of the marked price; selling price is marked price minus discount.",
+      "buildsOn": [
+        "math-percentages/percent-of"
+      ]
     }
   ],
   "sections": [

@@ -92,6 +92,24 @@ def main():
             box.press("Enter")
             page.get_by_test_id("revision-done").wait_for()
             failures += scan(page, f"{theme:8} /revise (done)")
+            # prerequisite repair: the offer, then the refresher (fresh profile)
+            rc = browser.new_context()
+            rc.add_init_script(
+                f"localStorage.setItem('vaani-settings', {json.dumps(json.dumps({'theme': theme, 'onboarded': True}))})"
+            )
+            rpg = rc.new_page()
+            rpg.goto(BASE + "/learn/math-percentages")
+            rpg.get_by_role("button", name="Start lesson").click()
+            box = rpg.get_by_test_id("answer-input")
+            for text in ("next", "next", "banana", "banana"):
+                box.fill(text)
+                box.press("Enter")
+            rpg.get_by_test_id("refresher-offer").wait_for()
+            failures += scan(rpg, f"{theme:8} lesson (refresher offered)")
+            rpg.get_by_role("button", name="Yes, refresh it").click()
+            rpg.get_by_test_id("refresher-prompt").wait_for()
+            failures += scan(rpg, f"{theme:8} lesson (refresher)")
+            rc.close()
             ctx.close()
         browser.close()
     if failures:

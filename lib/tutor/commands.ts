@@ -25,7 +25,8 @@ export type CommandKind =
   | "spell"
   | "louder"
   | "quieter"
-  | "more";
+  | "more"
+  | "basics";
 
 export type Command = { kind: CommandKind } | { kind: "question"; text: string } | { kind: "answer"; text: string };
 
@@ -44,6 +45,7 @@ const PHRASES: [CommandKind, RegExp][] = [
   ["simplify", /^(?:simplify|simpler|make it simpler|explain (?:it |that )?(?:again )?(?:more )?simply|explain (?:it |that )?in (?:a )?simple(?:r)? (?:way|words)|i (?:do not|don't|didn't|did not) (?:understand|get it)|i am confused|i'm confused|confused|too hard)$/],
   ["example", /^(?:(?:give|tell|show) (?:me )?(?:an|another|one more) example|example|another example|for example|an example)$/],
   ["more", /^(?:another one|another question|one more question|more practice|more questions|(?:let me |i want to )?practi[cs]e(?: more| again)?|give me (?:another|more)(?: one| question| questions| practice)?|new question|try another)$/],
+  ["basics", /^(?:(?:go )?back to (?:the )?basics|basics|refresher|(?:give me |do )?a refresher|refresh (?:the )?basics|i (?:don't|do not) (?:get|understand) the basics|revise the basics|teach me the basics)$/],
   ["hint", /^(?:hint|(?:give|need) (?:me )?a hint|i need a hint|help me(?: with this)?|clue)$/],
   ["next", /^(?:next|continue|go on|move on|go ahead|next section|next one|okay next|carry on|done|ready)$/],
   ["pause", /^(?:pause|wait|hold on|one minute|one second)$/],
@@ -59,7 +61,7 @@ const PHRASES: [CommandKind, RegExp][] = [
 /** Commands still recognised while the student is answering a question. */
 const WHILE_ANSWERING: ReadonlySet<CommandKind> = new Set([
   "repeat", "hint", "skip", "stop", "pause", "resume", "help", "slower", "faster", "example", "simplify",
-  "back", "where", "readQuestion", "spell", "louder", "quieter",
+  "back", "where", "readQuestion", "spell", "louder", "quieter", "basics",
 ]);
 
 export function cleanUtterance(transcript: string): string {
@@ -109,7 +111,7 @@ export function parseCommand(transcript: string, ctx: { answering?: boolean } = 
 }
 
 export const COMMAND_HELP =
-  "You can say: next, go back, repeat, read the question, where am I, simplify, give me an example, hint, spell it, more practice, quiz me, pause, resume, stop, slower, faster, louder or quieter. You can also ask any question about the lesson.";
+  "You can say: next, go back, repeat, read the question, where am I, simplify, give me an example, hint, spell it, more practice, back to basics, quiz me, pause, resume, stop, slower, faster, louder or quieter. You can also ask any question about the lesson.";
 
 const YES = /^(?:yes|yeah|yep|yup|correct|right|that's right|that is right|haan|ha|han|ok|okay|sure|confirm)$/;
 const NO = /^(?:no|nope|nah|wrong|not right|that's wrong|that is wrong|nahi|nahin|na|incorrect)$/;

@@ -33,22 +33,35 @@
     {
       "id": "meaning",
       "title": "What percent means",
-      "description": "Percent means out of one hundred."
+      "description": "Percent means out of one hundred.",
+      "buildsOn": [
+        "math-fractions-decimals/fraction-meaning"
+      ]
     },
     {
       "id": "to-fraction-decimal",
       "title": "Percent as a fraction and a decimal",
-      "description": "A percentage is a fraction with 100 on the bottom; divide by 100 to get a decimal."
+      "description": "A percentage is a fraction with 100 on the bottom; divide by 100 to get a decimal.",
+      "buildsOn": [
+        "math-fractions-decimals/to-decimal",
+        "math-fractions-decimals/equivalent"
+      ]
     },
     {
       "id": "percent-of",
       "title": "Finding a percentage of a number",
-      "description": "Multiply the number by the percentage over 100."
+      "description": "Multiply the number by the percentage over 100.",
+      "buildsOn": [
+        "math-fractions-decimals/fraction-meaning"
+      ]
     },
     {
       "id": "as-percent",
       "title": "Scores as percentages",
-      "description": "Divide the part by the whole, then multiply by 100."
+      "description": "Divide the part by the whole, then multiply by 100.",
+      "buildsOn": [
+        "math-fractions-decimals/equivalent"
+      ]
     }
   ],
   "sections": [

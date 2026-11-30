@@ -1,6 +1,6 @@
 import { evaluateAnswer } from "@/lib/quiz/evaluate";
 import { describe, expect, it } from "vitest";
-import { getLesson, listLessons, orderByPrerequisites } from "@/lib/lessons/loader";
+import { checkConceptRefs, getLesson, listLessons, orderByPrerequisites } from "@/lib/lessons/loader";
 import type { Lesson } from "@/lib/lessons/types";
 
 describe("lesson registry", () => {
@@ -25,6 +25,15 @@ describe("lesson registry", () => {
     const b = { ...a, id: "b", prerequisites: ["a"] } as Lesson;
     expect(() => orderByPrerequisites({ a, b })).toThrow(/cycle/);
     expect(() => orderByPrerequisites({ a })).toThrow(/unknown prerequisite "b"/);
+  });
+
+  it("every buildsOn names a real concept (and bad ones fail)", () => {
+    expect(() => checkConceptRefs(Object.fromEntries(lessons.map((l) => [l.id, l])))).not.toThrow();
+    const pct = getLesson("math-percentages")!;
+    const broken = { ...pct, concepts: [{ ...pct.concepts[0], buildsOn: ["math-fractions-decimals/nope"] }] } as Lesson;
+    expect(() => checkConceptRefs({ [pct.id]: broken, "math-fractions-decimals": getLesson("math-fractions-decimals")! })).toThrow(
+      /builds on unknown concept "math-fractions-decimals\/nope"/,
+    );
   });
 
   it.each(lessons.map((l) => [l.id, l] as const))("%s has checks for every concept", (_id, l) => {

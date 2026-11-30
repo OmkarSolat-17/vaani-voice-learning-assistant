@@ -192,6 +192,16 @@ export function targetedFollowUp(
   return { kind: "check", questionId: gen.id, attempt: 0, returnTo: baseOf(then), adhoc: false };
 }
 
+/**
+ * One fresh question on `conceptId`, then on to `then` (used after a
+ * prerequisite refresher to try the original idea again).
+ */
+export function conceptCheck(lesson: Lesson, conceptId: string, then: LessonStep, seed: number): CheckStep | null {
+  const q = generateQuestion(lesson.id, conceptId, seed);
+  if (!q) return null;
+  return { kind: "check", questionId: q.id, attempt: 0, returnTo: baseOf(then), adhoc: false };
+}
+
 export function gotoQuiz(lesson: Lesson): LessonStep {
   return firstQuiz(lesson);
 }

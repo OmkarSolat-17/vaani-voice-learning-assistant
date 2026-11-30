@@ -33,17 +33,26 @@
     {
       "id": "ratio-meaning",
       "title": "What a ratio is",
-      "description": "A ratio compares two quantities of the same kind, in a fixed order."
+      "description": "A ratio compares two quantities of the same kind, in a fixed order.",
+      "buildsOn": [
+        "math-fractions-decimals/fraction-meaning"
+      ]
     },
     {
       "id": "simplify-ratio",
       "title": "Simplifying ratios",
-      "description": "Divide both parts by the same number, after converting to the same units."
+      "description": "Divide both parts by the same number, after converting to the same units.",
+      "buildsOn": [
+        "math-fractions-decimals/equivalent"
+      ]
     },
     {
       "id": "proportion",
       "title": "Proportion",
-      "description": "Two equal ratios are in proportion; scaling multiplies both parts."
+      "description": "Two equal ratios are in proportion; scaling multiplies both parts.",
+      "buildsOn": [
+        "math-fractions-decimals/equivalent"
+      ]
     },
     {
       "id": "unitary",

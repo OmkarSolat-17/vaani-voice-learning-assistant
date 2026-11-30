@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import type { CommandKind } from "@/lib/tutor/commands";
 import type { Lesson, Question } from "@/lib/lessons/types";
 import { useAnnouncer } from "@/components/AccessibleUI/Announcer";
 import type { EntryTone, TranscriptEntry } from "@/components/Learn/TranscriptLog";
@@ -19,10 +20,21 @@ import type { SttAlternative } from "@/lib/speech/types";
 import { confirmPrompt, shouldConfirmAnswer } from "@/lib/speech/confirm";
 import { isGeneratedId } from "@/lib/practice/generators";
 import { contextHelp, orientationText, spellOut } from "./orientation";
+import { applyRevisionResult } from "./revision";
+import {
+  closingText,
+  introText,
+  offerText,
+  pickRefresher,
+  refresherKey,
+  refresherQuestions,
+  type Refresher,
+} from "./repair";
 import { breakMessage, shouldOfferBreak } from "./breaks";
 import {
   adhocCheck,
   canRetry,
+  conceptCheck,
   conceptOf,
   currentQuestion,
   gotoQuiz,
@@ -83,7 +95,23 @@ function newSeed(): number {
   return Math.floor(Math.random() * 2 ** 31);
 }
 
-export function useLearningSession(lesson: Lesson, catalog: LessonMeta[]) {
+/** A prerequisite refresher in progress (not saved: a reload returns to the lesson). */
+export interface RepairState {
+  r: Refresher;
+  items: Question[];
+  index: number;
+  correct: number;
+  /** Where to go afterwards. */
+  returnTo: LessonStep;
+  /** Offered after a struggle (then retry the idea), or asked for by the student. */
+  auto: boolean;
+}
+
+export function useLearningSession(
+  lesson: Lesson,
+  catalog: LessonMeta[],
+  refreshers: Record<string, Refresher[]> = {},
+) {
   const announce = useAnnouncer();
   const [settings, updateSettings] = useSettings();
   const voice = useVoice(announce, {
@@ -358,6 +386,163 @@ export function useLearningSession(lesson: Lesson, catalog: LessonMeta[]) {
     [goTo, lesson, say],
   );
 
+  // ---------- prerequisite repair ----------
+
+  const [repair, setRepairState] = useState<RepairState | null>(null);
+  const repairRef = useRef<RepairState | null>(null);
+  const setRepair = useCallback((v: RepairState | null) => {
+    repairRef.current = v;
+    setRepairState(v);
+  }, []);
+  const [offer, setOfferState] = useState<{ r: Refresher; then: LessonStep } | null>(null);
+  const offerRef = useRef<{ r: Refresher; then: LessonStep } | null>(null);
+  const setOffer = useCallback((v: { r: Refresher; then: LessonStep } | null) => {
+    offerRef.current = v;
+    setOfferState(v);
+  }, []);
+  /** Refreshers already offered or done this visit (never nag twice). */
+  const repairedRef = useRef<Set<string>>(new Set());
+  const conceptTitle = useCallback(
+    (id: string) => lesson.concepts.find((c) => c.id === id)?.title ?? lesson.topic,
+    [lesson],
+  );
+
+  const startRepair = useCallback(
+    (r: Refresher, returnTo: LessonStep, auto: boolean) => {
+      setOffer(null);
+      repairedRef.current.add(refresherKey(r));
+      const items = refresherQuestions(r, newSeed());
+      if (!items.length) return goTo(returnTo);
+      setRepair({ r, items, index: 0, correct: 0, returnTo, auto });
+      cue("notice");
+      say(introText(r, items[0], items.length), { tone: "notice" });
+      if (appVoiceOn()) turnPending.current = true;
+      else cue("yourTurn");
+    },
+    [appVoiceOn, cue, goTo, say, setOffer, setRepair],
+  );
+
+  const endRepair = useCallback(
+    (rp: RepairState, early: boolean) => {
+      setRepair(null);
+      const back = conceptTitle(rp.r.forConcept);
+      const retryIt = rp.auto ? conceptCheck(lesson, rp.r.forConcept, rp.returnTo, newSeed()) : null;
+      const prefix = early
+        ? `Okay, back to ${back}. `
+        : `${closingText(rp.correct, rp.items.length, back, retryIt !== null)} `;
+      if (!early) cue("complete");
+      goTo(retryIt ?? rp.returnTo, { queue: true, prefix });
+    },
+    [conceptTitle, cue, goTo, lesson, setRepair],
+  );
+
+  // Refresher answers count towards the earlier lesson (mastery + revision box).
+  const saveRepair = useCallback(async (r: Refresher, correct: boolean, misconceptionId?: string) => {
+    try {
+      const repo = getProgressRepository();
+      const sid = getStudentId();
+      const now = new Date().toISOString();
+      const rec = (await repo.get(r.lessonId, sid)) ?? newProgress(r.lessonId, sid, now);
+      await repo.save(applyRevisionResult(rec, r.conceptId, { correct, misconceptionId }, now));
+    } catch {
+      /* storage unavailable: the refresher still works */
+    }
+  }, []);
+
+  const repairAnswer = useCallback(
+    (text: string, skipped = false) => {
+      const rp = repairRef.current;
+      const q = rp?.items[rp.index];
+      if (!rp || !q) return;
+      const res = skipped ? null : evaluateAnswer(q, text, rp.r.misconceptions);
+      if (res?.empty) return say(res.feedback);
+      const correct = Boolean(res?.correct);
+      if (correct) {
+        cue("correct");
+        say(res!.feedback, { tone: "correct" });
+      } else {
+        cue("incorrect");
+        const fix = rp.r.misconceptions.find((m) => m.id === res?.misconceptionId)?.remediation;
+        say(`${skipped ? "No problem." : "Not quite."} ${fix ? `${fix} ` : ""}${q.explanation}`, { tone: "incorrect" });
+      }
+      void saveRepair(rp.r, correct, res?.misconceptionId);
+      const next = { ...rp, index: rp.index + 1, correct: rp.correct + (correct ? 1 : 0) };
+      if (next.index < rp.items.length) {
+        setRepair(next);
+        say(`Question ${next.index + 1}: ${rp.items[next.index].prompt}`, { queue: true });
+        if (appVoiceOn()) turnPending.current = true;
+        else cue("yourTurn");
+      } else {
+        endRepair(next, false);
+      }
+    },
+    [appVoiceOn, cue, endRepair, saveRepair, say, setRepair],
+  );
+
+  /** Commands that mean something different during a refresher. True if handled. */
+  const repairCommand = useCallback(
+    (kind: CommandKind): boolean => {
+      const rp = repairRef.current;
+      const q = rp?.items[rp.index];
+      if (!rp || !q) return false;
+      switch (kind) {
+        case "skip":
+        case "next":
+          repairAnswer("", true);
+          return true;
+        case "hint":
+          say(`Hint: ${q.hints[0] ?? "Think about the explanation."}`, { tone: "notice" });
+          return true;
+        case "readQuestion":
+          say(q.prompt, { log: false });
+          return true;
+        case "spell":
+          say(/\d/.test(q.prompt) ? spellOut(q.prompt) : "There are no numbers to spell out here.", { tone: "notice" });
+          return true;
+        case "simplify":
+        case "example":
+          say(`${rp.r.explanation}${rp.r.example ? ` For example: ${rp.r.example}` : ""}`, { tone: "notice" });
+          return true;
+        case "where":
+          say(
+            `Refresher on ${rp.r.title}, from ${rp.r.topic}. Question ${rp.index + 1} of ${rp.items.length}. ` +
+              `Then back to ${conceptTitle(rp.r.forConcept)} in ${lesson.topic}. Say go back to stop the refresher now.`,
+            { tone: "notice" },
+          );
+          return true;
+        case "help":
+          say("This is a short refresher. Say your answer, or say hint, read the question, skip, or go back to return to the lesson.");
+          return true;
+        case "back":
+        case "quiz":
+          endRepair(rp, true);
+          return true;
+        case "more":
+        case "basics":
+          say("We're in a refresher now. Say your answer, or say go back to return to the lesson.");
+          return true;
+        default:
+          return false;
+      }
+    },
+    [conceptTitle, endRepair, lesson, repairAnswer, say],
+  );
+
+  const basics = useCallback(() => {
+    if (repairCommand("basics")) return;
+    const st = sRef.current;
+    const cid = conceptOf(st.step, lesson);
+    const r = pickRefresher(refreshers, cid, new Set());
+    if (!r) {
+      return say(
+        cid
+          ? "This idea doesn't build on an earlier lesson, so there's no refresher for it. Say simpler for an easier explanation."
+          : "Go to a section first, then say back to basics for a refresher on the earlier idea it needs.",
+      );
+    }
+    startRepair(r, st.step, false);
+  }, [lesson, refreshers, repairCommand, say, startRepair]);
+
   // ---------- tutor (LLM or offline) ----------
 
   const runTutor = useCallback(
@@ -451,6 +636,17 @@ export function useLearningSession(lesson: Lesson, catalog: LessonMeta[]) {
 
       const explanation = remediation ? `${remediation} ${q.explanation}` : q.explanation;
       say(`Not quite. ${explanation}`, { tone: "incorrect" });
+      // Stuck on an idea that builds on an earlier one: offer a refresher.
+      if (st.step.kind !== "quiz" && concepts[q.conceptId]?.status === "needs-revision") {
+        const r = pickRefresher(refreshers, q.conceptId, repairedRef.current);
+        if (r) {
+          repairedRef.current.add(refresherKey(r));
+          setOffer({ r, then: nextStep(st.step, lesson, new Set(sRef.current.asked)) });
+          cue("notice");
+          say(offerText(r, conceptTitle(q.conceptId)), { tone: "notice", queue: true });
+          return;
+        }
+      }
       // Same mistake, new numbers: one more question that can reveal it again.
       if (r.misconceptionId) {
         const then = nextStep(st.step, lesson, new Set(sRef.current.asked));
@@ -467,10 +663,11 @@ export function useLearningSession(lesson: Lesson, catalog: LessonMeta[]) {
       }
       advance({ queue: true });
     },
-    [advance, appVoiceOn, cue, goTo, lesson, say, update],
+    [advance, appVoiceOn, conceptTitle, cue, goTo, lesson, refreshers, say, setOffer, update],
   );
 
   const skip = useCallback(() => {
+    if (repairCommand("skip")) return;
     const st = sRef.current;
     const q = currentQuestion(st.step, lesson);
     if (!q) return advance();
@@ -482,9 +679,10 @@ export function useLearningSession(lesson: Lesson, catalog: LessonMeta[]) {
     }));
     say(`No problem. ${q.explanation}`, { tone: "notice" });
     advance({ queue: true });
-  }, [advance, lesson, say, update]);
+  }, [advance, lesson, repairCommand, say, update]);
 
   const hint = useCallback(() => {
+    if (repairCommand("hint")) return;
     const st = sRef.current;
     const q: Question | undefined = currentQuestion(st.step, lesson);
     if (!q) {
@@ -495,7 +693,7 @@ export function useLearningSession(lesson: Lesson, catalog: LessonMeta[]) {
     const h = q.hints[idx] ?? q.hints.at(-1) ?? "Think about the explanation we just heard.";
     update((p) => ({ ...p, hints: { ...p.hints, [q.id]: idx + 1 } }));
     say(`Hint: ${h}`, { tone: "notice" });
-  }, [lesson, runTutor, say, update]);
+  }, [lesson, repairCommand, runTutor, say, update]);
 
   // ---------- commands ----------
 
@@ -530,33 +728,38 @@ export function useLearningSession(lesson: Lesson, catalog: LessonMeta[]) {
   );
 
   const back = useCallback(() => {
+    if (repairCommand("back")) return;
     const prev = previousStep(sRef.current.step, lesson);
     if (!prev) return say("This is the start of the lesson. Say next to begin.");
     goTo(prev, { prefix: "Going back. " });
-  }, [goTo, lesson, say]);
+  }, [goTo, lesson, repairCommand, say]);
 
   const whereAmI = useCallback(() => {
+    if (repairCommand("where")) return;
     say(orientationText(sRef.current.step, lesson, catalog), { tone: "notice" });
-  }, [catalog, lesson, say]);
+  }, [catalog, lesson, repairCommand, say]);
 
   const readQuestion = useCallback(() => {
+    if (repairCommand("readQuestion")) return;
     const st = sRef.current;
     const q = currentQuestion(st.step, lesson);
     say(q ? q.prompt : stepText(st.step, st), { log: false });
-  }, [lesson, say, stepText]);
+  }, [lesson, repairCommand, say, stepText]);
 
   const spell = useCallback(() => {
+    if (repairCommand("spell")) return;
     const q = currentQuestion(sRef.current.step, lesson);
     const source = q?.prompt ?? lastSpoken.current;
     if (!/\d/.test(source)) return say("There are no numbers to spell out here.", { log: false });
     say(spellOut(source), { tone: "notice" });
-  }, [lesson, say]);
+  }, [lesson, repairCommand, say]);
 
   // Misheard-answer confirmation: a wrong-sounding answer waits here until
   // the student says yes (grade it), no, or gives a new answer.
   const pendingAnswer = useRef<{ text: string; questionId: string } | null>(null);
 
   const more = useCallback(() => {
+    if (repairCommand("more")) return;
     const st = sRef.current;
     // From the summary, practise the weakest concept.
     const weakest =
@@ -564,7 +767,7 @@ export function useLearningSession(lesson: Lesson, catalog: LessonMeta[]) {
     const step = morePractice(st.step, lesson, newSeed(), weakest);
     if (!step) return say("I don't have extra practice for this part yet.");
     goTo(step, { prefix: "Here's a new one. " });
-  }, [goTo, lesson, say]);
+  }, [goTo, lesson, repairCommand, say]);
 
   const repeat = useCallback(() => {
     const text = lastSpoken.current || stepText(sRef.current.step, sRef.current);
@@ -579,32 +782,48 @@ export function useLearningSession(lesson: Lesson, catalog: LessonMeta[]) {
       const st = sRef.current;
       if (!st.started) return;
 
-      const q = currentQuestion(st.step, lesson);
+      // A refresher was offered: yes starts it, repeat re-reads, anything else carries on.
+      const off = offerRef.current;
+      if (off) {
+        const yn = parseConfirmation(t);
+        if (yn === "yes") return startRepair(off.r, off.then, true);
+        if (yn !== "no" && parseCommand(t, { answering: false }).kind === "repeat") return repeat();
+        setOffer(null);
+        return goTo(off.then, { prefix: "Okay, let's carry on. " });
+      }
+
+      const rp = repairRef.current;
+      const q = rp ? rp.items[rp.index] : currentQuestion(st.step, lesson);
+      const grade = (answerText: string) => (rp ? repairAnswer(answerText) : answer(answerText));
       const pending = pendingAnswer.current;
       let confirmed = false;
       if (pending) {
         pendingAnswer.current = null;
         if (q?.id === pending.questionId) {
           const yn = parseConfirmation(t);
-          if (yn === "yes") return answer(pending.text);
+          if (yn === "yes") return grade(pending.text);
           if (yn === "no") return say("Okay. Say your answer again.");
           // Anything else is a fresh answer (graded as heard) or a command.
           confirmed = true;
         }
       }
 
-      const cmd = parseCommand(t, { answering: isAnswering(st.step) });
+      const cmd = parseCommand(t, { answering: rp !== null || isAnswering(st.step) });
+      if (cmd.kind !== "answer" && cmd.kind !== "question" && repairCommand(cmd.kind)) return;
+      if (rp && cmd.kind === "question") {
+        return say("Let's finish this refresher first, then you can ask me anything. Say your answer, or say go back.");
+      }
       switch (cmd.kind) {
         case "answer":
           if (q && source === "voice" && !confirmed) {
-            const d = shouldConfirmAnswer(q, cmd.text, alternatives, lesson.misconceptions);
+            const d = shouldConfirmAnswer(q, cmd.text, alternatives, rp ? rp.r.misconceptions : lesson.misconceptions);
             if (d.confirm) {
               pendingAnswer.current = { text: cmd.text, questionId: q.id };
               cue("notice");
               return say(confirmPrompt(d.heard));
             }
           }
-          return answer(cmd.text);
+          return grade(cmd.text);
         case "question":
           return void runTutor("ask", cmd.text);
         case "simplify":
@@ -653,6 +872,8 @@ export function useLearningSession(lesson: Lesson, catalog: LessonMeta[]) {
           return setVolume(-0.2);
         case "more":
           return more();
+        case "basics":
+          return basics();
       }
     },
     [
@@ -660,19 +881,24 @@ export function useLearningSession(lesson: Lesson, catalog: LessonMeta[]) {
       advance,
       answer,
       back,
+      basics,
       cue,
       goTo,
       hint,
       lesson,
       more,
       readQuestion,
+      repairAnswer,
+      repairCommand,
       repeat,
       runTutor,
       say,
+      setOffer,
       setRate,
       setVolume,
       skip,
       spell,
+      startRepair,
       stop,
       voice,
       whereAmI,
@@ -701,7 +927,7 @@ export function useLearningSession(lesson: Lesson, catalog: LessonMeta[]) {
     const was = wasSpeaking.current;
     wasSpeaking.current = voice.speaking;
     if (!was || voice.speaking) return;
-    if (turnPending.current && isAnswering(sRef.current.step)) {
+    if (turnPending.current && (isAnswering(sRef.current.step) || repairRef.current)) {
       turnPending.current = false;
       cue("yourTurn");
     }
@@ -755,6 +981,8 @@ export function useLearningSession(lesson: Lesson, catalog: LessonMeta[]) {
     // state
     step: s.step,
     started: s.started,
+    repair,
+    offer: offer ? { title: offer.r.title, topic: offer.r.topic } : null,
     entries: s.entries,
     concepts: s.concepts,
     quizScores: s.quizScores,
@@ -770,12 +998,24 @@ export function useLearningSession(lesson: Lesson, catalog: LessonMeta[]) {
     resume,
     reviseConcept,
     handleInput,
-    next: () => (isAnswering(sRef.current.step) ? skip() : advance()),
+    next: () => {
+      const o = offerRef.current;
+      if (o) {
+        setOffer(null);
+        return goTo(o.then, { prefix: "Okay, let's carry on. " });
+      }
+      if (repairCommand("next")) return;
+      return isAnswering(sRef.current.step) ? skip() : advance();
+    },
     repeat,
     simplify: () => void runTutor("simplify"),
     example: () => void runTutor("example"),
     hint,
-    quiz: () => goTo(gotoQuiz(lesson)),
+    quiz: () => {
+      if (repairCommand("quiz")) return;
+      setOffer(null);
+      goTo(gotoQuiz(lesson));
+    },
     stop,
     pauseResume: () => (voice.paused ? voice.resumeSpeech() : voice.pauseSpeech()),
     slower: () => setRate(-0.1),
@@ -788,6 +1028,17 @@ export function useLearningSession(lesson: Lesson, catalog: LessonMeta[]) {
     readQuestion,
     spell,
     more,
+    basics,
+    acceptRefresher: () => {
+      const o = offerRef.current;
+      if (o) startRepair(o.r, o.then, true);
+    },
+    declineRefresher: () => {
+      const o = offerRef.current;
+      if (!o) return;
+      setOffer(null);
+      goTo(o.then, { prefix: "Okay, let's carry on. " });
+    },
     louder: () => setVolume(0.2),
     quieter: () => setVolume(-0.2),
   };
