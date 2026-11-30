@@ -19,6 +19,7 @@ import {
   parsePageCommand,
   progressSummary,
 } from "@/lib/voice/pageCommands";
+import { tryLab } from "@/lib/lab/bus";
 
 const ACTION_WORD = { continue: "Continuing", start: "Starting", revise: "Revising", review: "Reviewing", done: "Reviewing" };
 
@@ -72,6 +73,8 @@ export function PageVoice({ catalog }: { catalog: LessonMeta[] }) {
 
   const act = useCallback(
     async (input: string) => {
+      // In the Maths Lab, lab phrases ("move 3 right", "50 percent") go to the lab first.
+      if (pathname.startsWith("/lab") && tryLab(input)) return;
       const cmd = parsePageCommand(input, catalog);
       const topic = (id: string) => catalog.find((l) => l.id === id)?.topic ?? "the lesson";
       switch (cmd.kind) {
@@ -104,6 +107,10 @@ export function PageVoice({ catalog }: { catalog: LessonMeta[] }) {
           if (arrivalOn()) return say("Opening revision.");
           return say(due ? `${revisionInvite(due)} Press Start revision.` : "No revision due today. Well done!");
         }
+        case "lab":
+          if (pathname.startsWith("/lab")) return say(pageOrientation("/lab"));
+          router.push("/lab");
+          return say(arrivalOn() ? "Opening the Maths Lab." : pageOrientation("/lab"));
         case "where":
           return say(arrivalText(pathname, catalog, await progressRows(), new Date().toISOString()));
         case "help":
@@ -190,7 +197,7 @@ export function PageVoice({ catalog }: { catalog: LessonMeta[] }) {
     {
       toggleMic: voice.sttSupported ? toggleMic : undefined,
       where: () => void act("where am I"),
-      help: () => say(`${PAGE_HELP} Press ${shortcutLabel("toggleMic", settings.shortcutKeys)} to talk.`),
+      help: () => (pathname.startsWith("/lab") && tryLab("help")) || say(`${PAGE_HELP} Press ${shortcutLabel("toggleMic", settings.shortcutKeys)} to talk.`),
       stop: () => voice.cancelSpeech(),
     },
     settings.shortcutKeys,

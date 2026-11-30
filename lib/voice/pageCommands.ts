@@ -15,6 +15,7 @@ export type PageCommand =
   | { kind: "home" }
   | { kind: "lessons" }
   | { kind: "revise" }
+  | { kind: "lab" }
   | { kind: "where" }
   | { kind: "help" }
   | { kind: "stop" }
@@ -80,6 +81,8 @@ export function parsePageCommand(input: string, catalog: LessonMeta[]): PageComm
   if (/^(?:(?:open |go to |show )?settings|change settings)$/.test(t)) return { kind: "settings" };
   if (/^(?:revise|revision|(?:start |do |daily |my )?revision|revise (?:now|today)|quick revision)$/.test(t))
     return { kind: "revise" };
+  if (/^(?:(?:open |go to |start )?(?:the )?(?:audio )?(?:maths? )?lab|(?:audio )?maths? lab|sound maths|play with numbers)$/.test(t))
+    return { kind: "lab" };
   if (/^(?:(?:go )?home|(?:go to )?(?:the )?home page|main page|go back home)$/.test(t)) return { kind: "home" };
   if (/^(?:(?:list|read|what are) (?:the |all )?(?:lessons|topics)|which lessons|what can i learn|lessons)$/.test(t))
     return { kind: "lessons" };
@@ -142,7 +145,7 @@ export function progressSummary(catalog: LessonMeta[], rows: (ProgressLike & Rev
 }
 
 export const PAGE_HELP =
-  "You can say: continue, revision, open and a lesson name like open percentages, list lessons, how am I doing, settings, home, where am I, louder, quieter, slower, or faster.";
+  "You can say: continue, revision, open and a lesson name like open percentages, list lessons, maths lab, how am I doing, settings, home, where am I, louder, quieter, slower, or faster.";
 
 /** Spoken orientation for non-lesson pages. */
 /**
@@ -194,5 +197,7 @@ export function pageOrientation(pathname: string): string {
     return "Settings page. Voice, speed, volume, screen-reader mode, sounds, shortcuts and display. Changes save on this device.";
   if (pathname.startsWith("/learn/")) return "Lesson page.";
   if (pathname.startsWith("/revise")) return "Daily revision page. A few quick questions on ideas that are due. One try each.";
+  if (pathname.startsWith("/lab"))
+    return "Audio Maths Lab. Hear numbers, fractions and percentages as sound, and work through sums step by step. Say help to hear what you can do.";
   return "VaaNi.";
 }

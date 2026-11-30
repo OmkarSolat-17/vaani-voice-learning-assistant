@@ -314,6 +314,78 @@ def main():
         print("ok  undo: a graded answer can be taken back; restarting asks first")
         ud.close()
 
+        # 10g. Audio Maths Lab: by voice bar, typed commands and keyboard alone
+        lb = browser.new_context()
+        lb.add_init_script("localStorage.setItem('vaani-settings', JSON.stringify({onboarded: true}))")
+        lp = lb.new_page()
+        lp.on("pageerror", lambda e: errors.append(str(e)))
+        lp.goto(BASE + "/")
+        tell(lp, "open maths lab")
+        expect(lp).to_have_url(BASE + "/lab")
+        expect(lp.get_by_role("heading", level=1, name="Audio Maths Lab")).to_be_focused()
+        reply = lp.get_by_test_id("lab-reply")
+
+        def lab(text):
+            lp.get_by_test_id("lab-input").fill(text)
+            lp.get_by_test_id("lab-input").press("Enter")
+
+        # number line: keyboard first (slider), then voice-style phrases
+        line = lp.get_by_role("slider", name="Number line")
+        line.focus()
+        line.press("ArrowRight")
+        line.press("ArrowRight")
+        expect(line).to_have_attribute("aria-valuenow", "2")
+        line.press("Enter")
+        expect(reply).to_have_text("At 2.")
+        lab("move five left")
+        expect(reply).to_have_text("5 steps left, to minus 3. 2 minus 5 is minus 3. You crossed zero.")
+        expect(line).to_have_attribute("aria-valuetext", "minus 3")
+        tell(lp, "move 10 right")  # the global bar routes lab phrases to the lab
+        expect(reply).to_contain_text("to 7.")
+        lab("where am I")
+        expect(reply).to_have_text("At 7.")
+
+        # fraction pizza
+        lab("fraction pizza")
+        expect(lp.get_by_test_id("lab-pizza")).to_be_visible()
+        lab("cut into eight, take two")
+        expect(reply).to_contain_text("2 eighths. In simplest form that's 1 quarter.")
+        lab("compare three over four and two over three")
+        expect(reply).to_contain_text("3 quarters is bigger")
+        lp.get_by_label("Slices").select_option("4")
+        expect(lp.get_by_test_id("pizza-value")).to_have_text("2 of 4 slices: 2 quarters")
+
+        # percentage bar
+        lab("percentage bar")
+        lab("75 percent")
+        expect(reply).to_contain_text("75 percent: three quarters of the way. You heard 3 ticks.")
+
+        # calculator: steps, why, and a sum from another activity switches to it
+        lab("fifteen percent of eight hundred")
+        expect(lp.get_by_test_id("lab-calc")).to_be_visible()
+        expect(reply).to_contain_text("15 percent of 800. 3 steps. Step 1 of 3:")
+        lab("why")
+        expect(reply).to_contain_text("Why: Percent means per hundred.")
+        lp.get_by_role("button", name="Next step").click()
+        lab("next step")
+        expect(reply).to_contain_text("That's the last step. 15 percent of 800 is 120.")
+        expect(lp.get_by_test_id("calc-steps").locator("li")).to_have_count(3)
+
+        # mental-maths tricks with a streak
+        lab("mental maths")
+        lp.get_by_role("button", name="2. Times 11").click()
+        for _ in range(3):
+            q = lp.get_by_test_id("drill-question").inner_text()
+            n = int(q.split()[2])
+            lab(str(n * 11))
+        expect(lp.get_by_test_id("streak")).to_contain_text("Streak: 3.")
+        lab("1")
+        expect(lp.get_by_test_id("streak")).to_contain_text("Streak: 0. Best: 3.")
+        lab("help")
+        expect(reply).to_contain_text("Mental maths tricks.")
+        print("ok  maths lab: number line by keys and voice, pizza, percent bar, calculator steps, trick streak")
+        lb.close()
+
         # 11. screen-reader mode: tutor output goes to the live region
         sr = browser.new_context()
         sr.add_init_script(

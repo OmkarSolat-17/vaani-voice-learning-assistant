@@ -6,6 +6,7 @@ import { usePathname } from "next/navigation";
 const NAV = [
   { href: "/", label: "Learn" },
   { href: "/revise", label: "Revise" },
+  { href: "/lab", label: "Maths Lab" },
   { href: "/progress", label: "Progress" },
   { href: "/settings", label: "Settings" },
 ];
@@ -25,7 +26,7 @@ export function SiteHeader() {
           <span className="sr-only"> — home</span>
         </Link>
         <nav aria-label="Main">
-          <ul className="flex gap-1">
+          <ul className="flex flex-wrap gap-1">
             {NAV.map((n) => (
               <li key={n.href}>
                 <Link

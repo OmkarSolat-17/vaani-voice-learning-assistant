@@ -16,7 +16,7 @@ from playwright.sync_api import sync_playwright
 BASE = sys.argv[1] if len(sys.argv) > 1 else "http://localhost:3000"
 AXE = (pathlib.Path(__file__).resolve().parent.parent / "node_modules/axe-core/axe.min.js").read_text()
 TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa", "best-practice"]
-PAGES = ["/", "/learn/math-percentages", "/progress", "/revise", "/settings"]
+PAGES = ["/", "/learn/math-percentages", "/progress", "/revise", "/settings", "/lab"]
 
 
 # Puts one "needs revision" concept into this browser's progress store.
@@ -113,6 +113,32 @@ def main():
             rpg.get_by_role("button", name="Warm up first", exact=False).click()
             rpg.get_by_test_id("warmup-prompt").wait_for()
             failures += scan(rpg, f"{theme:8} lesson (warm-up)")
+            # undo button + restart confirmation
+            rpg.goto(BASE + "/learn/math-fractions-decimals")
+            rpg.get_by_role("button", name="Start lesson").click()
+            for text in ("next", "next", "banana"):
+                box.fill(text)
+                box.press("Enter")
+            rpg.get_by_role("button", name="Undo answer").wait_for()
+            failures += scan(rpg, f"{theme:8} lesson (undo available)")
+            rpg.reload()
+            rpg.get_by_role("button", name="Start from the beginning").click()
+            rpg.get_by_test_id("restart-confirm").wait_for()
+            failures += scan(rpg, f"{theme:8} lesson (restart confirm)")
+            # Maths Lab: every activity in a used state
+            rpg.goto(BASE + "/lab")
+            lab = rpg.get_by_test_id("lab-input")
+            for text, ready in (
+                ("move 3 right", "number-line"),
+                ("compare 3/4 and 2/3", "pizza-value"),
+                ("percentage bar", "percent-play"),
+                ("45 times 12", "calc-steps"),
+                ("trick 2", "drill-question"),
+            ):
+                lab.fill(text)
+                lab.press("Enter")
+                rpg.get_by_test_id(ready).wait_for()
+                failures += scan(rpg, f"{theme:8} /lab ({text})")
             rc.close()
             ctx.close()
         browser.close()
