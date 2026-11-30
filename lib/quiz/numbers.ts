@@ -3,6 +3,8 @@
 // quarters", "zero point two five" or "4 is to 7" — all of which must match
 // the authored answers "25", "3/4", "0.25" and "4:7".
 
+import { indicToLatin } from "@/lib/i18n/indic";
+
 const UNITS: Record<string, number> = {
   zero: 0, one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9,
   ten: 10, eleven: 11, twelve: 12, thirteen: 13, fourteen: 14, fifteen: 15, sixteen: 16,
@@ -154,7 +156,8 @@ export function indianWords(n: number): string {
 
 /** Canonical form used for comparing answers. */
 export function normalizeAnswer(text: string): string {
-  let s = ` ${text.toLowerCase()} `;
+  // Hindi / Gujarati: native digits, number words and phrases -> English forms.
+  let s = ` ${indicToLatin(text).toLowerCase()} `;
   s = s.replace(/₹/g, " rupees ").replace(/%/g, " percent ");
   s = stripDigitCommas(s); // 1,200 -> 1200; Indian 1,50,000 -> 150000
   s = s.replace(/(\d)\s*([:/])\s*(\d)/g, "$1$2$3");

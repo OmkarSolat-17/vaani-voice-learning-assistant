@@ -174,13 +174,16 @@ export function SettingsForm() {
           </label>
           <select id="lang" className="field max-w-md" value={s.lang} onChange={(e) => set({ lang: e.target.value })}>
             {SUPPORTED_LANGS.map((l) => (
-              <option key={l.code} value={l.code}>
+              <option key={l.code} value={l.code} lang={l.code}>
                 {l.label}
                 {l.experimental ? " (experimental)" : ""}
               </option>
             ))}
           </select>
-          <p className="text-sm text-muted">Lessons are in English. Other languages affect voice recognition and speech only.</p>
+          <p className="text-sm text-muted">
+            Lessons are in English. With Hindi or Gujarati you can also say commands and answers in that language, like
+            &ldquo;aage&rdquo;, &ldquo;phir se bolo&rdquo;, &ldquo;samajh nahi aaya&rdquo; or &ldquo;pharithi&rdquo;.
+          </p>
         </div>
         <p>
           <button type="button" className="btn" onClick={preview}>

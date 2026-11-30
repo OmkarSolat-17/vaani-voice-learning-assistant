@@ -28,9 +28,15 @@ export type CommandKind =
   | "more"
   | "basics"
   | "warmup"
-  | "undo";
+  | "undo"
+  | "inHindi"
+  | "inGujarati"
+  | "inEnglish";
 
 export type Command = { kind: CommandKind } | { kind: "question"; text: string } | { kind: "answer"; text: string };
+
+import { INDIC_QUESTION, matchIndicCommand } from "@/lib/i18n/commandPhrases";
+import { normIndic } from "@/lib/i18n/indic";
 
 // Polite fillers stripped before matching ("VaaNi, please repeat that").
 const LEADING = /^(?:(?:hey|ok|okay|vaani|vani|please|so|um+|uh+|can you|could you|would you|will you|kindly)\s+)+/;
@@ -66,12 +72,14 @@ const PHRASES: [CommandKind, RegExp][] = [
 const WHILE_ANSWERING: ReadonlySet<CommandKind> = new Set([
   "repeat", "hint", "skip", "stop", "pause", "resume", "help", "slower", "faster", "example", "simplify",
   "back", "where", "readQuestion", "spell", "louder", "quieter", "basics", "warmup", "undo",
+  "inHindi", "inGujarati", "inEnglish",
 ]);
 
 export function cleanUtterance(transcript: string): string {
-  return transcript
-    .toLowerCase()
-    .replace(/[^a-z0-9'\s]/g, " ")
+  // Letters and marks of any script survive: hi-IN / gu-IN recognisers return
+  // Devanagari or Gujarati, and the old a-z filter erased every Hindi command.
+  return normIndic(transcript.toLowerCase())
+    .replace(/[^\p{L}\p{M}\p{N}'\s]/gu, " ")
     .replace(/\s+/g, " ")
     .trim()
     .replace(LEADING, "")
@@ -86,14 +94,15 @@ const QUESTION_START =
 export function isLikelyQuestion(transcript: string): boolean {
   const raw = transcript.trim();
   if (raw.endsWith("?")) return true;
-  return QUESTION_START.test(cleanUtterance(raw));
+  const t = cleanUtterance(raw);
+  return QUESTION_START.test(t) || INDIC_QUESTION.test(t);
 }
 
 export function matchCommand(transcript: string): CommandKind | null {
   const t = cleanUtterance(transcript);
   if (!t || t.split(" ").length > 8) return null;
   for (const [kind, re] of PHRASES) if (re.test(t)) return kind;
-  return null;
+  return matchIndicCommand(t);
 }
 
 /**
@@ -117,8 +126,10 @@ export function parseCommand(transcript: string, ctx: { answering?: boolean } = 
 export const COMMAND_HELP =
   "You can say: next, go back, repeat, read the question, where am I, simplify, give me an example, hint, spell it, more practice, undo, back to basics, quiz me, pause, resume, stop, slower, faster, louder or quieter. You can also ask any question about the lesson.";
 
-const YES = /^(?:yes|yeah|yep|yup|correct|right|that's right|that is right|haan|ha|han|ok|okay|sure|confirm)$/;
-const NO = /^(?:no|nope|nah|wrong|not right|that's wrong|that is wrong|nahi|nahin|na|incorrect)$/;
+const YES =
+  /^(?:yes|yeah|yep|yup|correct|right|that's right|that is right|haan|ha|han|haa|ji|ji haan|sahi|theek hai|ok|okay|sure|confirm|हां|जी|जी हां|सही|सही है|ठीक है|हा|હા|હાં|બરાબર|સાચું|haa barabar)$/;
+const NO =
+  /^(?:no|nope|nah|wrong|not right|that's wrong|that is wrong|nahi|nahin|na|galat|incorrect|नहीं|नही|ना|गलत|ના|નહીં|નહિ|ખોટું|khotu)$/;
 
 /** Answer to a yes/no confirmation ("I heard 2.5 — is that right?"). */
 export function parseConfirmation(transcript: string): "yes" | "no" | null {

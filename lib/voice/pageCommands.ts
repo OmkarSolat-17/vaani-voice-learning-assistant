@@ -1,4 +1,6 @@
 import { matchCommand } from "@/lib/tutor/commands";
+import { normIndic } from "@/lib/i18n/indic";
+import { termsToEnglish } from "@/lib/i18n/glossary";
 import { recommendNext, type LessonMeta, type ProgressLike } from "@/lib/learning/recommend";
 import { dueCards, revisionInvite, type ReviewSource } from "@/lib/learning/revision";
 
@@ -27,9 +29,8 @@ export type PageCommand =
   | { kind: "unknown"; text: string };
 
 const norm = (t: string) =>
-  t
-    .toLowerCase()
-    .replace(/[^a-z0-9\s]/g, " ")
+  normIndic(t.toLowerCase())
+    .replace(/[^\p{L}\p{M}\p{N}\s]/gu, " ")
     .replace(/\s+/g, " ")
     .trim();
 
@@ -68,6 +69,21 @@ export function matchLesson(text: string, catalog: LessonMeta[]): LessonMeta | n
   return best;
 }
 
+// Hindi and Gujarati put the verb last: "प्रतिशत खोलो", "percentage kholo", "ટકા ખોલો".
+const OPEN_LAST =
+  /^(.+?)\s+(?:kholo|khol do|sikhao|padhao|shuru karo|kholiye|kholo na|kholvo|sikhvado|kholi do|खोलो|खोल दो|सिखाओ|पढ़ाओ|पढाओ|शुरू करो|खोलिए|ખોલો|શીખવો|ભણાવો|શરૂ કરો)$/;
+
+// Hindi / Gujarati navigation phrases.
+const INDIC_NAV: [PageCommand["kind"], RegExp][] = [
+  ["continue", /^(?:aage padho|padhai shuru karo|padhai jaari rakho|shuru karo|aagal bhaniye|आगे पढ़ो|आगे पढो|पढ़ाई शुरू करो|पढाई शुरू करो|पढ़ाई जारी रखो|शुरू करो|આગળ ભણીએ|ભણવાનું શરૂ કરો|શરૂ કરો)$/],
+  ["progress", /^(?:meri pragati|main kaisa kar raha hoon|main kaisi kar rahi hoon|maari pragati|hu kevu karu chhu|मेरी प्रगति|प्रगति|मैं कैसा कर रहा हूं|मैं कैसी कर रही हूं|મારી પ્રગતિ|પ્રગતિ|હું કેવું કરું છું)$/],
+  ["revise", /^(?:duharao|duhrao|revision karo|punravartan|दोहराओ|दोहराना|रिवीजन|रिवीज़न करो|रिवीजन करो|પુનરાવર્તન|રિવિઝન|રિવિઝન કરો)$/],
+  ["home", /^(?:ghar|ghar jao|mukhya page|होम|घर|मुख्य पेज|होम पेज|હોમ|મુખ્ય પાનું|હોમ પેજ)$/],
+  ["settings", /^(?:setting|settings kholo|सेटिंग|सेटिंग्स|सेटिंग खोलो|સેટિંગ|સેટિંગ્સ)$/],
+  ["lessons", /^(?:kaun se paath hain|saare paath|paath suchi|kya padh sakte hain|कौन से पाठ हैं|सारे पाठ|पाठ सूची|कौन कौन से पाठ हैं|કયા પાઠ છે|બધા પાઠ|પાઠ સૂચિ)$/],
+  ["lab", /^(?:ganit lab|maths lab kholo|गणित लैब|मैथ्स लैब|लैब खोलो|ગણિત લેબ|લેબ ખોલો)$/],
+];
+
 const OPEN = /^(?:please )?(?:open|start|begin|go to|take me to|learn|teach me|study|i want to (?:learn|study)|let s (?:learn|do|study))\s+(.+)$/;
 
 export function parsePageCommand(input: string, catalog: LessonMeta[]): PageCommand {
@@ -87,6 +103,8 @@ export function parsePageCommand(input: string, catalog: LessonMeta[]): PageComm
   if (/^(?:(?:list|read|what are) (?:the |all )?(?:lessons|topics)|which lessons|what can i learn|lessons)$/.test(t))
     return { kind: "lessons" };
 
+  for (const [kind, re] of INDIC_NAV) if (re.test(t)) return { kind } as PageCommand;
+
   const cmd = matchCommand(t);
   switch (cmd) {
     case "where":
@@ -100,9 +118,9 @@ export function parsePageCommand(input: string, catalog: LessonMeta[]): PageComm
       return { kind: cmd };
   }
 
-  const open = OPEN.exec(t);
+  const open = OPEN.exec(t) ?? OPEN_LAST.exec(t);
   const topic = open ? open[1] : t;
-  const lesson = matchLesson(topic, catalog);
+  const lesson = matchLesson(topic, catalog) ?? matchLesson(termsToEnglish(topic), catalog);
   if (lesson) return { kind: "open", lessonId: lesson.id };
   if (open) return { kind: "openUnknown", text: open[1] };
   return { kind: "unknown", text: input };

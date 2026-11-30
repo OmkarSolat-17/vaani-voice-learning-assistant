@@ -63,7 +63,8 @@ export const SUPPORTED_LANGS: { code: string; label: string; experimental?: bool
   { code: "en-IN", label: "English (India)" },
   { code: "en-US", label: "English (US)" },
   { code: "en-GB", label: "English (UK)" },
-  { code: "hi-IN", label: "Hindi — experimental (lessons are in English)", experimental: true },
+  { code: "hi-IN", label: "हिन्दी / Hinglish — speak in Hindi", experimental: true },
+  { code: "gu-IN", label: "ગુજરાતી — speak in Gujarati", experimental: true },
 ];
 
 export const RATE_MIN = 0.6;
