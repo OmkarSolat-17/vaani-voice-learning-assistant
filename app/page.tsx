@@ -3,6 +3,7 @@ import { listLessons } from "@/lib/lessons/loader";
 import { toLessonMeta } from "@/lib/learning/recommend";
 import { ContinueLearning } from "@/components/Home/ContinueLearning";
 import { AudioTour } from "@/components/Onboarding/AudioTour";
+import { RevisionCard } from "@/components/Home/RevisionCard";
 import { strings } from "@/lib/i18n/strings";
 
 export default function Home() {
@@ -21,6 +22,8 @@ export default function Home() {
       <AudioTour />
 
       <ContinueLearning catalog={catalog} />
+
+      <RevisionCard catalog={catalog} />
 
       <section aria-labelledby="lessons-heading" className="flex flex-col gap-3">
         <h2 id="lessons-heading" className="text-2xl font-semibold">

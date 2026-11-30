@@ -226,6 +226,9 @@ export function useLearningSession(lesson: Lesson, catalog: LessonMeta[]) {
 
   // ---------- persistence ----------
 
+  // The revision schedule belongs to the revision queue; lesson saves keep it.
+  const reviewRef = useRef<LessonProgressV2["review"]>(undefined);
+
   const buildRecord = useCallback(
     (st: SessionState): LessonProgressV2 => ({
       ...newProgress(lesson.id, getStudentId(), st.startedAt),
@@ -237,6 +240,7 @@ export function useLearningSession(lesson: Lesson, catalog: LessonMeta[]) {
       concepts: st.concepts,
       quizScores: st.quizScores,
       asked: st.asked,
+      review: reviewRef.current,
       startedAt: st.startedAt,
       lastVisited: new Date().toISOString(),
     }),
@@ -252,6 +256,7 @@ export function useLearningSession(lesson: Lesson, catalog: LessonMeta[]) {
       .then((raw) => {
         if (!alive) return;
         const rec = raw ? migrateProgress(raw, lesson) : null;
+        reviewRef.current = rec?.review;
         setSaved(rec);
         if (rec) update((p) => ({ ...p, concepts: rec.concepts }));
       })

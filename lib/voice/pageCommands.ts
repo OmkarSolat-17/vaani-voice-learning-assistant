@@ -1,5 +1,6 @@
 import { matchCommand } from "@/lib/tutor/commands";
 import { recommendNext, type LessonMeta, type ProgressLike } from "@/lib/learning/recommend";
+import { dueCards, revisionInvite, type ReviewSource } from "@/lib/learning/revision";
 
 // Voice outside lessons: a blind student should be able to move around the
 // whole app by speaking — "open percentages", "continue", "how am I doing",
@@ -13,6 +14,7 @@ export type PageCommand =
   | { kind: "settings" }
   | { kind: "home" }
   | { kind: "lessons" }
+  | { kind: "revise" }
   | { kind: "where" }
   | { kind: "help" }
   | { kind: "stop" }
@@ -76,6 +78,8 @@ export function parsePageCommand(input: string, catalog: LessonMeta[]): PageComm
   if (/^(?:how am i doing|how did i do|my progress|(?:open |show |show me |go to )?(?:my )?progress(?: page)?|my report|my score)$/.test(t))
     return { kind: "progress" };
   if (/^(?:(?:open |go to |show )?settings|change settings)$/.test(t)) return { kind: "settings" };
+  if (/^(?:revise|revision|(?:start |do |daily |my )?revision|revise (?:now|today)|quick revision)$/.test(t))
+    return { kind: "revise" };
   if (/^(?:(?:go )?home|(?:go to )?(?:the )?home page|main page|go back home)$/.test(t)) return { kind: "home" };
   if (/^(?:(?:list|read|what are) (?:the |all )?(?:lessons|topics)|which lessons|what can i learn|lessons)$/.test(t))
     return { kind: "lessons" };
@@ -108,7 +112,7 @@ export function lessonsList(catalog: LessonMeta[]): string {
 }
 
 /** Spoken answer to "how am I doing?" — counts, what needs revision, and what next. */
-export function progressSummary(catalog: LessonMeta[], rows: ProgressLike[]): string {
+export function progressSummary(catalog: LessonMeta[], rows: (ProgressLike & ReviewSource)[], nowIso?: string): string {
   const byId = new Map(rows.map((r) => [r.lessonId, r]));
   const totalConcepts = catalog.reduce((n, l) => n + l.concepts.length, 0);
   let mastered = 0;
@@ -130,11 +134,15 @@ export function progressSummary(catalog: LessonMeta[], rows: ProgressLike[]): st
     `You have finished ${finished} of ${catalog.length} lessons and mastered ${mastered} of ${totalConcepts} ideas.`,
   ];
   if (weak.length) parts.push(`Needs revision: ${weak.slice(0, 3).join("; ")}.`);
+  if (nowIso) {
+    const due = dueCards(catalog, rows, nowIso).length;
+    if (due) parts.push(`${revisionInvite(due)} Say revision to start.`);
+  }
   return parts.join(" ") + next;
 }
 
 export const PAGE_HELP =
-  "You can say: continue, open and a lesson name like open percentages, list lessons, how am I doing, settings, home, where am I, louder, quieter, slower, or faster.";
+  "You can say: continue, revision, open and a lesson name like open percentages, list lessons, how am I doing, settings, home, where am I, louder, quieter, slower, or faster.";
 
 /** Spoken orientation for non-lesson pages. */
 export function pageOrientation(pathname: string): string {
@@ -144,5 +152,6 @@ export function pageOrientation(pathname: string): string {
   if (pathname.startsWith("/settings"))
     return "Settings page. Voice, speed, volume, screen-reader mode, sounds, shortcuts and display. Changes save on this device.";
   if (pathname.startsWith("/learn/")) return "Lesson page.";
+  if (pathname.startsWith("/revise")) return "Daily revision page. A few quick questions on ideas that are due. One try each.";
   return "VaaNi.";
 }

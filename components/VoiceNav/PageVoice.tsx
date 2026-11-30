@@ -10,6 +10,7 @@ import { useShortcuts } from "@/lib/a11y/useShortcuts";
 import { ariaShortcut, shortcutLabel } from "@/lib/a11y/shortcuts";
 import { recommendNext, type LessonMeta } from "@/lib/learning/recommend";
 import { getProgressRepository, getStudentId } from "@/lib/progress/store";
+import { dueCards, revisionInvite } from "@/lib/learning/revision";
 import { PAGE_HELP, lessonsList, pageOrientation, parsePageCommand, progressSummary } from "@/lib/voice/pageCommands";
 
 const ACTION_WORD = { continue: "Continuing", start: "Starting", revise: "Revising", review: "Reviewing", done: "Reviewing" };
@@ -72,7 +73,7 @@ export function PageVoice({ catalog }: { catalog: LessonMeta[] }) {
         }
         case "progress":
           if (!pathname.startsWith("/progress")) router.push("/progress");
-          return say(progressSummary(catalog, await progressRows()));
+          return say(progressSummary(catalog, await progressRows(), new Date().toISOString()));
         case "settings":
           router.push("/settings");
           return say(pageOrientation("/settings"));
@@ -81,6 +82,11 @@ export function PageVoice({ catalog }: { catalog: LessonMeta[] }) {
           return say(pageOrientation("/"));
         case "lessons":
           return say(lessonsList(catalog));
+        case "revise": {
+          const due = dueCards(catalog, await progressRows(), new Date().toISOString()).length;
+          router.push("/revise");
+          return say(due ? `${revisionInvite(due)} Press Start revision.` : "No revision due today. Well done!");
+        }
         case "where":
           return say(pageOrientation(pathname));
         case "help":

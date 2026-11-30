@@ -1,5 +1,6 @@
 "use client";
 
+import { allCards, dueCards, isFading, nextDue, revisionInvite } from "@/lib/learning/revision";
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useAnnouncer } from "@/components/AccessibleUI/Announcer";
@@ -15,13 +16,35 @@ export function ProgressDashboard({ catalog }: { catalog: LessonMeta[] }) {
   const [items, setItems] = useState<LessonProgress[] | null>(null);
   const [persistent, setPersistent] = useState(true);
   const [confirming, setConfirming] = useState(false);
+  // Revision state is computed when data loads (never read the clock in render).
+  const [revision, setRevision] = useState<{ due: number; dueKeys: string[]; fading: string[]; next: string | null }>({
+    due: 0,
+    dueKeys: [],
+    fading: [],
+    next: null,
+  });
   const headingRef = useRef<HTMLHeadingElement>(null);
 
   const load = useCallback(() => {
     const repo = getProgressRepository();
     repo
       .list(getStudentId())
-      .then((rows) => setItems(rows.filter((r) => catalog.some((l) => l.id === r.lessonId))))
+      .then((all) => {
+        const rows = all.filter((r) => catalog.some((l) => l.id === r.lessonId));
+        setItems(rows);
+        const now = new Date().toISOString();
+        const cards = allCards(catalog, rows, now);
+        const key = (c: { lessonId: string; conceptId: string }) => `${c.lessonId}/${c.conceptId}`;
+        const due = dueCards(catalog, rows, now, 99);
+        setRevision({
+          due: due.length,
+          dueKeys: due.map(key),
+          fading: cards
+            .filter((c) => isFading(c, rows.find((r) => r.lessonId === c.lessonId)?.concepts[c.conceptId]?.status === "mastered", now))
+            .map(key),
+          next: nextDue(catalog, rows, now),
+        });
+      })
       .catch(() => setItems([]))
       .finally(() => setPersistent(repo.persistent));
   }, [catalog]);
@@ -104,6 +127,14 @@ export function ProgressDashboard({ catalog }: { catalog: LessonMeta[] }) {
             <h2 id="revise-heading" className="text-xl font-semibold">
               To revise
             </h2>
+            <p className="mt-2" data-testid="revision-status">
+              {revisionInvite(revision.due)}{" "}
+              {revision.due > 0 ? (
+                <Link href="/revise" className="link">
+                  Start revision
+                </Link>
+              ) : null}
+            </p>
             {revise.length === 0 ? (
               <p className="mt-2">Nothing needs revision right now. Well done!</p>
             ) : (
@@ -142,6 +173,11 @@ export function ProgressDashboard({ catalog }: { catalog: LessonMeta[] }) {
                       <li key={c.id}>
                         <span className="font-semibold">{c.title}</span> —{" "}
                         {cm.attempts === 0 ? "Not started yet." : describeMastery(cm)}
+                        {revision.fading.includes(`${l.id}/${c.id}`)
+                          ? " Fading: not revised for a while, revise soon."
+                          : revision.dueKeys.includes(`${l.id}/${c.id}`)
+                            ? " Revision due."
+                            : ""}
                       </li>
                     );
                   })}

@@ -45,3 +45,7 @@ next-env.d.ts
 # OS-specific lockfile (regenerate per platform to avoid the npm optional-dep bug)
 package-lock.json
 tsconfig.tsbuildinfo
+
+# Python
+__pycache__/
+*.pyc

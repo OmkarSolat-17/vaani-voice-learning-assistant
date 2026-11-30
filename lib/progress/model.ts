@@ -1,6 +1,7 @@
 import type { Lesson } from "@/lib/lessons/types";
 import { sanitizeStep, startFlow, type LessonStep } from "@/lib/learning/flow";
 import { applyAttempt, emptyMastery, type ConceptMastery, type MasteryMap } from "@/lib/learning/mastery";
+import { sanitizeReview, type ReviewMap } from "@/lib/learning/revision";
 
 // Progress record v2: everything needed to resume the exact lesson position
 // and concept after a refresh, plus per-concept mastery.
@@ -18,6 +19,8 @@ export interface LessonProgressV2 {
   quizScores: { questionId: string; correct: boolean }[];
   /** Question ids already asked in the current run (avoid repeats on resume). */
   asked: string[];
+  /** Spaced-revision (Leitner) schedule per concept. Optional: older records have none. */
+  review?: ReviewMap;
   startedAt: string;
   lastVisited: string;
   updatedAt: string;
@@ -109,6 +112,7 @@ export function migrateProgress(raw: unknown, lesson?: Lesson): LessonProgressV2
       concepts: sanitizeMastery(r.concepts),
       quizScores: scoresOf(r.quizScores),
       asked: strArr(r.asked),
+      review: sanitizeReview(r.review),
       startedAt: typeof r.startedAt === "string" ? r.startedAt : now,
       lastVisited: typeof r.lastVisited === "string" ? r.lastVisited : now,
       updatedAt: typeof r.updatedAt === "string" ? r.updatedAt : now,

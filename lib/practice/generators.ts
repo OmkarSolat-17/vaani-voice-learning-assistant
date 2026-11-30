@@ -309,7 +309,10 @@ export const TEMPLATES: Template[] = [
     lessonId: RATIO,
     conceptId: "ratio-meaning",
     make(r) {
+      // Both counts at least 2, so the plural nouns are always right.
       let [a, b] = coprimePair(r, 11);
+      if (a === 1) a = b === 2 ? 3 : 2;
+      if (a === b || gcd(a, b) !== 1) [a, b] = [2, 3];
       if (r.next() < 0.5) [a, b] = [b, a];
       const [x, y] = r.pick([
         ["boys", "girls"],

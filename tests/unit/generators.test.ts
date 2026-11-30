@@ -99,3 +99,14 @@ describe("generateForMisconception", () => {
     expect(generateQuestion("math-percentages", "nope", 1)).toBeNull();
   });
 });
+
+describe("spoken grammar", () => {
+  it("never says '1' before a plural noun (e.g. '1 mangoes')", () => {
+    for (const t of TEMPLATES) {
+      for (let seed = 1; seed <= 300; seed++) {
+        const p = buildQuestion(t, seed).prompt;
+        expect(p, `${t.id} seed ${seed}`).not.toMatch(/(?<![\d.])1 (?!of\b|out\b|to\b|is\b|and\b|part\b|whole\b)[a-z]+s\b/);
+      }
+    }
+  });
+});

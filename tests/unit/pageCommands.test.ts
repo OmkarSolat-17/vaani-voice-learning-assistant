@@ -26,6 +26,9 @@ describe("parsePageCommand", () => {
     ["how am I doing", "progress"],
     ["show my progress", "progress"],
     ["settings", "settings"],
+    ["revision", "revise"],
+    ["start revision", "revise"],
+    ["revise", "revise"],
     ["go home", "home"],
     ["list lessons", "lessons"],
     ["what can I learn", "lessons"],
@@ -68,13 +71,15 @@ describe("progressSummary", () => {
         lastVisited: "2026-11-30T10:00:00Z",
         concepts: {
           [a.id]: { ...emptyMastery(a.id), status: "mastered" as const },
-          [b.id]: { ...emptyMastery(b.id), status: "needs-revision" as const },
+          [b.id]: { ...emptyMastery(b.id), attempts: 2, status: "needs-revision" as const },
         },
       },
     ];
     const s = progressSummary(catalog, rows);
     expect(s).toMatch(/finished 1 of 4 lessons and mastered 1 of 15 ideas/);
     expect(s).toMatch(/Needs revision: Percent as a fraction and a decimal in Understanding Percentages/);
+    expect(s).not.toMatch(/Say revision/);
+    expect(progressSummary(catalog, rows, "2026-11-30T12:00:00Z")).toMatch(/You have 1 quick revision question today.*Say revision to start\./);
   });
 });
 
@@ -86,5 +91,6 @@ describe("speech helpers", () => {
     expect(pageOrientation("/")).toMatch(/^Home page/);
     expect(pageOrientation("/progress")).toMatch(/^Progress page/);
     expect(pageOrientation("/settings")).toMatch(/^Settings page/);
+    expect(pageOrientation("/revise")).toMatch(/^Daily revision page/);
   });
 });

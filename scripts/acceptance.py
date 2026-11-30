@@ -153,6 +153,51 @@ def main():
         expect(page.get_by_role("heading", level=1)).to_have_text("Ratio and Proportion")
         print("ok  voice bar: 'continue' and 'open ratios' open lessons from any page")
 
+        # 10b. spaced revision: a concept that needs revision is due today
+        rv = browser.new_context()
+        rv.add_init_script(
+            "localStorage.setItem('vaani-student-id','student-rev');"
+            "localStorage.setItem('vaani-settings', JSON.stringify({onboarded: true}));"
+        )
+        rp = rv.new_page()
+        rp.on("pageerror", lambda e: errors.append(str(e)))
+        rp.goto(BASE + "/settings")
+        rp.evaluate(
+            """() => new Promise((res, rej) => {
+              const r = indexedDB.open('vaani', 1);
+              r.onupgradeneeded = () => r.result.createObjectStore('progress', { keyPath: ['lessonId', 'studentId'] });
+              r.onsuccess = () => {
+                const t = r.result.transaction('progress', 'readwrite');
+                const now = new Date().toISOString();
+                t.objectStore('progress').put({ version: 2, lessonId: 'math-percentages', studentId: 'student-rev',
+                  position: { kind: 'welcome' }, completed: false, completedSections: [], quizScores: [], asked: [],
+                  concepts: { meaning: { conceptId: 'meaning', attempts: 2, correct: 0, streak: 0, wrongStreak: 2,
+                    score: 20, hintsUsed: 0, misconceptions: [], status: 'needs-revision', lastAttemptAt: now } },
+                  startedAt: now, lastVisited: now, updatedAt: now });
+                t.oncomplete = () => res(true); t.onerror = () => rej(t.error);
+              };
+              r.onerror = () => rej(r.error);
+            })"""
+        )
+        rp.goto(BASE + "/")
+        expect(rp.get_by_test_id("revision-card")).to_contain_text("1 quick revision question today")
+        tell(rp, "revision")
+        expect(rp.get_by_test_id("revision-ready")).to_contain_text("What percent means")
+        rp.get_by_role("button", name="Start revision").click()
+        expect(rp.get_by_role("heading", name="Question 1 of 1", exact=False)).to_be_focused()
+        expect(rp.get_by_test_id("revision-prompt")).not_to_be_empty()
+        say(rp, "where am I")
+        expect(transcript(rp)).to_contain_text("Revision, question 1 of 1")
+        say(rp, "skip")
+        expect(rp.get_by_role("heading", name="Revision done: 0 of 1 right")).to_be_focused()
+        expect(rp.get_by_test_id("revision-done")).to_contain_text("next revision is tomorrow")
+        rp.reload()
+        expect(rp.get_by_test_id("revision-empty")).to_contain_text("No revision due today")
+        rp.goto(BASE + "/progress")
+        expect(rp.get_by_test_id("revision-status")).to_contain_text("No revision due today")
+        print("ok  revision: due concept invited on home, asked fresh, rescheduled for tomorrow")
+        rv.close()
+
         # 11. screen-reader mode: tutor output goes to the live region
         sr = browser.new_context()
         sr.add_init_script(

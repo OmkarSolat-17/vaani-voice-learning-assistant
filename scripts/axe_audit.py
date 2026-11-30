@@ -16,7 +16,25 @@ from playwright.sync_api import sync_playwright
 BASE = sys.argv[1] if len(sys.argv) > 1 else "http://localhost:3000"
 AXE = (pathlib.Path(__file__).resolve().parent.parent / "node_modules/axe-core/axe.min.js").read_text()
 TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa", "best-practice"]
-PAGES = ["/", "/learn/math-percentages", "/progress", "/settings"]
+PAGES = ["/", "/learn/math-percentages", "/progress", "/revise", "/settings"]
+
+
+# Puts one "needs revision" concept into this browser's progress store.
+SEED_DUE = """() => new Promise((res, rej) => {
+  const sid = localStorage.getItem('vaani-student-id');
+  const r = indexedDB.open('vaani', 1);
+  r.onsuccess = () => {
+    const t = r.result.transaction('progress', 'readwrite');
+    const now = new Date().toISOString();
+    t.objectStore('progress').put({ version: 2, lessonId: 'math-ratio-proportion', studentId: sid,
+      position: { kind: 'welcome' }, completed: false, completedSections: [], quizScores: [], asked: [],
+      concepts: { 'ratio-meaning': { conceptId: 'ratio-meaning', attempts: 2, correct: 0, streak: 0, wrongStreak: 2,
+        score: 20, hintsUsed: 0, misconceptions: [], status: 'needs-revision', lastAttemptAt: now } },
+      startedAt: now, lastVisited: now, updatedAt: now });
+    t.oncomplete = () => res(true); t.onerror = () => rej(t.error);
+  };
+  r.onerror = () => rej(r.error);
+})"""
 
 
 def scan(page, label):
@@ -60,6 +78,20 @@ def main():
             page.goto(BASE + "/progress")
             page.get_by_test_id("progress-overview").wait_for()
             failures += scan(page, f"{theme:8} /progress (with data)")
+            # revision session: seed one due concept, then scan each state
+            page.evaluate(SEED_DUE)
+            page.goto(BASE + "/")
+            page.get_by_test_id("revision-card").wait_for()
+            failures += scan(page, f"{theme:8} / (revision due)")
+            page.goto(BASE + "/revise")
+            page.get_by_role("button", name="Start revision").click()
+            page.get_by_test_id("revision-prompt").wait_for()
+            failures += scan(page, f"{theme:8} /revise (question)")
+            box = page.get_by_test_id("answer-input")
+            box.fill("skip")
+            box.press("Enter")
+            page.get_by_test_id("revision-done").wait_for()
+            failures += scan(page, f"{theme:8} /revise (done)")
             ctx.close()
         browser.close()
     if failures:
