@@ -252,3 +252,43 @@ Not done, and why:
 State after this batch: 1178 unit tests, 32/32 acceptance checks, axe 0 violations in
 102 scans in all three themes; JS budget 213–235 KB of 260 on 11 pages; low-end check
 6.2 s first visit, 0.6 s repeat.
+
+## 12. Interface redesign (Phase 9)
+
+Judges and students see the screen before they hear the voice, and the old interface was a
+narrow column of plain cards, a small "Ready" dot and a grid of 11 identical buttons. The
+redesign follows the mockup the team chose (`design/vaani-lesson-mockup.png`) and keeps every
+accessibility guarantee. Screenshots: `design/before/` and `design/after/`.
+
+| Before | After |
+| --- | --- |
+| Light theme by default, single narrow column | Night theme by default (indigo, teal and saffron); lesson and home use a wide two-column layout |
+| Voice state was a small dot and one word | A CSS voice orb with rings: speaking, listening (saffron), thinking (spinning), paused (grey), plus a written label and the words heard |
+| Transcript was a plain list | Chat bubbles (student right, VaaNi left) in a sticky sidebar; it scrolls inside its box, not the page |
+| Mastery was text only | Mastery panel with an icon per state (not started, learning, mastered) and the written status |
+| 11 identical buttons | Pill buttons; Next is the gradient primary; Repeat and Explain simply teal, Hint and Example saffron; the microphone is a large saffron Speak button |
+| Home: text heading and 7 identical cards | Hero with the orb, "at a glance" chips, lesson tiles with a symbol, and four "how it works" cards |
+
+How it was checked:
+
+- axe-core, 102 scans in all three themes: 0 violations (this caught nothing new, because the
+  palette was chosen against the contrast rules first).
+- 32/32 acceptance checks and 1178 unit tests unchanged; the settings test now expects the
+  night theme by default.
+- JS budget: 213–235 KB of 260 on 11 pages, the same as before (the design is CSS and SVG).
+- Low-end check: first visit 7.4 s (was 6.2 s; limit 15 s), repeat 0.7 s. The bigger
+  stylesheet and the glow backgrounds cost about a second on a throttled first load.
+
+Problems found while checking, fixed before commit:
+
+- The light theme showed dark colours: the night theme rules came later in the stylesheet
+  and won. The night theme now comes first.
+- Each new transcript line scrolled the whole page (and the sticky header covered the lesson
+  title). It now scrolls only the conversation box.
+- The progress bar track and the "Explain in" heading were hard to see; both fixed.
+- In high contrast the transcript bubbles had no edges; they now have white borders.
+
+Not done, and why:
+
+- The design has not been tried with students yet. Low-vision students may prefer the light
+  theme; the pilot should ask.

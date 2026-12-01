@@ -44,8 +44,20 @@ not be reached by keyboard — which was fixed (`scrollable-region-focusable`).
   screen reader instead of being lost.
 - **Storage blocked** (private mode): warning that progress will not be kept; the
   lesson still works.
-- **Themes and text size**: light, dark, high contrast (black/yellow); normal, large,
-  extra large. Applied before first paint so there is no flash.
+- **Themes and text size**: night (default; dark indigo, easier for students with light
+  sensitivity), light, high contrast (black/yellow); normal, large, extra large. Applied
+  before first paint so there is no flash.
+- **Voice orb is decorative**: the orb and its rings are `aria-hidden`; the state is a
+  written label ("Speaking", "Listening", "Thinking", "Paused"), and every spoken line still
+  reaches the screen reader through the existing live region. The orb moves only while VaaNi
+  is speaking or listening (so nothing moves for more than a few seconds on its own, WCAG
+  2.2.2) and is still under `prefers-reduced-motion`. In high contrast it is a plain yellow
+  ring.
+- **Colour is never the only signal**: lesson controls are colour coded (teal = hear it
+  again, saffron = more help), but each keeps its text label; mastery uses a different icon
+  per state (empty circle, dashed circle, tick) plus the written status.
+- **Sticky header does not hide focus**: `scroll-padding-top` keeps a focused item below
+  the header (WCAG 2.4.11).
 - **Touch targets** at least 44×44 px (WCAG 2.5.8).
 - **Modes always announce themselves**: the refresher, the warm-up and daily revision each
   move focus to their own heading ("Refresher: What a fraction means", "Warm-up: question

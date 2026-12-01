@@ -181,7 +181,11 @@ Verified by running it — not by the presence of files. Details in
   reminder after 25 minutes.
 - Every spoken line is also shown as text; every voice action has a button and a typed
   equivalent; nothing auto-plays until the student presses Start, and Esc always stops.
-- Light, dark and high-contrast themes; three text sizes; reduced-motion support.
+- **Designed to impress, built to be heard**: a night theme (indigo with teal and saffron)
+  by default, with a voice orb that shows when VaaNi is speaking, listening or thinking, a
+  chat-style transcript and a mastery panel. Light and high-contrast (black/yellow) themes
+  are one setting away; three text sizes; animations stop under reduced motion. The look is
+  pure CSS and SVG, so no extra JavaScript: every page stays under the 260 KB budget.
 - **Indian languages** (experimental): say commands and answers in Hindi, Hinglish or
   Gujarati, and *Hindi mein samjhao* to hear the lesson explained in Hindi, with the
   English term kept: "प्रतिशत (percent)". Numbers work the Indian way: *two lakh fifty
