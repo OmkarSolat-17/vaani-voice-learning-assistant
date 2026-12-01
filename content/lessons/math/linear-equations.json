@@ -151,7 +151,7 @@
       "id": "m-same-unknown",
       "conceptId": "word-problems",
       "description": "Uses x for both numbers when one is more than the other.",
-      "remediation": "If one number is 1 more than the other, call them x and x plus 1. They cannot both be x, or the answer comes out as a half."
+      "remediation": "If one number is 1 more than the other, call them x and x plus 1. They cannot both be x. For two numbers that add up to 25, that gives 2 x equals 25. Then x would be 12 and a half, which is not a whole number."
     }
   ],
   "faq": [

@@ -65,8 +65,8 @@
       "id": "meaning",
       "conceptId": "rational-meaning",
       "title": "What is a rational number?",
-      "narration": "A rational number is any number we can write as one whole number over another, as long as the bottom number is not zero. 3 over 4 is rational. So is minus 2 over 5. Every integer is rational too, because 7 is the same as 7 over 1. Even 0 is rational, because 0 over 5 is 0. The bottom number can never be zero, because nothing can be shared into zero equal parts.",
-      "simpler": "A rational number is a fraction made of whole numbers. It can be positive or negative. The bottom number is never zero.",
+      "narration": "A rational number is any number we can write as one integer over another, as long as the bottom number is not zero. Integers are the whole numbers and their negatives, like 3, 0 and minus 2. 3 over 4 is rational. So is minus 2 over 5. Every integer is rational too, because 7 is the same as 7 over 1. Even 0 is rational, because 0 over 5 is 0. The bottom number can never be zero, because nothing can be shared into zero equal parts.",
+      "simpler": "A rational number is a fraction made of integers, so the top can be negative. It can be positive or negative. The bottom number is never zero.",
       "examples": [
         "Minus 3 over 4 means three quarters below zero.",
         "The integer minus 6 is the rational number minus 6 over 1."
@@ -182,7 +182,7 @@
         "same",
         "rational"
       ],
-      "answer": "Yes. Every fraction made of whole numbers is rational. Rational numbers also include negative fractions and all the integers, like minus 4, which is minus 4 over 1."
+      "answer": "Yes. Every fraction is rational. Rational numbers also include negative fractions and all the integers, like minus 4, which is minus 4 over 1."
     },
     {
       "id": "why-not-zero",
@@ -476,7 +476,7 @@
     {
       "id": "rn-q4",
       "conceptId": "multiply-divide",
-      "prompt": "What is minus 2 over 3 times minus 9?",
+      "prompt": "What is minus 2 over 3, times minus 9?",
       "expected": "6",
       "type": "numeric",
       "hints": [

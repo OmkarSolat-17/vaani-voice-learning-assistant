@@ -440,7 +440,7 @@
       "hints": [
         "Fewer pieces means bigger pieces."
       ],
-      "explanation": "One quarter is bigger, because 4 pieces are bigger than 8 pieces.",
+      "explanation": "One quarter is bigger. Cutting into 4 equal pieces gives bigger pieces than cutting into 8.",
       "misconceptionAnswers": [
         {
           "answer": "1/8",
