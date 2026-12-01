@@ -146,6 +146,11 @@ export function LearnClient({
           {lesson.subject} · Class {lesson.classLevel} · about {lesson.estimatedMinutes} minutes
         </p>
         <h1 className="text-3xl font-bold">{lesson.topic}</h1>
+        <p className="text-sm" data-testid="review-status">
+          {lesson.review
+            ? `Reviewed by ${lesson.review.reviewer} (${lesson.review.role}) on ${lesson.review.date}.`
+            : "Draft lesson: not yet reviewed by a teacher."}
+        </p>
       </header>
 
       {!session.persistent ? (

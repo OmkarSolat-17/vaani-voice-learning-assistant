@@ -545,6 +545,7 @@ def main():
 
         # 10m. Share with a teacher (opt-in file), and the teacher view (nothing uploaded)
         exp_.goto(BASE + "/learn/math-rational-numbers")
+        expect(exp_.get_by_test_id("review-status")).to_have_text("Draft lesson: not yet reviewed by a teacher.")
         exp_.get_by_role("button", name="Start lesson").click()
         expect(transcript(exp_)).to_contain_text("Welcome to Rational Numbers")
         exp_.goto(BASE + "/progress")
