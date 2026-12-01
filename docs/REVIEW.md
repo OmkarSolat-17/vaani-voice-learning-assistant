@@ -80,9 +80,17 @@ translation should be a native speaker of that language.
 
 ## What students see
 
-The lesson page (under the title) and `/author` show "not yet reviewed by a teacher"
-or "Reviewed by <name> (<role>) on <date>". The status is never set automatically: the scripts that
-wrote the draft lessons cannot mark them reviewed.
+The lesson page (under the title), the home page and `/author` show one of three states:
+
+| State | Record | Wording |
+| --- | --- | --- |
+| Draft | none | "Draft lesson: not yet reviewed by a teacher." |
+| Checked by the authors | `authorCheck`, from `lesson:selfcheck` ([AUTHORING.md](AUTHORING.md) section 7) | "Checked by the VaaNi team on <date> … Not yet reviewed by a teacher." |
+| Reviewed | `review`, from `lesson:review` | "Reviewed by <name> (<role>) on <date>." |
+
+The status is never set automatically: the scripts that wrote the draft lessons cannot
+mark them reviewed, and an author check never counts as a review. All seven lessons are
+currently "checked by the authors".
 
 ## Honest limits
 

@@ -110,7 +110,35 @@ Hindi lessons use Devanagari and spell out symbols as in English: no %, ₹, `3/
 Machine checks cannot judge the language itself. Every translation needs a native
 speaker's review (see `docs/LANGUAGES.md`).
 
-## 7. Then ask a teacher
+## 7. Check it yourself, and record it
+
+Machine checks find symbols, long sentences and ungradable answers. They cannot tell if
+an explanation is wrong or confusing. Before asking a teacher, one of the authors should:
+
+1. Work out every answer again by hand: checks, practice, quiz, and every example.
+2. Read every spoken line, hint and explanation, asking "would this make sense if I only
+   heard it?" Watch for phrases that can be heard two ways, such as "minus 2 over 3 times
+   minus 9". A comma makes the voice pause: "minus 2 over 3, times minus 9".
+3. Check the words match the textbook. For example, NCERT defines a rational number as one
+   *integer* over another; in Indian textbooks "whole numbers" means 0, 1, 2 … only.
+4. Fix what you find, run `lesson:check` again (it must show 0 errors **and** 0 warnings),
+   then record the check:
+
+```bash
+npm run lesson:selfcheck -- content/lessons/math/mensuration.json \
+  --by "the VaaNi team" --notes "What you fixed." --i-have-checked
+# add --hindi only if you also read the Hindi explanation line by line
+```
+
+This adds an `authorCheck` record. The home page then says "Checked by the VaaNi team ·
+teacher review pending", and the lesson page gives the date. The lesson **stays a draft**
+and `verified` stays false: a self-check is not a review, and the schema will not accept
+"reviewed" without a teacher's record.
+
+The first self-check (30 November 2026) re-worked about 180 answers in 7 lessons and found
+no wrong answers. It fixed five wording problems; the commit message of `51b0b2e` lists them.
+
+## 8. Then ask a teacher
 
 When `lesson:check` shows 0 errors, print a review sheet and give it to a teacher:
 

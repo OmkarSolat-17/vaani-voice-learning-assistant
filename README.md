@@ -125,6 +125,7 @@ student. Keys are only ever read on the server.
 | `npm run lowend` | Lesson load time with a 6× slower CPU and slow 3G (a ~₹8,000 phone) |
 | `npm run lesson:check` | Checks every lesson for the ear (symbols, sight words, long sentences) and grades every answer, also as spoken ([docs/AUTHORING.md](docs/AUTHORING.md)) |
 | `npm run lesson:sheet -- <id>` | Printable review sheet for a teacher |
+| `npm run lesson:selfcheck -- <file> …` | Records the authors' own check (every answer re-worked, every line read by ear); the lesson stays a draft ([docs/AUTHORING.md](docs/AUTHORING.md)) |
 | `npm run lesson:review -- <file> …` | Records a teacher's sign-off; the only way a lesson becomes "reviewed" ([docs/REVIEW.md](docs/REVIEW.md)) |
 
 E2E setup: `pip install playwright && python -m playwright install --with-deps chromium`,
