@@ -27,12 +27,16 @@ const TONE: Record<EntryTone, string> = {
 // mode, announced once through the Announcer — never both.
 export function TranscriptLog({ entries }: { entries: TranscriptEntry[] }) {
   const end = useRef<HTMLLIElement>(null);
+  const list = useRef<HTMLOListElement>(null);
   useEffect(() => {
-    end.current?.scrollIntoView({ block: "nearest" });
+    // Scroll the conversation box only, never the whole page.
+    const el = list.current;
+    if (el) el.scrollTop = el.scrollHeight;
   }, [entries.length]);
 
   return (
     <section aria-labelledby="transcript-heading" className="card">
+      <p className="eyebrow" aria-hidden="true">Transcript</p>
       <h2 id="transcript-heading" className="text-lg font-semibold">
         Conversation
       </h2>
@@ -41,7 +45,8 @@ export function TranscriptLog({ entries }: { entries: TranscriptEntry[] }) {
       ) : (
         // Focusable so keyboard users can scroll it with the arrow keys (WCAG 2.1.1).
         <ol
-          className="mt-3 flex max-h-96 flex-col gap-2 overflow-y-auto rounded-lg pr-1"
+          ref={list}
+          className="mt-3 flex max-h-[28rem] flex-col gap-2.5 overflow-y-auto rounded-lg pr-1"
           data-testid="transcript"
           tabIndex={0}
           aria-labelledby="transcript-heading"
@@ -50,11 +55,14 @@ export function TranscriptLog({ entries }: { entries: TranscriptEntry[] }) {
             <li
               key={e.id}
               lang={e.lang}
-              className={`rounded-lg p-3 ${e.role === "student" ? "ml-6 bg-accent-soft" : ""} ${TONE[e.tone ?? "neutral"]}`}
+              className={`rounded-2xl px-4 py-3 ${
+                e.role === "student" ? "ml-8 rounded-br-md bg-accent-soft" : "mr-4 rounded-bl-md bg-surface-2"
+              } ${TONE[e.tone ?? "neutral"]}`}
             >
-              <span className="font-semibold">
+              <span className={`block text-sm font-bold ${e.role === "student" ? "text-ink" : "text-muted"}`}>
                 {e.role === "student" ? "You" : e.role === "system" ? "Note" : "VaaNi"}
-                {e.source === "llm" ? " (AI)" : ""}:{" "}
+                {e.source === "llm" ? " (AI)" : ""}
+                <span className="sr-only">:</span>{" "}
               </span>
               {e.text}
             </li>

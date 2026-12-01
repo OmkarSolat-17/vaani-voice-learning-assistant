@@ -96,7 +96,7 @@ export function AnswerInput({
         {micAvailable ? (
           <button
             type="button"
-            className="btn"
+            className="btn btn-speak"
             onClick={onToggleMic}
             aria-pressed={listening}
             aria-keyshortcuts={micShortcut}

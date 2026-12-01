@@ -7,7 +7,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import type { Lesson } from "@/lib/lessons/types";
 import { useLearningSession } from "@/lib/learning/useLearningSession";
 import { currentQuestion, isAnswering, phaseLabel } from "@/lib/learning/flow";
-import { describeMastery, emptyMastery, lessonMastery } from "@/lib/learning/mastery";
+import { describeMastery, emptyMastery, lessonMastery, type MasteryStatus } from "@/lib/learning/mastery";
 import type { LessonMeta } from "@/lib/learning/recommend";
 import { useShortcuts } from "@/lib/a11y/useShortcuts";
 import { SHORTCUTS, ariaShortcut, shortcutLabel } from "@/lib/a11y/shortcuts";
@@ -132,8 +132,8 @@ export function LearnClient({
   })();
 
   return (
-    <div className="flex flex-col gap-5">
-      <nav aria-label="Breadcrumb" className="text-sm">
+    <div className="wide-page flex flex-col gap-5">
+      <nav aria-label="Breadcrumb" className="text-sm text-muted">
         <Link href="/" className="link">
           All lessons
         </Link>
@@ -141,12 +141,15 @@ export function LearnClient({
         <span>{lesson.topic}</span>
       </nav>
 
-      <header className="flex flex-col gap-1">
-        <p className="text-sm font-semibold uppercase tracking-wide text-muted">
-          {lesson.subject} · Class {lesson.classLevel} · about {lesson.estimatedMinutes} minutes
+      <header className="flex flex-col gap-2">
+        <p className="flex flex-wrap gap-2">
+          <span className="chip">
+            <span className="capitalize">{lesson.subject}</span> · Class {lesson.classLevel}
+          </span>
+          <span className="chip chip-teal">About {lesson.estimatedMinutes} minutes</span>
         </p>
-        <h1 className="text-3xl font-bold">{lesson.topic}</h1>
-        <p className="text-sm" data-testid="review-status">
+        <h1 className="text-4xl font-bold sm:text-5xl">{lesson.topic}</h1>
+        <p className="text-sm text-muted" data-testid="review-status">
           {lesson.review
             ? `Reviewed by ${lesson.review.reviewer} (${lesson.review.role}) on ${lesson.review.date}.`
             : "Draft lesson: not yet reviewed by a teacher."}
@@ -194,17 +197,18 @@ export function LearnClient({
           prerequisites={lesson.prerequisites.map((id) => catalog.find((l) => l.id === id)?.topic ?? id)}
         />
       ) : (
-        <>
-          <section aria-labelledby="phase-heading" className="card flex flex-col gap-3">
+        <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_24rem]">
+          <div className="flex min-w-0 flex-col gap-5">
+          <section aria-labelledby="phase-heading" className="card flex flex-col gap-4">
             <div className="flex flex-wrap items-baseline justify-between gap-2">
-              <h2 id="phase-heading" ref={phaseRef} tabIndex={-1} className="text-xl font-semibold">
+              <h2 id="phase-heading" ref={phaseRef} tabIndex={-1} className="text-2xl font-bold">
                 {repair
                   ? `Refresher: ${repair.r.title}`
                   : warm
                     ? `Warm-up: question ${warm.index + 1} of ${warm.items.length}`
                     : phaseLabel(step, lesson)}
               </h2>
-              <p className="text-sm text-muted">{progressPct}% through the lesson</p>
+              <p className="text-sm font-semibold text-muted">{progressPct}% through the lesson</p>
             </div>
             <div
               role="progressbar"
@@ -212,9 +216,9 @@ export function LearnClient({
               aria-valuenow={progressPct}
               aria-valuemin={0}
               aria-valuemax={100}
-              className="h-2 overflow-hidden rounded-full bg-line"
+              className="progress-track"
             >
-              <div className="h-full rounded-full bg-accent" style={{ width: `${progressPct}%` }} />
+              <div className="progress-fill" style={{ width: `${progressPct}%` }} />
             </div>
 
             {warm && warmQ ? (
@@ -223,7 +227,7 @@ export function LearnClient({
                   Ideas you already know will be skipped in the lesson. One try each, no hints. Say skip if you don&apos;t
                   know.
                 </p>
-                <div className="rounded-lg border-2 border-accent p-4">
+                <div className="rounded-2xl border-2 border-accent bg-accent-soft p-5">
                   <p className="text-sm font-semibold text-muted">Warm-up question</p>
                   <p className="text-xl font-semibold" data-testid="warmup-prompt">
                     {warmQ.prompt}
@@ -246,7 +250,7 @@ export function LearnClient({
                 </ul>
               </div>
             ) : null}
-            {section ? <p className="text-lg leading-relaxed">{section.narration}</p> : null}
+            {section ? <p className="text-lg leading-relaxed sm:text-xl">{section.narration}</p> : null}
             {repair && repairQ ? (
               <div className="flex flex-col gap-3" data-testid="refresher">
                 <p className="text-sm text-muted">
@@ -256,7 +260,7 @@ export function LearnClient({
                   {repair.r.explanation}
                   {repair.r.example ? ` For example: ${repair.r.example}` : ""}
                 </p>
-                <div className="rounded-lg border-2 border-accent p-4">
+                <div className="rounded-2xl border-2 border-accent bg-accent-soft p-5">
                   <p className="text-sm font-semibold text-muted">Refresher question</p>
                   <p className="text-xl font-semibold" data-testid="refresher-prompt">
                     {repairQ.prompt}
@@ -270,7 +274,7 @@ export function LearnClient({
               </div>
             ) : null}
             {question ? (
-              <div className="rounded-lg border-2 border-accent p-4">
+              <div className="rounded-2xl border-2 border-accent bg-accent-soft p-5">
                 <p className="text-sm font-semibold text-muted">Question</p>
                 <p className="text-xl font-semibold" data-testid="question-prompt">
                   {question.prompt}
@@ -298,6 +302,7 @@ export function LearnClient({
             {step.kind === "summary" && summary ? <Summary summary={summary} lesson={lesson} onRevise={session.reviseConcept} /> : null}
           </section>
 
+          <div className="card flex flex-col gap-2">
           <VoiceStatus state={state} transcript={voice.listening ? voice.transcript : undefined} />
 
           <AnswerInput
@@ -313,6 +318,7 @@ export function LearnClient({
             micShortcut={keys ? ariaShortcut("toggleMic", keys) : undefined}
             inputRef={inputRef}
           />
+          </div>
 
           <VoiceControls
             answering={answering}
@@ -341,8 +347,8 @@ export function LearnClient({
 
           {session.explainLangs.length > 1 ? (
             <fieldset className="card">
-              <legend className="text-lg font-semibold">Explain in</legend>
-              <p className="text-sm text-muted">
+              <legend className="float-left mb-1 w-full text-lg font-semibold">Explain in</legend>
+              <p className="clear-left text-sm text-muted">
                 Or say &ldquo;Hindi mein samjhao&rdquo; or &ldquo;English mein&rdquo;. Questions stay in English; you can
                 answer in either language. Hindi text is a draft awaiting review by a native speaker.
               </p>
@@ -365,19 +371,28 @@ export function LearnClient({
             </fieldset>
           ) : null}
 
+          </div>
+
+          <div className="flex min-w-0 flex-col gap-5 lg:sticky lg:top-24">
           <TranscriptLog entries={session.entries} />
 
           <section aria-labelledby="concepts-heading" className="card">
+            <p className="eyebrow" aria-hidden="true">Mastery</p>
             <h2 id="concepts-heading" className="text-lg font-semibold">
               Your understanding — {mastery.mastered} of {mastery.total} concepts mastered
             </h2>
-            <ul className="mt-2 flex flex-col gap-1">
-              {lesson.concepts.map((c) => (
-                <li key={c.id}>
-                  <span className="font-semibold">{c.title}:</span>{" "}
-                  {describeMastery(session.concepts[c.id] ?? emptyMastery(c.id))}
-                </li>
-              ))}
+            <ul className="mt-3 flex flex-col gap-2.5">
+              {lesson.concepts.map((c) => {
+                const m = session.concepts[c.id] ?? emptyMastery(c.id);
+                return (
+                  <li key={c.id} className="flex items-start gap-2.5">
+                    <MasteryIcon status={m.status} />
+                    <span>
+                      <span className="font-semibold">{c.title}:</span> {describeMastery(m)}
+                    </span>
+                  </li>
+                );
+              })}
             </ul>
           </section>
 
@@ -386,7 +401,8 @@ export function LearnClient({
               Tip: press <span className="kbd">{shortcutLabel("help", settings.shortcutKeys)}</span> for keyboard shortcuts.
             </p>
           ) : null}
-        </>
+          </div>
+        </div>
       )}
 
       <dialog
@@ -445,8 +461,14 @@ function StartPanel(props: {
     if (confirmRestart) confirmRef.current?.focus();
   }, [confirmRestart]);
   return (
-    <section aria-labelledby="start-heading" className="card flex flex-col gap-4">
-      <h2 id="start-heading" className="text-xl font-semibold">
+    <section aria-labelledby="start-heading" className="card flex flex-col gap-5 sm:flex-row sm:items-center sm:gap-8">
+      <div className="hidden shrink-0 sm:block" data-state="ready" aria-hidden="true">
+        <div className="orb-stage">
+          <span className="orb" />
+        </div>
+      </div>
+      <div className="flex flex-col gap-4">
+      <h2 id="start-heading" className="text-2xl font-bold">
         {props.hasSaved ? "Welcome back" : "Ready when you are"}
       </h2>
       <p>
@@ -507,6 +529,7 @@ function StartPanel(props: {
           : ""}
         Starting the lesson turns on VaaNi&apos;s voice. You can stop it any time with the Stop button or the Escape key.
       </p>
+      </div>
     </section>
   );
 }
@@ -561,5 +584,35 @@ function Summary({
         See all your progress
       </Link>
     </div>
+  );
+}
+
+/** Shape and colour for a concept's state; the state is always also in words. */
+function MasteryIcon({ status }: { status: MasteryStatus }) {
+  const common = { "aria-hidden": true, width: 22, height: 22, viewBox: "0 0 24 24", className: "mt-0.5 shrink-0" } as const;
+  if (status === "mastered")
+    return (
+      <svg {...common}>
+        <circle cx="12" cy="12" r="11" fill="var(--ok)" />
+        <path d="M7 12.5l3.2 3.2L17 9" fill="none" stroke="var(--surface)" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" />
+      </svg>
+    );
+  if (status === "learning")
+    return (
+      <svg {...common}>
+        <circle cx="12" cy="12" r="9.5" fill="none" stroke="var(--saffron)" strokeWidth="2.6" strokeDasharray="3 3.2" />
+      </svg>
+    );
+  if (status === "needs-revision")
+    return (
+      <svg {...common}>
+        <circle cx="12" cy="12" r="11" fill="var(--bad)" />
+        <path d="M12 6.5v7M12 17v.5" stroke="var(--surface)" strokeWidth="2.6" strokeLinecap="round" />
+      </svg>
+    );
+  return (
+    <svg {...common}>
+      <circle cx="12" cy="12" r="9.5" fill="none" stroke="var(--muted)" strokeWidth="2" />
+    </svg>
   );
 }
