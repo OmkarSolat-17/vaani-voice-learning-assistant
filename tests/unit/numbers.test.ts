@@ -93,3 +93,20 @@ describe("Indian number system", () => {
     expect(indianWords(2.5)).toBe("2.5");
   });
 });
+
+describe("decimals said with digits (found by the authoring kit)", () => {
+  it.each([
+    ["0 point 25", "0.25"],
+    ["zero point 25", "0.25"],
+    ["point 25", "0.25"],
+    ["0 point 2 5", "0.25"],
+    ["nought point seven five", "0.75"],
+    ["3 point 5 percent", "3.5 percent"],
+  ])("%s -> %s", (said, want) => {
+    expect(normalizeAnswer(said)).toBe(want);
+  });
+
+  it("leaves 'point' alone when no number follows", () => {
+    expect(normalizeAnswer("the point is 5")).toBe("the point is 5");
+  });
+});

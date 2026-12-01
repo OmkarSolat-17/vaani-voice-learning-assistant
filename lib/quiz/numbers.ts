@@ -6,7 +6,7 @@
 import { indicToLatin } from "@/lib/i18n/indic";
 
 const UNITS: Record<string, number> = {
-  zero: 0, one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9,
+  zero: 0, nought: 0, naught: 0, one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9,
   ten: 10, eleven: 11, twelve: 12, thirteen: 13, fourteen: 14, fifteen: 15, sixteen: 16,
   seventeen: 17, eighteen: 18, nineteen: 19,
 };
@@ -18,7 +18,7 @@ const SCALES: Record<string, number> = {
   crore: 10_000_000, crores: 10_000_000, million: 1_000_000, millions: 1_000_000, billion: 1_000_000_000,
 };
 const DIGITS: Record<string, string> = {
-  zero: "0", oh: "0", one: "1", two: "2", three: "3", four: "4", five: "5", six: "6", seven: "7", eight: "8", nine: "9",
+  zero: "0", nought: "0", naught: "0", oh: "0", one: "1", two: "2", three: "3", four: "4", five: "5", six: "6", seven: "7", eight: "8", nine: "9",
 };
 /** Denominator words: "three quarters" -> 3/4, "a fifth" -> 1/5. */
 const ORDINALS: Record<string, number> = {
@@ -101,6 +101,25 @@ export function wordsToDigits(text: string): string {
   return out.join(" ");
 }
 
+/**
+ * Decimals said with digits: "0 point 25", "zero point 25" (the recogniser
+ * mixes words and digits), "0 point 2 5" and a bare "point 25" -> "0.25".
+ */
+export function pointDigits(text: string): string {
+  const t = text.split(" ").filter(Boolean);
+  const out: string[] = [];
+  for (let i = 0; i < t.length; i++) {
+    if (t[i] === "point" && /^\d+$/.test(t[i + 1] ?? "")) {
+      const prev = out[out.length - 1];
+      const whole = prev !== undefined && /^\d+$/.test(prev) ? out.pop()! : "0";
+      let dec = t[++i];
+      if (dec.length === 1) while (/^\d$/.test(t[i + 1] ?? "")) dec += t[++i];
+      out.push(`${whole}.${dec}`);
+    } else out.push(t[i]);
+  }
+  return out.join(" ");
+}
+
 function fractionWords(text: string): string {
   const t = text.split(" ").filter(Boolean);
   const out: string[] = [];
@@ -165,6 +184,7 @@ export function normalizeAnswer(text: string): string {
   s = s.replace(/(?<!\d)[.:/]|[.:/](?!\d)/g, " "); // keep . : / only inside numbers
   s = s.replace(/\s+/g, " ").trim();
   s = wordsToDigits(s);
+  s = pointDigits(s);
   s = fractionWords(s);
   s = s.replace(/(\d+(?:\.\d+)?) (?:by|over) (\d+(?:\.\d+)?)/g, "$1/$2");
   s = s.replace(/(\d+(?:\.\d+)?) (?:is to|to|colon|ratio) (\d+(?:\.\d+)?)/g, "$1:$2");
