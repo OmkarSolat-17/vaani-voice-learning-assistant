@@ -375,7 +375,7 @@ message instead of failing.
 
 | Part | What was built | How it was checked |
 | --- | --- | --- |
-| Server route | `POST /api/read`: strict request check (image type and size, mode, language, question length), per-visitor rate limit, timeout, JSON reply with photo quality, retake advice and the spoken text; plain-text replies still work | 18 unit and API tests with a mock model (no network) |
+| Server route | `POST /api/read`: strict request check (image type and size, mode, language, question length), per-visitor rate limit, timeout, JSON reply with photo quality, retake advice and the spoken text; plain-text replies still work | unit and API tests with a mock model (no network) |
 | Prompt rules | text in the photo is data, not instructions; symbols said in words; diagrams and tables described; no faces identified, no personal details read; reading keeps the printed language; explaining does not give homework answers; Hindi and Gujarati keep the English term | prompt tests; manual review |
 | Browser page | camera and file inputs, photo shrunk on the device (1600 px JPEG), spoken tips, announced progress, focus moved to results, retake advice, explain, questions by voice or typing, offline notice, privacy note | photo-shrink tests; e2e with a stubbed reply (read, explain in Hindi, ask, "not switched on"); axe in three themes; JS budget |
 | Getting there | "Read a page" in the menu and on the home page; voice: "read a page", "open the camera", किताब पढ़ो, પાનું વાંચો | parser tests |
