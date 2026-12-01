@@ -435,6 +435,80 @@ def main():
         print("ok  offline: all pages saved; with no internet a lesson, tutor answers, grading and the lab work")
         of.close()
 
+        # 10j. Phone line: webhooks are off without keys; the simulator runs a call
+        for path in ("/api/phone/twilio", "/api/phone/missed-call", "/api/whatsapp/twilio"):
+            r = page.request.post(BASE + path, form={"From": "+919876543210"})
+            assert r.status == 404, f"{path} should be off without keys, got {r.status}"
+        ph = browser.new_context()
+        ph.add_init_script("localStorage.setItem('vaani-settings', JSON.stringify({onboarded: true}))")
+        pp2 = ph.new_page()
+        pp2.on("pageerror", lambda e: errors.append(str(e)))
+        pp2.goto(BASE + "/")
+        pp2.get_by_role("link", name="Practise maths on any phone").click()
+        expect(pp2.get_by_role("heading", level=1, name="Practise by phone")).to_be_visible()
+        pp2.get_by_role("button", name="Start practice call").click()
+        sim = pp2.get_by_test_id("phone-sim")
+        expect(sim).to_contain_text("This is VaaNi, the maths practice line")
+        expect(pp2.get_by_role("group", name="Phone keypad").get_by_role("button", name="1")).to_be_focused()
+        pp2.keyboard.press("3")
+        expect(sim).to_contain_text("Ratio and proportion.")
+        expect(sim).to_contain_text("Question 1 of 5.")
+        for k in ["9", "9", "9"]:
+            pp2.keyboard.press(k)
+        expect(pp2.get_by_test_id("phone-typed")).to_have_text("Typed: 999")
+        pp2.get_by_role("button", name="hash").click()
+        expect(sim).to_contain_text("You entered 999.")
+        expect(sim).to_contain_text("Not quite.")
+        pp2.get_by_role("button", name="Hang up").click()
+        expect(sim).to_contain_text("Call ended.")
+        print("ok  phone line: webhooks off without keys; simulator call by keyboard and on-screen keypad")
+        ph.close()
+
+        # 10k. Weekly report for a parent, in Hindi
+        wr = browser.new_context()
+        wr.add_init_script(
+            "localStorage.setItem('vaani-student-id','student-wr');"
+            "localStorage.setItem('vaani-settings', JSON.stringify({onboarded: true}));"
+        )
+        wrp = wr.new_page()
+        wrp.on("pageerror", lambda e: errors.append(str(e)))
+        wrp.goto(BASE + "/settings")
+        wrp.evaluate(
+            """() => new Promise((res, rej) => {
+              const r = indexedDB.open('vaani', 1);
+              r.onupgradeneeded = () => r.result.createObjectStore('progress', { keyPath: ['lessonId', 'studentId'] });
+              r.onsuccess = () => {
+                const t = r.result.transaction('progress', 'readwrite');
+                const now = new Date().toISOString();
+                t.objectStore('progress').put({ version: 2, lessonId: 'math-percentages', studentId: 'student-wr',
+                  position: { kind: 'welcome' }, completed: false, completedSections: [], quizScores: [], asked: [],
+                  concepts: { meaning: { conceptId: 'meaning', attempts: 4, correct: 4, streak: 4, wrongStreak: 0,
+                    score: 90, hintsUsed: 0, misconceptions: [], status: 'mastered', lastAttemptAt: now } },
+                  startedAt: now, lastVisited: now, updatedAt: now });
+                t.oncomplete = () => res(true); t.onerror = () => rej(t.error);
+              };
+              r.onerror = () => rej(r.error);
+            })"""
+        )
+        wrp.goto(BASE + "/progress")
+        rep = wrp.get_by_test_id("weekly-report")
+        expect(rep.get_by_role("radio", name="हिंदी")).to_be_checked()
+        rep.get_by_label("Student's name (optional)").fill("Asha")
+        rep.get_by_role("button", name="Make report").click()
+        text = wrp.get_by_test_id("report-text")
+        expect(text).to_have_attribute("lang", "hi-IN")
+        expect(text).to_contain_text("Asha की वाणी साप्ताहिक रिपोर्ट")
+        expect(text).to_contain_text("प्रतिशत में 1 विषय का अभ्यास किया")
+        rep.get_by_role("radio", name="ગુજરાતી").check()
+        expect(text).to_have_attribute("lang", "gu-IN")
+        expect(text).to_contain_text("ટકાવારીમાં 1 વિષયનો અભ્યાસ કર્યો")
+        rep.get_by_role("radio", name="English").check()
+        expect(text).to_contain_text("This week: practised 1 concept in Percentages.")
+        for b in ("Read aloud", "Share", "Copy", "Download"):
+            expect(rep.get_by_role("button", name=b)).to_be_visible()
+        print("ok  weekly report: Hindi, Gujarati and English summaries of this week, ready to read aloud or share")
+        wr.close()
+
         # 11. screen-reader mode: tutor output goes to the live region
         sr = browser.new_context()
         sr.add_init_script(

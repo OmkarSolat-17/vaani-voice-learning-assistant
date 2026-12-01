@@ -16,7 +16,7 @@ from playwright.sync_api import sync_playwright
 BASE = sys.argv[1] if len(sys.argv) > 1 else "http://localhost:3000"
 AXE = (pathlib.Path(__file__).resolve().parent.parent / "node_modules/axe-core/axe.min.js").read_text()
 TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa", "best-practice"]
-PAGES = ["/", "/learn/math-percentages", "/progress", "/revise", "/settings", "/lab"]
+PAGES = ["/", "/learn/math-percentages", "/progress", "/revise", "/settings", "/lab", "/phone"]
 
 
 # Puts one "needs revision" concept into this browser's progress store.
@@ -82,6 +82,9 @@ def main():
             page.goto(BASE + "/progress")
             page.get_by_test_id("progress-overview").wait_for()
             failures += scan(page, f"{theme:8} /progress (with data)")
+            page.get_by_test_id("report-make").click()
+            page.get_by_test_id("report-text").wait_for()
+            failures += scan(page, f"{theme:8} /progress (weekly report, Hindi)")
             # revision session: seed one due concept, then scan each state
             page.evaluate(SEED_DUE)
             page.goto(BASE + "/")
@@ -143,6 +146,12 @@ def main():
                 lab.press("Enter")
                 rpg.get_by_test_id(ready).wait_for()
                 failures += scan(rpg, f"{theme:8} /lab ({text})")
+            # phone simulator mid-call
+            rpg.goto(BASE + "/phone")
+            rpg.get_by_test_id("phone-call").click()
+            rpg.get_by_test_id("phone-keypad").locator('[data-key="2"]').click()
+            rpg.get_by_test_id("phone-typed").wait_for()
+            failures += scan(rpg, f"{theme:8} /phone (in a call)")
             rc.close()
             ctx.close()
         browser.close()
