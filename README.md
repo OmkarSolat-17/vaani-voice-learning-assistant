@@ -11,7 +11,7 @@ the student stopped.
 Everything works **by keyboard and screen reader alone**, even with no microphone, no
 speech recognition and no AI provider.
 
-![status](https://img.shields.io/badge/status-prototype-orange) ![tests](https://img.shields.io/badge/unit%20tests-769%20passing-brightgreen) ![wcag](https://img.shields.io/badge/axe%20WCAG%202.2%20AA-0%20violations-brightgreen) ![license](https://img.shields.io/badge/license-MIT-blue)
+![status](https://img.shields.io/badge/status-prototype-orange) ![tests](https://img.shields.io/badge/unit%20tests-1178%20passing-brightgreen) ![wcag](https://img.shields.io/badge/axe%20WCAG%202.2%20AA-0%20violations-brightgreen) ![license](https://img.shields.io/badge/license-MIT-blue)
 
 ---
 
@@ -118,11 +118,14 @@ student. Keys are only ever read on the server.
 | --- | --- |
 | `npm run dev` / `build` / `start` | Next.js dev server / production build / serve |
 | `npm run check` | typecheck + lint (0 warnings) + unit tests |
-| `npm test` | 823 Vitest unit, content, property and API tests |
-| `npm run e2e` | Keyboard-only acceptance walk-through, 28 checks (needs a running app + Playwright) |
-| `npm run a11y` | axe-core WCAG 2.2 AA scan of every page in all three themes (75 scans) |
+| `npm test` | 1178 Vitest unit, content, property and API tests |
+| `npm run e2e` | Keyboard-only acceptance walk-through, 32 checks (needs a running app + Playwright) |
+| `npm run a11y` | axe-core WCAG 2.2 AA scan of every page in all three themes (102 scans) |
 | `npm run budget` | Fails if any page loads more than 260 KB of gzipped JavaScript |
 | `npm run lowend` | Lesson load time with a 6× slower CPU and slow 3G (a ~₹8,000 phone) |
+| `npm run lesson:check` | Checks every lesson for the ear (symbols, sight words, long sentences) and grades every answer, also as spoken ([docs/AUTHORING.md](docs/AUTHORING.md)) |
+| `npm run lesson:sheet -- <id>` | Printable review sheet for a teacher |
+| `npm run lesson:review -- <file> …` | Records a teacher's sign-off; the only way a lesson becomes "reviewed" ([docs/REVIEW.md](docs/REVIEW.md)) |
 
 E2E setup: `pip install playwright && python -m playwright install --with-deps chromium`,
 then `LLM_PROVIDER=offline npm start` in another terminal.
@@ -141,16 +144,20 @@ Verified by running it — not by the presence of files. Details in
 | Onboarding | one-minute audio tour with mic test, blocked-microphone coach per platform, replay from Settings | | | unit tests, e2e |
 | Tutor | grounded prompts, NDJSON streaming, abort, timeout, rate limit, zod validation, prompt-injection defences, offline fallback | | moderation API | API tests with mocks, curl |
 | Grading | numeric + spoken numbers incl. lakh/crore and 1,50,000, Hindi/Gujarati numbers (सौ में से चालीस, ૧૫૦), fractions, tolerance, accepted phrasings, misconceptions | free-text conceptual answers (keyword-based) | | evaluator + number tests; generators property-tested over 150+ seeds each |
-| Practice | 23 generators, more practice, targeted follow-up after misconceptions, warm-up (pretest) with skipping and before/after comparison | | | unit + property tests, e2e |
+| Practice | 40 generators, more practice, targeted follow-up after misconceptions, warm-up (pretest) with skipping and before/after comparison | | | unit + property tests, e2e |
 | Mastery & recommendation | per-concept score/status, next-step reasons, spaced revision (Leitner) with daily `/revise` session, prerequisite repair via `buildsOn` | | | unit tests, e2e |
 | Audio Maths Lab | sonified number line (pitch + stereo, slider), fraction pizza and comparison, percentage bar, step-by-step calculator with reasons, mental-maths tricks with streaks | | user testing with blind students | unit tests, e2e, axe |
 | Progress | IndexedDB v2 with migration from v1, memory fallback + warning, clear data | | cross-device sync | unit tests, e2e reload |
-| Curriculum | 4 lessons (fractions & decimals, percentages, ratio & proportion, profit/loss/discount), zod-validated | | teacher review | schema tests + every answer checked against the evaluator |
+| Curriculum | 7 Class 8 maths lessons, 27 ideas (fractions & decimals, percentages, ratio & proportion, profit/loss/discount, rational numbers, linear equations, mensuration as described shapes), each with Hindi; zod-validated | | teacher review (all are drafts); science | schema tests, `lesson:check`, every answer and its spoken form checked against the evaluator |
+| Authoring & review | `lesson:check` (write-for-the-ear rules, grading, coverage, generators), `/author` with listen preview and draft check in the browser, review sheet, `lesson:review` sign-off, review status on every lesson page | | a real teacher's review | unit tests, e2e, axe; see [docs/AUTHORING.md](docs/AUTHORING.md), [docs/REVIEW.md](docs/REVIEW.md) |
+| Exam practice | `/exam`: spoken paper over chosen lessons, timed / extra time (PwBD rule: 20 minutes per hour, pro rata, at least 5) / untimed, read again (counted), spoken answers read back before saving, no hints, time warnings, auto hand-in, marked only at the end with spoken answers, history on the device | | board approval (practice only) | 30 unit tests, e2e, axe |
+| Teacher view | student saves an opt-in share file from Progress; `/teacher` opens many files in the browser, ranks the ideas the class needs to revise with the usual mistake and section to reteach, saves a CSV; nothing uploaded | | live sync; identity checks | unit tests, e2e, axe |
+| Pilot kit | [docs/PILOT.md](docs/PILOT.md) protocol, consent in English/Hindi/Gujarati, observation sheet, school letter; optional anonymised study log in `/pilot` (code, not name; no words kept) with summary and CSV | consent translations are drafts | **the pilot itself has not been run** | unit tests, e2e, axe |
 | Accessibility | landmarks, skip link, focus management, live regions, shortcuts, screen-reader mode, themes, text sizes | | | axe (0 violations, 3 themes); **screen-reader testing still needed** |
 | Offline & low-end phones | installable PWA, every page and lesson saved, offline tutor and grading, clear offline banner, data saver, on-device speech recognition (Chrome 139+), JS budget and low-end check in CI | | test on a real ₹8,000 phone with TalkBack | e2e (offline lesson), budget, lowend; see [docs/OFFLINE.md](docs/OFFLINE.md) |
 | Phone & WhatsApp | missed-call practice line (Twilio, keypad and voice, Hindi instructions), `/phone` simulator, WhatsApp tutor (practice + lesson-grounded answers, opt-in voice-note transcription); off without keys, signed requests only | | real network test; Exotel adapter; spoken WhatsApp replies | unit tests with mock Twilio, e2e (simulator), axe; see [docs/PHONE.md](docs/PHONE.md) |
 | Weekly report | English / Hindi / Gujarati summary for a parent or teacher, read aloud, share, copy, download; made on the device | Hindi/Gujarati wording awaiting native-speaker review | | unit tests, e2e, axe |
-| Indian languages | Hindi explanations for all 4 lessons, "Hindi mein samjhao" mid-lesson switch, voice chosen by script, `lang` on translated text, build fails if a translated number differs | Hindi/Gujarati UI strings (home page), all drafts awaiting native-speaker review | Gujarati lessons; Indian neural voices (evaluated in [docs/LANGUAGES.md](docs/LANGUAGES.md)) | unit tests, e2e |
+| Indian languages | Hindi explanations for all 7 lessons, "Hindi mein samjhao" mid-lesson switch, voice chosen by script, `lang` on translated text, build fails if a translated number differs | Hindi/Gujarati UI strings (home page), all drafts awaiting native-speaker review | Gujarati lessons; Indian neural voices (evaluated in [docs/LANGUAGES.md](docs/LANGUAGES.md)) | unit tests, e2e |
 
 ## Accessibility
 
@@ -201,6 +208,14 @@ What was tested automatically and what still needs human testing is listed hones
   are only used as hashed rate-limit keys and are never stored or logged. WhatsApp voice
   notes are transcribed only if the school opts in, and are never stored.
 - The weekly report is made on the device and leaves it only when the student shares it.
+- **Teacher view is opt-in and has no server.** A student chooses to save a share file
+  (the name they type, class, mastery per idea, common mistakes, optional exam scores;
+  never the device id, recordings or what they said) and sends it themselves. The teacher
+  opens it in `/teacher`; nothing is uploaded and closing the tab forgets it. A typed name
+  is not proof of identity.
+- **Pilot study log** (`/pilot`) is off unless a researcher turns it on for a participant
+  code. It keeps what happened (results, command names, timings), never words, names or
+  recordings. See [docs/PILOT.md](docs/PILOT.md).
 - The tutor API accepts a strict schema (unknown fields and `system` roles are
   rejected), limits length, rate-limits per client, wraps student text in
   `<student>` tags treated as data, and keeps replies short, kind and age-appropriate.
@@ -212,7 +227,8 @@ What was tested automatically and what still needs human testing is listed hones
 
 ```
 app/                     routes: / (home), /learn/[id], /progress, /revise, /lab, /phone,
-                         /settings, /api/tutor, /api/phone/*, /api/whatsapp/*
+                         /exam, /teacher, /author, /pilot, /settings, /api/tutor,
+                         /api/phone/*, /api/whatsapp/*
 components/              Learn (VoiceStatus, AnswerInput, TranscriptLog), VoiceControls,
                          Home, Progress, Settings, Layout, AccessibleUI (Announcer)
 content/lessons/math/    lesson JSON (schema v2)
@@ -227,23 +243,29 @@ lib/offline/             service-worker control, offline status, install prompt
 lib/phone/               phone-line call logic, TwiML + Twilio signatures, webhooks
 lib/whatsapp/            WhatsApp tutor logic, transcription, webhook
 lib/report/              weekly report for parents and teachers (en/hi/gu)
+lib/authoring/           earLint, lesson check, translation check, review sheet, sign-off
+lib/exam/                exam papers, compensatory time, read-back, marking, history
+lib/teacher/             student share file, class summary, CSV
+lib/pilot/               anonymised pilot study log and summary
 lib/settings/, lib/a11y/, lib/audio/, lib/i18n/
 public/sw.js             service worker (offline pages and build files)
 scripts/                 acceptance.py (e2e), axe_audit.py (WCAG scan),
                          js_budget.mjs, lowend.py (low-end phone check)
 tests/unit/              Vitest unit + API tests
-docs/                    AUDIT, MASTERY, CURRICULUM, VISION, LANGUAGES, OFFLINE, PHONE
+docs/                    AUDIT, MASTERY, CURRICULUM, AUTHORING, REVIEW, PILOT (+ pilot/),
+                         VISION, LANGUAGES, OFFLINE, PHONE
 ```
 
 ## Roadmap
 
-1. Real-user testing with NVDA, JAWS, VoiceOver and TalkBack users, and a teacher review
-   of all four lessons.
+1. Run the pilot in [docs/PILOT.md](docs/PILOT.md) with a partner such as Blind People's
+   Association, Ahmedabad: real-user testing with NVDA, JAWS, VoiceOver and TalkBack users,
+   and a teacher review of all seven lessons with `lesson:review`.
 2. Native-speaker review of the Hindi/Gujarati content; Gujarati lessons; a Bhashini TTS
    pilot behind the existing speech interface (see [docs/LANGUAGES.md](docs/LANGUAGES.md)).
 3. Test on a real ₹8,000 Android phone with TalkBack, and a first real call on the phone
    line and WhatsApp with a school's Twilio (or Exotel) account.
-4. A teacher dashboard (class progress, warm-up vs quiz gains).
+4. Science lessons, after the maths lessons pass teacher review and the pilot.
 
 ## Licence
 

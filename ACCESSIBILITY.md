@@ -8,8 +8,8 @@ the problems; VaaNi is not "accessible" until blind students have used it.
 
 | Check | Tool | Result | How to re-run |
 | --- | --- | --- | --- |
-| WCAG 2.0/2.1/2.2 A + AA and best-practice rules on `/` (also with revision due), `/learn/…` (before and during a lesson, explaining in Hindi, refresher offered, refresher, warm-up, undo available, restart confirmation), `/progress` (empty and with data), `/revise` (empty, question, done), `/settings`, `/lab` (fresh, and after using each of the five activities), `/phone` (fresh and mid-call), `/progress` with the Hindi weekly report | axe-core 4 in headless Chromium | **0 violations** in light, dark and high-contrast themes | `npm run a11y` |
-| Full lesson by keyboard only, no microphone, no AI key: audio tour (focus moves per step), Tell VaaNi bar ("how am I doing", "go home", "continue", "open ratios"), start, next, ask "why", simplify, wrong answer → hint → correct, Alt+Shift+N (bare N is just typing), "where am I", "more practice", reload, resume, progress page; daily revision by voice; prerequisite refresher (offer, yes, where am I, skip, back with a new question, "back to basics", "go back"); warm-up (no hints, known idea skipped, before/after comparison); focus moves to the new page's heading on navigation; "undo" a wrong and a right answer; restart asks first; Maths Lab by voice bar, typing and keyboard (slider arrows, Enter "At 2.", pizza, percent bar, calculator steps and "why", a trick streak); the same loop in Hindi ("प्रतिशत खोलो", "Hindi mein samjhao", "आगे", "समझ नहीं आया", answer "सौ में से चालीस"); offline: save every page, then a lesson with no internet (banner, tutor answer from the lesson, grading, lab); phone simulator from the footer link by keyboard and on-screen keypad; weekly report in Hindi, Gujarati and English with the right `lang`; screen-reader mode sends speech to the live region | Playwright | **Passes** (28 checks) | `npm run e2e` |
+| WCAG 2.0/2.1/2.2 A + AA and best-practice rules on `/` (also with revision due), `/learn/…` (before and during a lesson, explaining in Hindi, refresher offered, refresher, warm-up, undo available, restart confirmation), `/progress` (empty and with data), `/revise` (empty, question, done), `/settings`, `/lab` (fresh, and after using each of the five activities), `/phone` (fresh and mid-call), `/progress` with the Hindi weekly report and the share-with-teacher form, `/exam` (set-up, a question, the marked result), `/teacher` (empty and with a class opened), `/author` (report and listen buttons), `/pilot` (empty, and with a study log and the delete confirmation) | axe-core 4 in headless Chromium | **0 violations** in light, dark and high-contrast themes | `npm run a11y` |
+| Full lesson by keyboard only, no microphone, no AI key: audio tour (focus moves per step), Tell VaaNi bar ("how am I doing", "go home", "continue", "open ratios"), start, next, ask "why", simplify, wrong answer → hint → correct, Alt+Shift+N (bare N is just typing), "where am I", "more practice", reload, resume, progress page; daily revision by voice; prerequisite refresher (offer, yes, where am I, skip, back with a new question, "back to basics", "go back"); warm-up (no hints, known idea skipped, before/after comparison); focus moves to the new page's heading on navigation; "undo" a wrong and a right answer; restart asks first; Maths Lab by voice bar, typing and keyboard (slider arrows, Enter "At 2.", pizza, percent bar, calculator steps and "why", a trick streak); the same loop in Hindi ("प्रतिशत खोलो", "Hindi mein samjhao", "आगे", "समझ नहीं आया", answer "सौ में से चालीस"); offline: save every page, then a lesson with no internet (banner, tutor answer from the lesson, grading, lab); phone simulator from the footer link by keyboard and on-screen keypad; weekly report in Hindi, Gujarati and English with the right `lang`; exam practice (5-question paper with extra time, focus on "Question 1 of 5", hints refused, read again counted, question list by button, hand in after confirmation, focus on the result); share file from Progress (empty name moves focus to the field), teacher view opens it, focus on the class needs, CSV; lesson page shows "Draft lesson: not yet reviewed by a teacher"; `/author` checks a lesson and a broken draft; pilot study log (code not name, empty name rejected with focus, no words in the saved log, combine, delete); screen-reader mode sends speech to the live region | Playwright | **Passes** (32 checks) | `npm run e2e` |
 | Lesson usable on a slow phone (6× CPU, slow 3G, 360×740) | Playwright + Chrome DevTools emulation | 6.2 s first visit, 0.6 s repeat | `npm run lowend` |
 | Shortcut rules: Alt+Shift chords by physical key (macOS Option safe), bare letters ignored by default, single-letter scheme never fires while typing, Esc always stops, no duplicates | Vitest | Passes | `npm test` |
 | Misheard-answer confirmation, orientation text, digit-by-digit numbers, mic-permission steps per platform | Vitest | Passes | `npm test` |
@@ -85,6 +85,17 @@ not be reached by keyboard — which was fixed (`scrollable-region-focusable`).
   and saving progress in Settings are described in words ("Saving for offline use: 3 of
   10 pages").
 
+- **Exam practice** follows exam access arrangements for visually impaired candidates:
+  compensatory time (20 minutes per hour, pro rata, at least 5 minutes), every question
+  read aloud and re-readable, and a spoken answer read back for a yes before it is saved,
+  as a scribe would. There are no hints and no marking until the paper is handed in.
+  Time warnings are spoken at half time, 5 minutes and 1 minute. "Question N of M" and the
+  result heading take focus; the question list says "answered" or "not answered" in
+  words. It is **practice only**, not approved by any board.
+- **Teacher view** is a plain table and a ranked list in words; every control is a
+  native file input or button, errors are listed in text, and focus moves to the class
+  needs after files are opened.
+
 ## Needs human testing (not done yet)
 
 - A real ~₹8,000 Android phone with TalkBack: install, offline lesson, on-device speech
@@ -95,6 +106,9 @@ not be reached by keyboard — which was fixed (`scrollable-region-focusable`).
 - WhatsApp with TalkBack: are the plain-text replies easy to follow? Is "I heard: …"
   helpful?
 - Weekly report read aloud on a parent's phone in Hindi and Gujarati.
+- Exam practice with students who sit board exams with a scribe: is the read-back
+  helpful or slow? Are the time warnings well placed? Does it feel like the real thing?
+- The pilot protocol itself ([docs/PILOT.md](docs/PILOT.md)) has not been run.
 
 - Audio Maths Lab with blind students: are the pitch range, step speed and chime useful
   or tiring? Is stereo panning helpful with cheap earphones? Does the slider behave in
@@ -126,6 +140,7 @@ Things to watch for in those tests:
 ## Planned
 
 - Run the e2e + axe suite in CI on every push (job added in `.github/workflows/ci.yml`).
-- Usability sessions with students from a school for the visually impaired.
+- Usability sessions with students from a school for the visually impaired, following
+  the pilot kit in [docs/PILOT.md](docs/PILOT.md).
 
 Please report accessibility problems as GitHub issues with the label `accessibility`.

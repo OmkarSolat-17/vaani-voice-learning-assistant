@@ -84,7 +84,7 @@ pushed by an AI coding agent under the author `VaaNi Dev <dev@vaani.local>`.
 
 ```bash
 npm install
-npm run check          # typecheck + lint + 523 tests
+npm run check          # typecheck + lint + 1178 tests
 npm run build
 LLM_PROVIDER=offline npm start &
 pip install playwright && python -m playwright install --with-deps chromium
@@ -213,3 +213,42 @@ Not done, and why:
 State after this batch: 823 unit tests, 28/28 acceptance checks, axe 0 violations in
 75 scans (including `/phone` mid-call and the Hindi weekly report), in all three themes;
 JS budget and low-end check pass.
+
+## 11. Content, teachers, exam practice and the pilot kit (Phases 7 and 8)
+
+| Gap | Fix | Verified by |
+| --- | --- | --- |
+| Lessons were marked "verified" with no record of who checked them | A lesson becomes `"reviewed"` only through `npm run lesson:review … --i-have-reviewed` with a named reviewer, after the checks pass; the schema rejects `verified` or `mappingVerified` without a review record; the lesson page says "Draft lesson: not yet reviewed by a teacher" | schema and authoring unit tests, e2e |
+| Authors could not tell if text works by ear | `npm run lesson:check` (symbols voices misread, sight words, brackets, long sentences, missing simpler text; every answer and its spoken form graded; coverage and generators) and `/author` with a listen preview; review sheet for teachers | 24 authoring tests, e2e, axe; [AUTHORING.md](AUTHORING.md), [REVIEW.md](REVIEW.md) |
+| Only 4 lessons | 3 more Class 8 maths lessons (rational numbers, linear equations, mensuration with described shapes), each with Hindi and generators: 7 lessons, 27 ideas, 40 generators. Science deferred until teacher review | `lesson:check` 0 errors / 0 warnings; content and generator property tests |
+| No practice for board exams with a scribe | `/exam`: spoken paper, compensatory time (20 minutes per hour, pro rata, at least 5), read again counted, spoken answers read back, no hints, warnings, auto hand-in, marking at the end | 30 unit tests, e2e step 10l, axe (question, result) |
+| Teachers could not see what a class needs | Opt-in share file from Progress; `/teacher` reads many files in the browser, ranks ideas to revise with the usual mistake, CSV; nothing uploaded | 12 unit tests, e2e step 10m, axe |
+| No way to measure the plan's success metrics | Pilot kit ([PILOT.md](PILOT.md), consent in three languages, observation sheet, school letter) and an optional anonymised study log in `/pilot` | 16 unit tests, e2e step 10o, axe |
+
+Bugs the new checks caught before commit:
+
+- The production build failed: the exam page read `Date.now()` while rendering and the
+  teacher view read `new Date()`, which Next's prerender rejects. The clock is now read
+  only when a paper starts or a button is pressed.
+- The marked exam showed the correct answer as "14/5", which a voice reads as a date. A
+  shared `sayAloud` (`lib/speech/sayable.ts`) now gives "14 over 5", "minus 3", "0 point 25",
+  and the authoring check uses the same function.
+- Exam question buttons were announced as "1 , answered". They now have the label
+  "Question 1, answered".
+- The review guide said lesson pages show the review status; they did not. Added.
+- A teacher-view unit test compared a value with itself. It now checks the real titles.
+- The pilot summary said "1 were misheard". Fixed.
+
+Not done, and why:
+
+- No teacher has reviewed any lesson yet; all seven are drafts. NCERT mapping unverified.
+- Exam mode is practice only, not approved by any board, and depends on the browser's
+  speech recognition for spoken answers.
+- The teacher view has no live sync: it depends on students sending files, and a typed
+  name is not proof of identity. "Needs revision" is automatic marking, not a grade.
+- The pilot has **not** been run. The protocol has not been checked by an ethics committee
+  or a partner, and the Hindi and Gujarati consent forms need native-speaker review.
+
+State after this batch: 1178 unit tests, 32/32 acceptance checks, axe 0 violations in
+102 scans in all three themes; JS budget 213–235 KB of 260 on 11 pages; low-end check
+6.2 s first visit, 0.6 s repeat.
