@@ -23,13 +23,16 @@ export function RevisionCard({ catalog }: { catalog: LessonMeta[] }) {
 
   if (count === 0) return null;
   return (
-    <section aria-labelledby="revision-heading" className="card flex flex-col gap-3" data-testid="revision-card">
-      <h2 id="revision-heading" className="text-xl font-semibold">
+    <section aria-labelledby="revision-heading" className="card flex flex-col gap-3 border-saffron/60" data-testid="revision-card">
+      <p className="eyebrow text-saffron" aria-hidden="true">
+        Today
+      </p>
+      <h2 id="revision-heading" className="text-2xl font-bold">
         Daily revision
       </h2>
       <p className="text-lg">{revisionInvite(count)}</p>
       <p>
-        <Link href="/revise" className="btn">
+        <Link href="/revise" className="btn btn-lg btn-saffron">
           Start revision
         </Link>
       </p>

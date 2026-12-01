@@ -48,18 +48,18 @@ export function VoiceControls(p: VoiceControlsProps) {
         <button type="button" className="btn btn-primary" onClick={p.onNext} disabled={p.disabled} aria-keyshortcuts={ks("next")}>
           {p.answering ? "Skip question" : "Next"} <Key a="next" scheme={p.keys} />
         </button>
-        <button type="button" className="btn" onClick={p.onRepeat} disabled={p.disabled} aria-keyshortcuts={ks("repeat")}>
+        <button type="button" className="btn btn-teal" onClick={p.onRepeat} disabled={p.disabled} aria-keyshortcuts={ks("repeat")}>
           Repeat <Key a="repeat" scheme={p.keys} />
         </button>
         {p.answering ? (
-          <button type="button" className="btn" onClick={p.onHint} disabled={p.disabled} aria-keyshortcuts={ks("hint")}>
+          <button type="button" className="btn btn-saffron" onClick={p.onHint} disabled={p.disabled} aria-keyshortcuts={ks("hint")}>
             Hint <Key a="hint" scheme={p.keys} />
           </button>
         ) : null}
-        <button type="button" className="btn" onClick={p.onSimplify} disabled={p.disabled} aria-keyshortcuts={ks("simplify")}>
+        <button type="button" className="btn btn-teal" onClick={p.onSimplify} disabled={p.disabled} aria-keyshortcuts={ks("simplify")}>
           Explain simply <Key a="simplify" scheme={p.keys} />
         </button>
-        <button type="button" className="btn" onClick={p.onExample} disabled={p.disabled} aria-keyshortcuts={ks("example")}>
+        <button type="button" className="btn btn-saffron" onClick={p.onExample} disabled={p.disabled} aria-keyshortcuts={ks("example")}>
           Example <Key a="example" scheme={p.keys} />
         </button>
         <button type="button" className="btn" onClick={p.onBack} disabled={p.disabled} aria-keyshortcuts={ks("back")}>

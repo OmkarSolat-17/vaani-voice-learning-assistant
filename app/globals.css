@@ -218,6 +218,20 @@ main:has(.wide-page) {
       0 0 0 4px color-mix(in srgb, var(--accent) 22%, transparent),
       0 12px 28px -12px var(--accent);
   }
+  /* Mockup colour coding: teal = hear it again, saffron = more help.
+     Text stays ink colour, so contrast never depends on the tint. */
+  .btn-teal {
+    border-color: color-mix(in srgb, var(--accent) 70%, var(--line));
+    background: color-mix(in srgb, var(--accent) 12%, var(--surface));
+  }
+  .btn-saffron {
+    border-color: color-mix(in srgb, var(--saffron) 70%, var(--line));
+    background: color-mix(in srgb, var(--saffron) 12%, var(--surface));
+  }
+  .btn-saffron:hover:not(:disabled) {
+    border-color: var(--saffron);
+    box-shadow: 0 0 0 4px color-mix(in srgb, var(--saffron) 18%, transparent);
+  }
   .btn-lg {
     min-height: 56px;
     padding: 0.75rem 1.6rem;
