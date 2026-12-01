@@ -1,5 +1,6 @@
 "use client";
 
+import { reviewLabel } from "@/lib/lessons/reviewLabel";
 import { warmupQuestions } from "@/lib/learning/pretest";
 import type { Refresher } from "@/lib/learning/repair";
 import Link from "next/link";
@@ -150,9 +151,7 @@ export function LearnClient({
         </p>
         <h1 className="text-4xl font-bold sm:text-5xl">{lesson.topic}</h1>
         <p className="text-sm text-muted" data-testid="review-status">
-          {lesson.review
-            ? `Reviewed by ${lesson.review.reviewer} (${lesson.review.role}) on ${lesson.review.date}.`
-            : "Draft lesson: not yet reviewed by a teacher."}
+          {reviewLabel(lesson).long}
         </p>
       </header>
 

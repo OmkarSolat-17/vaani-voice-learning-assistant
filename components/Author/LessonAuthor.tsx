@@ -1,5 +1,6 @@
 "use client";
 
+import { reviewLabel } from "@/lib/lessons/reviewLabel";
 import { useMemo, useRef, useState } from "react";
 import { useAnnouncer } from "@/components/AccessibleUI/Announcer";
 import type { LessonV2 } from "@/lib/lessons/schema";
@@ -146,8 +147,7 @@ export function LessonAuthor({ lessons }: { lessons: LessonV2[] }) {
         )}
         {lesson && (
           <p>
-            Narration: about {lessonListeningMinutes(lesson)} minutes. Status: {lesson.status}
-            {lesson.review ? `, reviewed by ${lesson.review.reviewer} (${lesson.review.role}) on ${lesson.review.date}` : ", not yet reviewed by a teacher"}.
+            Narration: about {lessonListeningMinutes(lesson)} minutes. Status: {lesson.status}. {reviewLabel(lesson).long}
           </p>
         )}
       </section>

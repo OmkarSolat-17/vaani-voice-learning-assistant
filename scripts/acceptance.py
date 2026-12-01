@@ -545,7 +545,10 @@ def main():
 
         # 10m. Share with a teacher (opt-in file), and the teacher view (nothing uploaded)
         exp_.goto(BASE + "/learn/math-rational-numbers")
-        expect(exp_.get_by_test_id("review-status")).to_have_text("Draft lesson: not yet reviewed by a teacher.")
+        # Honest label: checked by the authors, but never "reviewed" without a teacher.
+        expect(exp_.get_by_test_id("review-status")).to_have_text(
+            re.compile(r"^Checked by the VaaNi team on \d{4}-\d{2}-\d{2}: .*Not yet reviewed by a teacher\.$")
+        )
         exp_.get_by_role("button", name="Start lesson").click()
         expect(transcript(exp_)).to_contain_text("Welcome to Rational Numbers")
         exp_.goto(BASE + "/progress")

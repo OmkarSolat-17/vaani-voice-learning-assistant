@@ -108,6 +108,11 @@ export default function Home() {
                     <span className="chip chip-teal">
                       Reviewed by {l.review.reviewer}, {l.review.role}, on {l.review.date}.
                     </span>
+                  ) : l.authorCheck ? (
+                    <span className="text-accent text-sm font-semibold" data-testid="team-checked">
+                      <span aria-hidden="true">✓ </span>
+                      {strings.teamCheckedNote}
+                    </span>
                   ) : (
                     <span className="text-saffron text-sm font-semibold">
                       <span aria-hidden="true">● </span>

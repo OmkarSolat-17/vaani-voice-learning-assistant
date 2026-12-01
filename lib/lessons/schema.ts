@@ -97,6 +97,26 @@ export const ReviewSchema = z.object({
   notes: z.string().trim().optional(),
 });
 
+/**
+ * The authors' own check. Written by `npm run lesson:selfcheck` only when the
+ * automated checks show no errors and no warnings. It is NOT a teacher review:
+ * the lesson stays a draft and `verified` stays false. Pages show it as
+ * "Checked by the VaaNi team. Teacher review pending."
+ */
+export const AuthorCheckSchema = z.object({
+  by: text,
+  date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "date must be YYYY-MM-DD"),
+  checked: z.object({
+    /** Every answer worked out again by hand. */
+    answers: z.literal(true),
+    /** Every spoken line, hint and explanation read through for sense by ear. */
+    listening: z.literal(true),
+    /** The Hindi explanation read alongside the English. */
+    hindi: z.boolean(),
+  }),
+  notes: z.string().trim().optional(),
+});
+
 export const LessonSchema = z
   .object({
     schemaVersion: z.literal(2),
@@ -108,6 +128,7 @@ export const LessonSchema = z
     verified: z.boolean(),
     status: z.enum(["draft", "reviewed", "stub"]),
     review: ReviewSchema.optional(),
+    authorCheck: AuthorCheckSchema.optional(),
     note: z.string().optional(),
     estimatedMinutes: z.number().int().positive(),
     curriculum: CurriculumSchema,
@@ -130,6 +151,7 @@ export const LessonSchema = z
     if (l.verified !== (l.status === "reviewed" && !!l.review)) issue("verified must be true exactly when the lesson is reviewed", ["verified"]);
     if (l.curriculum.mappingVerified && !l.review?.checked.mapping)
       issue("mappingVerified needs a review record that checked the curriculum mapping", ["curriculum", "mappingVerified"]);
+    if (l.authorCheck && l.status === "stub") issue("a stub lesson cannot carry an author check", ["authorCheck"]);
 
     const conceptIds = new Set(l.concepts.map((c) => c.id));
     l.concepts.forEach((c, i) =>
@@ -185,6 +207,7 @@ export type Section = z.output<typeof SectionSchema>;
 export type Faq = z.output<typeof FaqSchema>;
 export type LessonV2 = z.output<typeof LessonSchema>;
 export type Review = z.output<typeof ReviewSchema>;
+export type AuthorCheck = z.output<typeof AuthorCheckSchema>;
 
 /** Parse a lesson or throw a readable error listing every problem. */
 export function parseLesson(raw: unknown, source = "lesson"): LessonV2 {

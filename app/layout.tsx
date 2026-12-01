@@ -60,7 +60,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
                 <a href="/settings#privacy" className="link">
                   Details
                 </a>
-                . Lesson content is a draft awaiting teacher review.
+                . Lessons are checked by the VaaNi team; teacher review is still pending.
               </p>
               <p>
                 <span className="mb-1 block font-bold text-ink">No smartphone?</span>

@@ -4,6 +4,8 @@ import { LessonSchema, type LessonV2 } from "@/lib/lessons/schema";
 import { lintText, lintLesson, listeningSeconds, sentences } from "@/lib/authoring/earLint";
 import { checkLesson, formatReport, sayAloud } from "@/lib/authoring/check";
 import { applyReview } from "@/lib/authoring/review";
+import { applyAuthorCheck } from "@/lib/authoring/selfcheck";
+import { reviewLabel } from "@/lib/lessons/reviewLabel";
 import { reviewSheetHtml } from "@/lib/authoring/sheet";
 
 const known = Object.fromEntries(listLessons().map((l) => [l.id, l]));
@@ -162,5 +164,89 @@ describe("teacher review", () => {
     // every checkbox and notes box has a label
     const ids = [...html.matchAll(/<(?:input|textarea)[^>]* id="([^"]+)"/g)].map((m) => m[1]);
     for (const id of ids) expect(html).toContain(`for="${id}"`);
+  });
+});
+
+describe("authors' self-check (not a teacher review)", () => {
+  const base = () => clone(getLesson("math-ratio-proportion")!);
+  const ok = (l: LessonV2) => checkLesson(l, "x", known);
+  const input = { by: "VaaNi team", hindi: true, confirmed: true, date: "2026-11-30" };
+
+  it("refuses without a name or confirmation", () => {
+    const l = base();
+    expect(applyAuthorCheck(l, ok(l), { ...input, by: " " }).ok).toBe(false);
+    const r = applyAuthorCheck(l, ok(l), { ...input, confirmed: false });
+    expect(r.ok).toBe(false);
+    if (!r.ok) expect(r.reason).toMatch(/--i-have-checked/);
+  });
+
+  it("refuses on any error, and on any warning (stricter than the machine part of a review)", () => {
+    const broken = base();
+    broken.quiz[0].accept = ["—"];
+    expect(applyAuthorCheck(broken, ok(broken), input).ok).toBe(false);
+    const wordy = base();
+    wordy.sections[0].narration +=
+      " This sentence is written to be far too long for anyone to hold in memory when it is only heard and never seen on a page at all.";
+    const report = ok(wordy);
+    expect(report.errors).toHaveLength(0);
+    expect(report.warnings.length).toBeGreaterThan(0);
+    const r = applyAuthorCheck(wordy, report, input);
+    expect(r.ok).toBe(false);
+    if (!r.ok) expect(r.reason).toMatch(/warning/);
+  });
+
+  it("records who and when, and leaves the lesson a draft", () => {
+    const l = base();
+    delete l.authorCheck;
+    const r = applyAuthorCheck(l, ok(l), { ...input, notes: "Fixed one hint." });
+    expect(r.ok).toBe(true);
+    if (!r.ok) return;
+    expect(r.lesson.status).toBe("draft");
+    expect(r.lesson.verified).toBe(false);
+    expect(r.lesson.review).toBeUndefined();
+    expect(r.lesson.curriculum.mappingVerified).toBe(false);
+    expect(r.lesson.authorCheck).toEqual({
+      by: "VaaNi team",
+      date: "2026-11-30",
+      checked: { answers: true, listening: true, hindi: true },
+      notes: "Fixed one hint.",
+    });
+  });
+
+  it("an author check never satisfies the schema's rules for 'reviewed' or 'verified'", () => {
+    const l = { ...base(), authorCheck: { by: "VaaNi team", date: "2026-11-30", checked: { answers: true, listening: true, hindi: true } } };
+    expect(LessonSchema.safeParse(l).success).toBe(true);
+    expect(LessonSchema.safeParse({ ...l, status: "reviewed" }).success).toBe(false);
+    expect(LessonSchema.safeParse({ ...l, verified: true }).success).toBe(false);
+    expect(LessonSchema.safeParse({ ...l, authorCheck: { ...l.authorCheck, checked: { answers: false, listening: true, hindi: true } } }).success).toBe(false);
+  });
+
+  it("labels the three states honestly", () => {
+    const draft = { status: "draft" };
+    expect(reviewLabel(draft).state).toBe("draft");
+    expect(reviewLabel(draft).long).toBe("Draft lesson: not yet reviewed by a teacher.");
+    const team = { status: "draft", authorCheck: { by: "VaaNi team", date: "2026-11-30", checked: { answers: true as const, listening: true as const, hindi: true } } };
+    expect(reviewLabel(team).state).toBe("team-checked");
+    expect(reviewLabel(team).long).toMatch(/^Checked by VaaNi team on 2026-11-30: .*Not yet reviewed by a teacher\.$/);
+    expect(reviewLabel(team).short).toContain("teacher review pending");
+    expect(reviewLabel(team).long).not.toMatch(/^Reviewed/);
+    const reviewed = {
+      status: "reviewed",
+      review: { reviewer: "Mrs Desai", role: "Maths teacher", date: "2026-12-01", checked: { accuracy: true as const, language: true as const, listening: true as const, generators: true as const, mapping: true } },
+      authorCheck: team.authorCheck,
+    };
+    expect(reviewLabel(reviewed).long).toBe("Reviewed by Mrs Desai (Maths teacher) on 2026-12-01.");
+  });
+
+  it("every shipped lesson that claims an author check is still a draft with clean checks", () => {
+    for (const meta of listLessons()) {
+      const l = getLesson(meta.id)!;
+      if (!l.authorCheck) continue;
+      expect(l.status).toBe("draft");
+      expect(l.verified).toBe(false);
+      const r = ok(l);
+      expect(r.errors).toEqual([]);
+      expect(r.warnings).toEqual([]);
+    }
   });
 });

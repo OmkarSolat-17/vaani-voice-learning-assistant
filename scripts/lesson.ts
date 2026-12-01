@@ -12,6 +12,7 @@ import { LessonSchema, type LessonV2 } from "@/lib/lessons/schema";
 import { checkLesson, formatReport, type CheckReport } from "@/lib/authoring/check";
 import { checkTranslation } from "@/lib/authoring/checkTranslation";
 import { reviewSheetHtml } from "@/lib/authoring/sheet";
+import { applyAuthorCheck } from "@/lib/authoring/selfcheck";
 import { applyReview } from "@/lib/authoring/review";
 
 const ROOT = process.cwd();
@@ -105,7 +106,28 @@ if (cmd === "check") {
   }
   writeFileSync(join(ROOT, file), JSON.stringify(result.lesson, null, 2) + "\n");
   console.log(`${file} is now marked reviewed by ${result.lesson.review!.reviewer} (${result.lesson.review!.role}).`);
+} else if (cmd === "selfcheck") {
+  const file = positional[0];
+  if (!file) {
+    console.error('Usage: npm run lesson:selfcheck -- <file> --by "VaaNi team" [--hindi] --i-have-checked');
+    process.exit(1);
+  }
+  const report = check([file])[0];
+  const result = applyAuthorCheck(read(join(ROOT, file)), report, {
+    by: arg("by"),
+    notes: arg("notes"),
+    hindi: process.argv.includes("--hindi"),
+    confirmed: process.argv.includes("--i-have-checked"),
+    date: new Date().toISOString().slice(0, 10),
+  });
+  if (!result.ok) {
+    console.error(result.reason);
+    if (report.errors.length + report.warnings.length) console.error("\n" + formatReport(report));
+    process.exit(1);
+  }
+  writeFileSync(join(ROOT, file), JSON.stringify(result.lesson, null, 2) + "\n");
+  console.log(`${file}: checked by ${result.lesson.authorCheck!.by}. Still a draft until a teacher reviews it.`);
 } else {
-  console.log("Usage: npm run lesson:check [files...] | lesson:sheet <lesson-id> | lesson:review <file> --reviewer ... --role ... --i-have-reviewed");
+  console.log("Usage: npm run lesson:check [files...] | lesson:sheet <lesson-id> | lesson:review <file> --reviewer ... --role ... --i-have-reviewed | lesson:selfcheck <file> --by ... --i-have-checked");
   process.exit(cmd ? 1 : 0);
 }

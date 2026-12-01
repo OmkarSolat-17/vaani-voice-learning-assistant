@@ -17,7 +17,8 @@
     "lowend": "python3 scripts/lowend.py",
     "lesson:check": "vite-node --config vitest.config.mts scripts/lesson.ts check",
     "lesson:sheet": "vite-node --config vitest.config.mts scripts/lesson.ts sheet",
-    "lesson:review": "vite-node --config vitest.config.mts scripts/lesson.ts review"
+    "lesson:review": "vite-node --config vitest.config.mts scripts/lesson.ts review",
+    "lesson:selfcheck": "vite-node --config vitest.config.mts scripts/lesson.ts selfcheck"
   },
   "dependencies": {
     "next": "16.4.6",
