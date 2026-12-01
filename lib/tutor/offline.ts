@@ -72,7 +72,7 @@ export function offlineAnswer(
   }
 
   // ask
-  // Hindi/Gujarati maths words ("प्रतिशत", "ટકા") are mapped to the lesson's English terms.
+  // Hindi/Gujarati subject words ("प्रतिशत", "ટકા") are mapped to the lesson's English terms.
   const q = keywords(termsToEnglish(req.text ?? ""));
   if (q.length === 0) {
     return {

@@ -14,7 +14,7 @@ import { toLessonMeta } from "@/lib/learning/recommend";
 export const metadata: Metadata = {
   title: "VaaNi — Voice Learning Companion",
   description:
-    "A voice-first, screen-reader-friendly AI maths tutor for visually impaired students in Classes 8–10.",
+    "A voice-first, screen-reader-friendly tutor for mathematics, science and AI, for visually impaired students in Classes 8–10.",
   applicationName: "VaaNi",
   appleWebApp: { capable: true, title: "VaaNi", statusBarStyle: "default" },
   icons: { icon: "/favicon.ico", apple: "/icons/apple-touch-icon.png" },

@@ -5,6 +5,7 @@ import { ContinueLearning } from "@/components/Home/ContinueLearning";
 import { AudioTour } from "@/components/Onboarding/AudioTour";
 import { RevisionCard } from "@/components/Home/RevisionCard";
 import { strings } from "@/lib/i18n/strings";
+import { groupBySubject, subjectInfo } from "@/lib/lessons/subjects";
 
 // A glyph per lesson for the card tile (decorative; the title says it all).
 const GLYPH: Record<string, string> = {
@@ -15,10 +16,23 @@ const GLYPH: Record<string, string> = {
   "math-rational-numbers": "±",
   "math-linear-equations": "x=",
   "math-mensuration": "□",
+  "sci-forces": "→←",
+  "sci-pressure": "≋",
+  "sci-matter": "⚛",
+  "ai-what-is-ai": "AI",
+  "ai-project-cycle": "↻",
+  "ai-evaluation": "✓✗",
+};
+
+// One short line per subject, under its heading.
+const SUBJECT_BLURB: Record<string, string> = {
+  Mathematics: "Number sense to equations, with rupees, marks and cricket.",
+  Science: "From the NCERT Curiosity book: forces, pressure and the nature of matter.",
+  "Artificial Intelligence": "From CBSE subject 417: what AI is, how an AI project is built, and how to judge a model.",
 };
 
 const FEATURES = [
-  { title: "Explains out loud", text: "Every idea is told like a teacher would, with Indian examples: rupees, marks, cricket." },
+  { title: "Explains out loud", text: "Every idea is told like a teacher would, with Indian examples: rupees, marks, cricket, monsoon winds." },
   { title: "Answers your questions", text: "Ask “why do we divide by 100?” by voice or keyboard. Answers come from the lesson." },
   { title: "Never stuck", text: "Say repeat, simpler, example, hint, go back or where am I, at any moment." },
   { title: "Works with screen readers", text: "NVDA, JAWS, VoiceOver and TalkBack, keyboard only, offline, in English and Hindi." },
@@ -29,6 +43,7 @@ export default function Home() {
   const catalog = lessons.map(toLessonMeta);
   const topic = (id: string) => lessons.find((l) => l.id === id)?.topic ?? id;
   const ideas = lessons.reduce((t, l) => t + l.concepts.length, 0);
+  const groups = groupBySubject(lessons);
 
   return (
     <div className="wide-page flex flex-col gap-10">
@@ -39,6 +54,7 @@ export default function Home() {
           <p className="gradient-text text-2xl font-bold sm:text-3xl">{strings.tagline}</p>
           <p className="max-w-2xl text-lg text-muted">{strings.intro}</p>
           <ul className="flex flex-wrap gap-2 text-sm" aria-label="At a glance">
+            <li className="chip chip-teal">{groups.length} subjects</li>
             <li className="chip chip-teal">{lessons.length} lessons</li>
             <li className="chip chip-teal">{ideas} ideas</li>
             <li className="chip chip-teal">Voice or keyboard</li>
@@ -69,60 +85,78 @@ export default function Home() {
           <h2 id="lessons-heading" className="text-3xl font-bold">
             {strings.lessonsHeading}
           </h2>
-          <p className="text-muted">Lessons are listed in the recommended order. Each one builds on the ones before it.</p>
+          <p className="text-muted">Lessons are grouped by subject, in the recommended order. Each one builds on the ones before it.</p>
         </div>
         {lessons.length === 0 ? (
           <p>{strings.noLessons}</p>
         ) : (
-          <ol className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {lessons.map((l, i) => (
-              <li key={l.id} className="card lift relative flex flex-col gap-3">
-                <div className="flex items-start gap-3">
-                  <span
-                    aria-hidden="true"
-                    className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl text-lg font-extrabold text-accent-ink"
-                    style={{ background: "var(--accent-grad)" }}
-                  >
-                    {GLYPH[l.id] ?? i + 1}
-                  </span>
-                  <div className="flex min-w-0 flex-col gap-0.5">
-                    <h3 className="text-lg font-bold leading-snug">
-                      {/* The whole card is clickable through this link's stretched area. */}
-                      <Link href={`/learn/${l.id}`} className="text-ink no-underline after:absolute after:inset-0 after:rounded-[1.25rem] hover:underline">
-                        <span className="sr-only">Lesson {i + 1}: </span>
-                        {l.topic}
-                      </Link>
-                    </h3>
-                    <p className="text-sm text-muted">
-                      <span className="capitalize">{l.subject}</span> · Class {l.classLevel} · about {l.estimatedMinutes}{" "}
-                      {strings.minutes} · {l.concepts.length} {strings.concepts}
-                    </p>
-                  </div>
+          groups.map(([subject, list]) => {
+            const info = subjectInfo(subject);
+            const hid = `subject-${info?.slug ?? "other"}`;
+            return (
+              <section key={subject} aria-labelledby={hid} className="flex flex-col gap-3">
+                <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+                  <h3 id={hid} className="text-2xl font-bold">
+                    {subject}
+                  </h3>
+                  <p className="text-sm text-muted">
+                    {list.length} lessons{info ? ` · ${info.classes}` : ""}
+                  </p>
                 </div>
-                <p>{l.objectives[0]}</p>
-                {l.prerequisites.length ? (
-                  <p className="text-sm text-muted">Builds on: {l.prerequisites.map(topic).join(", ")}</p>
-                ) : null}
-                <p className="mt-auto">
-                  {l.status === "reviewed" && l.review ? (
-                    <span className="chip chip-teal">
-                      Reviewed by {l.review.reviewer}, {l.review.role}, on {l.review.date}.
-                    </span>
-                  ) : l.authorCheck ? (
-                    <span className="text-accent text-sm font-semibold" data-testid="team-checked">
-                      <span aria-hidden="true">✓ </span>
-                      {strings.teamCheckedNote}
-                    </span>
-                  ) : (
-                    <span className="text-saffron text-sm font-semibold">
-                      <span aria-hidden="true">● </span>
-                      {strings.draftNote}
-                    </span>
-                  )}
-                </p>
-              </li>
-            ))}
-          </ol>
+                {SUBJECT_BLURB[subject] ? <p className="text-muted">{SUBJECT_BLURB[subject]}</p> : null}
+                <ol className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                  {list.map((l, i) => (
+                    <li key={l.id} className="card lift relative flex flex-col gap-3">
+                      <div className="flex items-start gap-3">
+                        <span
+                          aria-hidden="true"
+                          className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl text-lg font-extrabold text-accent-ink"
+                          style={{ background: "var(--accent-grad)" }}
+                        >
+                          {GLYPH[l.id] ?? i + 1}
+                        </span>
+                        <div className="flex min-w-0 flex-col gap-0.5">
+                          <h4 className="text-lg font-bold leading-snug">
+                            {/* The whole card is clickable through this link's stretched area. */}
+                            <Link href={`/learn/${l.id}`} className="text-ink no-underline after:absolute after:inset-0 after:rounded-[1.25rem] hover:underline">
+                              <span className="sr-only">
+                                {subject} lesson {i + 1}:{" "}
+                              </span>
+                              {l.topic}
+                            </Link>
+                          </h4>
+                          <p className="text-sm text-muted">
+                            Class {l.classLevel} · about {l.estimatedMinutes} {strings.minutes} · {l.concepts.length} {strings.concepts}
+                          </p>
+                        </div>
+                      </div>
+                      <p>{l.objectives[0]}</p>
+                      {l.prerequisites.length ? (
+                        <p className="text-sm text-muted">Builds on: {l.prerequisites.map(topic).join(", ")}</p>
+                      ) : null}
+                      <p className="mt-auto">
+                        {l.status === "reviewed" && l.review ? (
+                          <span className="chip chip-teal">
+                            Reviewed by {l.review.reviewer}, {l.review.role}, on {l.review.date}.
+                          </span>
+                        ) : l.authorCheck ? (
+                          <span className="text-accent text-sm font-semibold" data-testid="team-checked">
+                            <span aria-hidden="true">✓ </span>
+                            {strings.teamCheckedNote}
+                          </span>
+                        ) : (
+                          <span className="text-saffron text-sm font-semibold">
+                            <span aria-hidden="true">● </span>
+                            {strings.draftNote}
+                          </span>
+                        )}
+                      </p>
+                    </li>
+                  ))}
+                </ol>
+              </section>
+            );
+          })
         )}
       </section>
 

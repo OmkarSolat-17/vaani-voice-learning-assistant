@@ -12,7 +12,7 @@ export const TOUR: Record<TourStepId, { title: string; speech: (scheme: Shortcut
   voice: {
     title: "Your voice speed",
     speech: () =>
-      "Hi, I'm VaaNi. I teach maths by talking with you. First, is my voice comfortable? Choose slower, faster, or that's fine. If you use a screen reader, choose I use a screen reader, and I will speak through it instead.",
+      "Hi, I'm VaaNi. I teach maths, science and AI by talking with you. First, is my voice comfortable? Choose slower, faster, or that's fine. If you use a screen reader, choose I use a screen reader, and I will speak through it instead.",
   },
   mic: {
     title: "Check your microphone",

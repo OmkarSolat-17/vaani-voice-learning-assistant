@@ -27,6 +27,12 @@ const TOPIC: Record<string, Record<ReportLang, string>> = {
   "math-rational-numbers": { en: "Rational Numbers", hi: "परिमेय संख्याएँ", gu: "સંમેય સંખ્યાઓ" },
   "math-linear-equations": { en: "Linear Equations", hi: "रैखिक समीकरण", gu: "સુરેખ સમીકરણ" },
   "math-mensuration": { en: "Area and Volume", hi: "क्षेत्रफल और आयतन", gu: "ક્ષેત્રફળ અને ઘનફળ" },
+  "sci-forces": { en: "Forces", hi: "बल", gu: "બળ" },
+  "sci-pressure": { en: "Pressure, Winds and Storms", hi: "दाब, पवन और तूफ़ान", gu: "દબાણ, પવન અને વાવાઝોડાં" },
+  "sci-matter": { en: "Elements, Compounds and Mixtures", hi: "तत्व, यौगिक और मिश्रण", gu: "તત્ત્વ, સંયોજન અને મિશ્રણ" },
+  "ai-what-is-ai": { en: "What is AI", hi: "AI क्या है", gu: "AI શું છે" },
+  "ai-project-cycle": { en: "The AI Project Cycle", hi: "AI प्रोजेक्ट चक्र", gu: "AI પ્રોજેક્ટ ચક્ર" },
+  "ai-evaluation": { en: "Evaluating an AI Model", hi: "AI मॉडल का मूल्यांकन", gu: "AI મોડેલનું મૂલ્યાંકન" },
 };
 
 type Words = {

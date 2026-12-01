@@ -6,7 +6,7 @@ export default function manifest(): MetadataRoute.Manifest {
   return {
     name: "VaaNi — Voice Learning Companion",
     short_name: "VaaNi",
-    description: "A voice-first maths tutor for visually impaired students. Works offline once opened.",
+    description: "A voice-first tutor for mathematics, science and AI, for visually impaired students. Works offline once opened.",
     lang: "en-IN",
     start_url: "/",
     scope: "/",

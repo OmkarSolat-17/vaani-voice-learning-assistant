@@ -7,7 +7,7 @@ const en = {
   appName: "VaaNi",
   tagline: "Learn by listening. Understand by speaking.",
   intro:
-    "VaaNi is a voice-first maths tutor. It explains each idea out loud, checks your understanding with short questions, and answers anything you ask — by voice or keyboard.",
+    "VaaNi is a voice-first tutor for mathematics, science and AI. It explains each idea out loud, checks your understanding with short questions, and answers anything you ask — by voice or keyboard.",
   continueHeading: "Continue learning",
   continueAction: "Continue",
   startAction: "Start",

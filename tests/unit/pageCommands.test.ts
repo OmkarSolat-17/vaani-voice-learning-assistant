@@ -140,3 +140,23 @@ describe("exam practice by voice", () => {
     expect(PAGE_HELP).toMatch(/exam practice/);
   });
 });
+
+describe("science and AI lessons by voice", () => {
+  it.each([
+    ["open forces", "sci-forces"],
+    ["open pressure", "sci-pressure"],
+    ["open mixtures", "sci-matter"],
+    ["open artificial intelligence", "ai-what-is-ai"],
+    ["open project cycle", "ai-project-cycle"],
+    ["open evaluating models", "ai-evaluation"],
+    ["बल खोलो", "sci-forces"],
+    ["दाब खोलो", "sci-pressure"],
+    ["मिश्रण खोलो", "sci-matter"],
+  ])("%s -> %s", (said, id) => {
+    expect(parsePageCommand(said, catalog)).toEqual({ kind: "open", lessonId: id });
+  });
+
+  it("gives a science lesson's position within science", () => {
+    expect(arrivalText("/learn/sci-pressure", catalog, [], "2026-11-30T12:00:00Z")).toMatch(/^Pressure, Winds and Storms, Science lesson 2 of 3\. /);
+  });
+});

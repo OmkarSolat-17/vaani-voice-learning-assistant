@@ -18,7 +18,7 @@ function item(label: string, body: string): string {
 }
 
 export const CHECKLIST = [
-  ["accuracy", "Mathematics is correct in every explanation, example and answer."],
+  ["accuracy", "The subject content is correct in every explanation, example and answer."],
   ["language", "Language suits Classes 8 to 10, with Indian context (rupees, marks, shops, cricket)."],
   ["listening", "Listening test: each section read aloud is clear without seeing anything (use /author → Listen)."],
   ["generators", "Sample generated questions below are sensible and their answers correct."],
@@ -99,7 +99,7 @@ ${samples.map(({ t, q }) => item(`${t.id} sample`, `<p><strong>${esc(q.prompt)}<
 
 <h2>9. Sign-off</h2>
 <p>Reviewer name: ______________________ Role: ______________________ School: ______________________ Date: __________</p>
-<p class="small">When every item is OK, record the review: <code>npm run lesson:review -- content/lessons/…/file.json --reviewer "Name" --role "Maths teacher" --school "…" --mapping --i-have-reviewed</code></p>
+<p class="small">When every item is OK, record the review: <code>npm run lesson:review -- content/lessons/…/file.json --reviewer "Name" --role "Subject teacher" --school "…" --mapping --i-have-reviewed</code></p>
 </body></html>
 `;
 }

@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import type { Lesson } from "@/lib/lessons/types";
+import { groupBySubject } from "@/lib/lessons/subjects";
 import { useAnnouncer } from "@/components/AccessibleUI/Announcer";
 import { AnswerInput } from "@/components/Learn/AnswerInput";
 import { VoiceStatus, type VoiceState } from "@/components/Learn/VoiceStatus";
@@ -39,7 +40,11 @@ const COUNTS = [5, 10, 15, 20];
 // Exam practice (Phase 7.4): a spoken paper with a reader's and a scribe's
 // rules. All exam logic is in lib/exam/exam.ts; this component wires it to
 // the voice, the timer and the page.
-export function ExamSession({ lessons }: { lessons: Pick<Lesson, "id" | "topic" | "concepts" | "quiz" | "practice" | "misconceptions">[] }) {
+export function ExamSession({
+  lessons,
+}: {
+  lessons: (Pick<Lesson, "id" | "topic" | "concepts" | "quiz" | "practice" | "misconceptions"> & { subject?: string })[];
+}) {
   const announce = useAnnouncer();
   const [settings] = useSettings();
   const voice = useVoice(announce, {
@@ -49,7 +54,9 @@ export function ExamSession({ lessons }: { lessons: Pick<Lesson, "id" | "topic" 
     earcons: settings.earcons,
     speechOnDevice: settings.speechOnDevice,
   });
-  const [chosen, setChosen] = useState<string[]>(() => lessons.map((l) => l.id));
+  const groups = groupBySubject(lessons);
+  // A real paper is one subject: start with the first subject's lessons ticked.
+  const [chosen, setChosen] = useState<string[]>(() => (groups[0]?.[1] ?? lessons).map((l) => l.id));
   const [count, setCount] = useState(10);
   const [timeMode, setTimeMode] = useState<TimeMode>("extra");
   const [exam, setExam] = useState<ExamState | null>(null);
@@ -196,15 +203,19 @@ export function ExamSession({ lessons }: { lessons: Pick<Lesson, "id" | "topic" 
             Like a board exam with a reader and a scribe: VaaNi reads each question, you can ask for it again, and your
             answer is read back before it is written down. No hints, and no marking until you hand in.
           </p>
-          <fieldset className="flex flex-col gap-2">
-            <legend className="font-semibold">Lessons in the paper</legend>
-            {lessons.map((l) => (
-              <label key={l.id} className="flex items-center gap-2">
-                <input type="checkbox" checked={chosen.includes(l.id)} onChange={() => toggle(l.id)} />
-                {l.topic}
-              </label>
-            ))}
-          </fieldset>
+          {groups.map(([subject, list]) => (
+            <fieldset key={subject} className="flex flex-col gap-2">
+              <legend className="font-semibold">
+                {groups.length > 1 && subject ? `${subject} lessons in the paper` : "Lessons in the paper"}
+              </legend>
+              {list.map((l) => (
+                <label key={l.id} className="flex items-center gap-2">
+                  <input type="checkbox" checked={chosen.includes(l.id)} onChange={() => toggle(l.id)} />
+                  {l.topic}
+                </label>
+              ))}
+            </fieldset>
+          ))}
           <label className="flex flex-col gap-1">
             <span className="font-semibold">Number of questions</span>
             <select className="field max-w-xs" value={count} onChange={(e) => setCount(Number(e.target.value))}>
