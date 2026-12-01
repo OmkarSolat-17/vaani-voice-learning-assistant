@@ -2,6 +2,7 @@ import { matchCommand } from "@/lib/tutor/commands";
 import { normIndic } from "@/lib/i18n/indic";
 import { termsToEnglish } from "@/lib/i18n/glossary";
 import { recommendNext, type LessonMeta, type ProgressLike } from "@/lib/learning/recommend";
+import { groupBySubject, lessonPosition } from "@/lib/lessons/subjects";
 import { dueCards, revisionInvite, type ReviewSource } from "@/lib/learning/revision";
 
 // Voice outside lessons: a blind student should be able to move around the
@@ -133,7 +134,12 @@ export function parsePageCommand(input: string, catalog: LessonMeta[]): PageComm
 /** "Lessons: 1, Fractions and Decimals. 2, Understanding Percentages. …" */
 export function lessonsList(catalog: LessonMeta[]): string {
   if (catalog.length === 0) return "There are no lessons yet.";
-  return `There are ${catalog.length} lessons. ${catalog.map((l, i) => `${i + 1}, ${l.topic}.`).join(" ")} Say open, and a lesson name.`;
+  const groups = groupBySubject(catalog);
+  const num = new Map(catalog.map((l, i) => [l.id, i + 1]));
+  const item = (l: LessonMeta) => `${num.get(l.id)}, ${l.topic}.`;
+  if (groups.length < 2) return `There are ${catalog.length} lessons. ${catalog.map(item).join(" ")} Say open, and a lesson name.`;
+  const body = groups.map(([s, ls]) => `${s || "Other"}: ${ls.map(item).join(" ")}`).join(" ");
+  return `There are ${catalog.length} lessons in ${groups.length} subjects. ${body} Say open, and a lesson name.`;
 }
 
 /** Spoken answer to "how am I doing?" — counts, what needs revision, and what next. */
@@ -201,7 +207,7 @@ export function arrivalText(
       row && !row.completed
         ? "You have started this lesson. The Continue button is next: press Tab, then Enter, to pick up where you left off."
         : "The Start lesson button is next: press Tab, then Enter.";
-    return `${catalog[pos].topic}, lesson ${pos + 1} of ${catalog.length}. ${next}`;
+    return `${catalog[pos].topic}, ${lessonPosition(id, catalog)}. ${next}`;
   }
   if (pathname.startsWith("/progress")) return `Progress page. ${progressSummary(catalog, rows, nowIso)}`;
   if (pathname.startsWith("/revise")) {

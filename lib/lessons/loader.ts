@@ -7,6 +7,12 @@ import ratioProportion from "@/content/lessons/math/ratio-proportion.json";
 import rationalNumbers from "@/content/lessons/math/rational-numbers.json";
 import linearEquations from "@/content/lessons/math/linear-equations.json";
 import mensuration from "@/content/lessons/math/mensuration.json";
+import exploringForces from "@/content/lessons/science/exploring-forces.json";
+import pressureWinds from "@/content/lessons/science/pressure-winds.json";
+import matter from "@/content/lessons/science/elements-compounds-mixtures.json";
+import whatIsAi from "@/content/lessons/ai/what-is-ai.json";
+import projectCycle from "@/content/lessons/ai/project-cycle.json";
+import evaluatingModels from "@/content/lessons/ai/evaluating-models.json";
 
 // Registry of available lessons. Every lesson is validated against the schema
 // when this module loads — during `next build` that means a malformed lesson
@@ -20,6 +26,12 @@ const sources: [file: string, raw: unknown][] = [
   ["content/lessons/math/rational-numbers.json", rationalNumbers],
   ["content/lessons/math/linear-equations.json", linearEquations],
   ["content/lessons/math/mensuration.json", mensuration],
+  ["content/lessons/science/exploring-forces.json", exploringForces],
+  ["content/lessons/science/pressure-winds.json", pressureWinds],
+  ["content/lessons/science/elements-compounds-mixtures.json", matter],
+  ["content/lessons/ai/what-is-ai.json", whatIsAi],
+  ["content/lessons/ai/project-cycle.json", projectCycle],
+  ["content/lessons/ai/evaluating-models.json", evaluatingModels],
 ];
 
 const byId: Record<string, Lesson> = {};

@@ -15,10 +15,12 @@ import { emptyMastery } from "./mastery";
 /** The minimum lesson data needed (lets the client avoid bundling full lessons). */
 export type LessonMeta = Pick<Lesson, "id" | "topic" | "prerequisites"> & {
   concepts: Pick<Concept, "id" | "title">[];
+  /** "Mathematics", "Science", "Artificial Intelligence" (optional in tests). */
+  subject?: string;
 };
 
 export function toLessonMeta(l: Lesson): LessonMeta {
-  return { id: l.id, topic: l.topic, prerequisites: l.prerequisites, concepts: l.concepts.map(({ id, title }) => ({ id, title })) };
+  return { id: l.id, topic: l.topic, subject: l.subject, prerequisites: l.prerequisites, concepts: l.concepts.map(({ id, title }) => ({ id, title })) };
 }
 
 export interface ProgressLike {

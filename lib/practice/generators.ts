@@ -1,4 +1,5 @@
 import type { Question } from "@/lib/lessons/types";
+import { SCIENCE_AI_TEMPLATES } from "./scienceAi";
 
 // Question generators: endless fresh practice with new numbers for every
 // concept. Each template computes the correct answer AND the wrong answers
@@ -891,6 +892,8 @@ export const TEMPLATES: Template[] = [
       };
     },
   },
+  // Class 8 science and CBSE AI (lib/practice/scienceAi.ts)
+  ...SCIENCE_AI_TEMPLATES,
 ];
 
 // ---------- building questions ----------

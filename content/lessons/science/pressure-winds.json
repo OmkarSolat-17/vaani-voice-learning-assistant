@@ -1,0 +1,404 @@
+{
+  "schemaVersion": 2,
+  "id": "sci-pressure",
+  "subject": "Science",
+  "topic": "Pressure, Winds and Storms",
+  "classLevel": "8",
+  "language": "en-IN",
+  "verified": false,
+  "status": "draft",
+  "note": "Written for the VaaNi prototype from the NCERT Curiosity Class 8 chapter outline. Every answer is checked by an automated test; needs review by a science teacher before classroom use.",
+  "estimatedMinutes": 14,
+  "curriculum": {
+    "board": "NCERT (CBSE)",
+    "source": "NCERT Science Class 8, Curiosity (2025-26), Chapter 6: Pressure, Winds, Storms, and Cyclones",
+    "topics": [
+      "Pressure as force on an area",
+      "Pressure in liquids increases with depth",
+      "Air pressure, winds and cyclones"
+    ],
+    "mappingVerified": false
+  },
+  "objectives": [
+    "Work out pressure as force divided by area.",
+    "Explain why liquid pressure grows with depth.",
+    "Say which way wind blows between high and low pressure."
+  ],
+  "prerequisites": [
+    "sci-forces"
+  ],
+  "concepts": [
+    {
+      "id": "pressure-meaning",
+      "title": "Pressure is force on an area",
+      "description": "Pressure is force divided by the area it acts on, measured in pascals.",
+      "buildsOn": [
+        "sci-forces/force-meaning"
+      ]
+    },
+    {
+      "id": "liquid-pressure",
+      "title": "Pressure in liquids",
+      "description": "A liquid presses in all directions, and harder the deeper you go."
+    },
+    {
+      "id": "air-wind",
+      "title": "Air pressure and wind",
+      "description": "Air presses on everything; wind blows from high pressure to low pressure."
+    }
+  ],
+  "sections": [
+    {
+      "id": "force-area",
+      "conceptId": "pressure-meaning",
+      "title": "Force spread over an area",
+      "narration": "Pressure tells us how much force acts on each part of a surface. Pressure equals force divided by area. If the area is small, the same force gives a big pressure. That is why a sharp knife cuts better than a blunt one. Its thin edge puts all the force on a tiny area. Wide straps on a school bag spread the weight over a bigger area, so they press less on your shoulders. Force in newtons, divided by area in square metres, gives pressure in pascals.",
+      "simpler": "Same push, smaller area, more pressure. A pin point presses hard. A flat palm presses gently.",
+      "examples": [
+        "A force of 100 newtons on 2 square metres gives a pressure of 50 pascals.",
+        "Camels have wide feet, so they press less on sand and do not sink."
+      ]
+    },
+    {
+      "id": "liquids",
+      "conceptId": "liquid-pressure",
+      "title": "Deeper means more pressure",
+      "narration": "Water presses on everything in it, in all directions. The deeper you go, the more water is above you, so the pressure is greater. Make three holes in a plastic bottle, one above the other, and fill it with water. The water from the bottom hole spurts out the farthest, because the pressure there is greatest. For the same reason, the wall of a dam is made much thicker at the bottom than at the top.",
+      "simpler": "The more water on top of you, the harder it presses. Deep water presses harder than shallow water.",
+      "examples": [
+        "A diver at 10 metres feels more water pressure than a diver at 3 metres.",
+        "Your ears feel the push of water at the bottom of a swimming pool."
+      ]
+    },
+    {
+      "id": "wind",
+      "conceptId": "air-wind",
+      "title": "Why the wind blows",
+      "narration": "Air also has weight, and it presses on us from every side. This is air pressure. When the Sun heats the land, the air above it warms up, rises, and leaves lower pressure behind. Air always moves from a place of high pressure to a place of low pressure. That moving air is wind. A cyclone is a huge storm that forms over warm seas. At its centre, called the eye, the pressure is very low. Air rushes in towards it, spinning fast.",
+      "simpler": "Air pushes from where it is crowded to where there is room. Crowded is high pressure. Room is low pressure. The push is the wind.",
+      "examples": [
+        "On a sunny day, the land heats up and a cool breeze blows in from the sea.",
+        "The eye of a cyclone has very low pressure."
+      ]
+    }
+  ],
+  "misconceptions": [
+    {
+      "id": "mis-multiply",
+      "conceptId": "pressure-meaning",
+      "description": "Multiplies force by area instead of dividing.",
+      "remediation": "Pressure is force divided by area, not times. A bigger area spreads the force out, so the pressure gets smaller."
+    },
+    {
+      "id": "mis-big-area",
+      "conceptId": "pressure-meaning",
+      "description": "Thinks a bigger area gives more pressure.",
+      "remediation": "Spreading a force over a bigger area gives less pressure. That is why wide straps feel lighter and a sharp knife cuts better."
+    },
+    {
+      "id": "mis-shallow",
+      "conceptId": "liquid-pressure",
+      "description": "Thinks water pressure is greater near the surface.",
+      "remediation": "Deeper water has more water above it, so it presses harder. Pressure grows as you go down."
+    },
+    {
+      "id": "mis-low-to-high",
+      "conceptId": "air-wind",
+      "description": "Thinks wind blows from low pressure to high pressure.",
+      "remediation": "Air moves from high pressure to low pressure, like a crowd spreading into an empty room."
+    }
+  ],
+  "faq": [
+    {
+      "id": "faq-pascal",
+      "conceptId": "pressure-meaning",
+      "question": "What is the unit of pressure?",
+      "keywords": [
+        "unit",
+        "pascal",
+        "measure"
+      ],
+      "answer": "Pressure is measured in pascals. One pascal is a force of 1 newton on an area of 1 square metre."
+    },
+    {
+      "id": "faq-dam",
+      "conceptId": "liquid-pressure",
+      "question": "Why is a dam thicker at the bottom?",
+      "keywords": [
+        "dam",
+        "wall",
+        "thick"
+      ],
+      "answer": "Water pressure is greatest at the bottom, where the water is deepest. The wall must be strongest there."
+    },
+    {
+      "id": "faq-cyclone",
+      "conceptId": "air-wind",
+      "question": "What is a cyclone?",
+      "keywords": [
+        "cyclone",
+        "storm",
+        "eye"
+      ],
+      "answer": "A cyclone is a very large spinning storm that forms over warm seas. Its centre, the eye, has very low pressure, and strong winds blow in around it."
+    },
+    {
+      "id": "faq-feel-air",
+      "conceptId": "air-wind",
+      "question": "Why don't we feel air pressing on us?",
+      "keywords": [
+        "feel",
+        "crushed",
+        "body"
+      ],
+      "answer": "The air inside our body presses outwards just as hard as the air outside presses in. The two balance, so we do not feel crushed."
+    }
+  ],
+  "checks": [
+    {
+      "id": "c1",
+      "conceptId": "pressure-meaning",
+      "prompt": "A force of 100 newtons acts on an area of 2 square metres. What is the pressure in pascals?",
+      "expected": "50",
+      "accept": [
+        "50 pascals"
+      ],
+      "type": "numeric",
+      "hints": [
+        "Pressure is force divided by area.",
+        "Work out 100 divided by 2."
+      ],
+      "explanation": "100 divided by 2 is 50, so the pressure is 50 pascals.",
+      "misconceptionAnswers": [
+        {
+          "answer": "200",
+          "misconceptionId": "mis-multiply"
+        }
+      ]
+    },
+    {
+      "id": "c2",
+      "conceptId": "pressure-meaning",
+      "prompt": "With the same force, does a small area or a large area give more pressure?",
+      "expected": "small",
+      "accept": [
+        "smaller",
+        "small area"
+      ],
+      "type": "short-answer",
+      "hints": [
+        "Think of a sharp knife and a blunt one."
+      ],
+      "explanation": "A small area gives more pressure, because the force is not spread out.",
+      "misconceptionAnswers": [
+        {
+          "answer": "large",
+          "misconceptionId": "mis-big-area"
+        }
+      ]
+    },
+    {
+      "id": "c3",
+      "conceptId": "liquid-pressure",
+      "prompt": "A bottle has holes at the top, middle and bottom. From which hole does water spurt the farthest?",
+      "expected": "bottom",
+      "accept": [
+        "lowest",
+        "bottom one"
+      ],
+      "type": "short-answer",
+      "hints": [
+        "Where is the water deepest?"
+      ],
+      "explanation": "The bottom hole has the most water above it, so the pressure there is greatest.",
+      "misconceptionAnswers": [
+        {
+          "answer": "top",
+          "misconceptionId": "mis-shallow"
+        }
+      ]
+    },
+    {
+      "id": "c4",
+      "conceptId": "liquid-pressure",
+      "prompt": "Does water press only downwards, or in all directions?",
+      "expected": "all directions",
+      "accept": [
+        "every direction",
+        "all sides",
+        "in all directions"
+      ],
+      "type": "short-answer",
+      "hints": [
+        "Think of water spurting sideways out of holes in a bottle."
+      ],
+      "explanation": "Water presses in all directions: down, up and sideways."
+    },
+    {
+      "id": "c5",
+      "conceptId": "air-wind",
+      "prompt": "Air pressure is high over the sea and low over the land. Does the wind blow from the sea to the land, or from the land to the sea?",
+      "expected": "from the sea to the land",
+      "accept": [
+        "sea to land",
+        "sea to the land",
+        "towards the land"
+      ],
+      "type": "short-answer",
+      "hints": [
+        "Air moves from high pressure to low pressure."
+      ],
+      "explanation": "Air moves from high to low pressure, so the wind blows from the sea to the land.",
+      "misconceptionAnswers": [
+        {
+          "answer": "from the land to the sea",
+          "misconceptionId": "mis-low-to-high"
+        }
+      ]
+    },
+    {
+      "id": "c6",
+      "conceptId": "air-wind",
+      "prompt": "Is the pressure at the eye of a cyclone very high or very low?",
+      "expected": "low",
+      "accept": [
+        "very low"
+      ],
+      "reject": [
+        "high"
+      ],
+      "type": "short-answer",
+      "hints": [
+        "Air rushes in towards the centre."
+      ],
+      "explanation": "The eye has very low pressure, so air rushes in towards it."
+    }
+  ],
+  "practice": [
+    {
+      "id": "p1",
+      "conceptId": "pressure-meaning",
+      "prompt": "A force of 60 newtons acts on 3 square metres. What is the pressure in pascals?",
+      "expected": "20",
+      "type": "numeric",
+      "hints": [
+        "Divide the force by the area."
+      ],
+      "explanation": "60 divided by 3 is 20 pascals.",
+      "misconceptionAnswers": [
+        {
+          "answer": "180",
+          "misconceptionId": "mis-multiply"
+        }
+      ]
+    },
+    {
+      "id": "p2",
+      "conceptId": "liquid-pressure",
+      "prompt": "Is water pressure greater at 3 metres deep or at 10 metres deep?",
+      "expected": "10",
+      "accept": [
+        "10 metres"
+      ],
+      "type": "numeric",
+      "hints": [
+        "Where is there more water above you?"
+      ],
+      "explanation": "At 10 metres there is more water above, so the pressure is greater.",
+      "misconceptionAnswers": [
+        {
+          "answer": "3",
+          "misconceptionId": "mis-shallow"
+        }
+      ]
+    },
+    {
+      "id": "p3",
+      "conceptId": "air-wind",
+      "prompt": "What is moving air called?",
+      "expected": "wind",
+      "accept": [
+        "breeze"
+      ],
+      "type": "short-answer",
+      "hints": [
+        "You feel it on your face on a breezy day."
+      ],
+      "explanation": "Moving air is called wind."
+    }
+  ],
+  "quiz": [
+    {
+      "id": "q1",
+      "conceptId": "pressure-meaning",
+      "prompt": "A force of 200 newtons acts on 4 square metres. What is the pressure in pascals?",
+      "expected": "50",
+      "type": "numeric",
+      "hints": [
+        "Pressure is force divided by area."
+      ],
+      "explanation": "200 divided by 4 is 50 pascals.",
+      "misconceptionAnswers": [
+        {
+          "answer": "800",
+          "misconceptionId": "mis-multiply"
+        }
+      ]
+    },
+    {
+      "id": "q2",
+      "conceptId": "pressure-meaning",
+      "prompt": "What is the unit of pressure?",
+      "expected": "pascal",
+      "accept": [
+        "pascals"
+      ],
+      "type": "short-answer",
+      "hints": [
+        "It is named after the scientist Blaise Pascal."
+      ],
+      "explanation": "Pressure is measured in pascals."
+    },
+    {
+      "id": "q3",
+      "conceptId": "liquid-pressure",
+      "prompt": "Why is a dam wall thicker at the bottom? Because water pressure is greatest at the top or at the bottom?",
+      "expected": "bottom",
+      "accept": [
+        "at the bottom"
+      ],
+      "type": "short-answer",
+      "hints": [
+        "Where is the water deepest?"
+      ],
+      "explanation": "Pressure is greatest at the bottom, where the water is deepest.",
+      "misconceptionAnswers": [
+        {
+          "answer": "top",
+          "misconceptionId": "mis-shallow"
+        }
+      ]
+    },
+    {
+      "id": "q4",
+      "conceptId": "air-wind",
+      "prompt": "Does wind blow from high pressure to low pressure, or from low pressure to high pressure?",
+      "expected": "from high pressure to low pressure",
+      "accept": [
+        "high to low",
+        "high pressure to low pressure"
+      ],
+      "type": "short-answer",
+      "hints": [
+        "Think of a crowd spreading into an empty room."
+      ],
+      "explanation": "Air moves from high pressure to low pressure.",
+      "misconceptionAnswers": [
+        {
+          "answer": "from low pressure to high pressure",
+          "misconceptionId": "mis-low-to-high"
+        }
+      ]
+    }
+  ]
+}

@@ -1,6 +1,7 @@
 import type { Lesson } from "@/lib/lessons/types";
 import { currentQuestion, type LessonStep } from "./flow";
 import { isGeneratedId } from "@/lib/practice/generators";
+import { lessonPosition } from "@/lib/lessons/subjects";
 
 // Spoken orientation for students who cannot glance at the screen:
 // "where am I", "what can I say now", and reading numbers digit by digit.
@@ -8,14 +9,15 @@ import { isGeneratedId } from "@/lib/practice/generators";
 export interface CatalogEntry {
   id: string;
   topic: string;
+  subject?: string;
 }
 
 const stop = (t: string) => (/[.?!]$/.test(t.trim()) ? t.trim() : `${t.trim()}.`);
 
 /** "Understanding Percentages, lesson 2 of 4. Section 1 of 4: What is a percentage?" */
 export function orientationText(step: LessonStep, lesson: Lesson, catalog: CatalogEntry[] = []): string {
-  const pos = catalog.findIndex((l) => l.id === lesson.id);
-  const head = pos >= 0 ? `${lesson.topic}, lesson ${pos + 1} of ${catalog.length}.` : `${lesson.topic}.`;
+  const pos = lessonPosition(lesson.id, catalog);
+  const head = pos ? `${lesson.topic}, ${pos}.` : `${lesson.topic}.`;
   const concept = (id?: string) => lesson.concepts.find((c) => c.id === id)?.title;
   let where: string;
   switch (step.kind) {

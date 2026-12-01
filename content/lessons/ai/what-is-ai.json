@@ -1,0 +1,391 @@
+{
+  "schemaVersion": 2,
+  "id": "ai-what-is-ai",
+  "subject": "Artificial Intelligence",
+  "topic": "What is Artificial Intelligence?",
+  "classLevel": "9-10",
+  "language": "en-IN",
+  "verified": false,
+  "status": "draft",
+  "note": "Written for the VaaNi prototype from the CBSE Artificial Intelligence (subject code 417) curriculum outline. Every answer is checked by an automated test; needs review by an AI teacher before classroom use.",
+  "estimatedMinutes": 12,
+  "curriculum": {
+    "board": "CBSE",
+    "source": "CBSE Artificial Intelligence, subject code 417, Class 9 (2025-26), Unit 1: AI Reflection, Project Cycle and Ethics",
+    "topics": [
+      "What makes a machine intelligent",
+      "Telling AI from ordinary machines",
+      "The three domains of AI: data, computer vision, natural language processing"
+    ],
+    "mappingVerified": false
+  },
+  "objectives": [
+    "Explain that AI learns from data instead of only following fixed rules.",
+    "Say whether an everyday machine uses AI.",
+    "Name the AI domain an application belongs to."
+  ],
+  "prerequisites": [],
+  "concepts": [
+    {
+      "id": "ai-meaning",
+      "title": "Learning from data",
+      "description": "AI systems learn patterns from many examples, instead of only following rules a person wrote."
+    },
+    {
+      "id": "ai-or-not",
+      "title": "Is it AI?",
+      "description": "A machine that only does the same fixed thing is not AI; one that learns and adapts from data is."
+    },
+    {
+      "id": "ai-domains",
+      "title": "The three domains of AI",
+      "description": "Data, computer vision for images and video, and natural language processing for speech and text."
+    }
+  ],
+  "sections": [
+    {
+      "id": "learning",
+      "conceptId": "ai-meaning",
+      "title": "Rules or learning?",
+      "narration": "Artificial intelligence, or AI, means a machine doing something that needs intelligence when people do it. An ordinary program follows fixed rules that a person wrote. A calculator adds numbers the same way every time. An AI system learns from data instead. Show it ten thousand mangoes labelled ripe or unripe, and it finds the patterns by itself. Then it can sort a mango it has never met before.",
+      "simpler": "A normal program is like a recipe that someone wrote down. AI is like a child who learns to tell ripe mangoes by tasting many of them.",
+      "examples": [
+        "A spam filter learns from many emails that people marked as spam.",
+        "A calculator follows fixed rules, so it is not AI."
+      ]
+    },
+    {
+      "id": "is-it-ai",
+      "conceptId": "ai-or-not",
+      "title": "Smart is not always AI",
+      "narration": "Many machines seem smart but are not AI. A fan with a timer turns on at 6 every evening. It never learns anything new. A music app that suggests songs from what you have played before is learning from your data, so it uses AI. Ask two questions. Does it learn from data? Does it get better or change with new examples? If both answers are no, it is just following rules.",
+      "simpler": "If a machine does exactly the same thing every time, it is not AI. If it learns from what happened before, it is AI.",
+      "examples": [
+        "Face unlock on a phone uses AI.",
+        "A doorbell that rings when pressed does not use AI."
+      ]
+    },
+    {
+      "id": "domains",
+      "conceptId": "ai-domains",
+      "title": "Three domains of AI",
+      "narration": "AI is often grouped into three domains, based on the kind of data it learns from. The first is data, sometimes called statistical data. It learns from numbers and records, like predicting rainfall from past weather. The second is computer vision. It learns from images and videos, like reading number plates or spotting ripe fruit. The third is natural language processing. It learns from human language, spoken or written, like translating Hindi to English or answering your voice.",
+      "simpler": "Numbers and tables: data. Pictures and videos: computer vision. Words and speech: natural language processing.",
+      "examples": [
+        "A voice assistant that understands your question uses natural language processing.",
+        "A camera that counts cars on a road uses computer vision."
+      ]
+    }
+  ],
+  "misconceptions": [
+    {
+      "id": "mis-smart-is-ai",
+      "conceptId": "ai-or-not",
+      "description": "Thinks any automatic or electronic machine is AI.",
+      "remediation": "Being automatic is not enough. A timer fan does the same thing every day. AI learns from data and can handle new cases it was not told about."
+    },
+    {
+      "id": "mis-ai-rules",
+      "conceptId": "ai-meaning",
+      "description": "Thinks AI only follows rules written by people.",
+      "remediation": "Ordinary programs follow written rules. AI finds patterns in examples by itself. That is what makes it different."
+    },
+    {
+      "id": "mis-voice-vision",
+      "conceptId": "ai-domains",
+      "description": "Puts speech or voice tasks under computer vision.",
+      "remediation": "Computer vision is about images and video. Anything about words, spoken or written, belongs to natural language processing."
+    },
+    {
+      "id": "mis-vision-data",
+      "conceptId": "ai-domains",
+      "description": "Puts image tasks under the data domain.",
+      "remediation": "Photos and videos belong to computer vision. The data domain is for numbers and records, like marks or rainfall."
+    }
+  ],
+  "faq": [
+    {
+      "id": "faq-ml",
+      "conceptId": "ai-meaning",
+      "question": "What is machine learning?",
+      "keywords": [
+        "machine learning",
+        "ml",
+        "learn"
+      ],
+      "answer": "Machine learning is the part of AI where a computer learns patterns from examples, instead of being given every rule. Most AI you use today works this way."
+    },
+    {
+      "id": "faq-think",
+      "conceptId": "ai-meaning",
+      "question": "Does AI think like a human?",
+      "keywords": [
+        "think",
+        "human",
+        "brain",
+        "alive"
+      ],
+      "answer": "No. AI finds patterns in data very quickly, but it does not understand or feel things the way people do. It can also be confidently wrong."
+    },
+    {
+      "id": "faq-vaani",
+      "conceptId": "ai-domains",
+      "question": "Does VaaNi use AI?",
+      "keywords": [
+        "vaani",
+        "this app",
+        "you"
+      ],
+      "answer": "In places, yes. Your browser turns your speech into text with natural language processing, and answering free questions uses AI when it is switched on. Marking your answers uses fixed rules, not AI, so it is always the same."
+    },
+    {
+      "id": "faq-domains-mix",
+      "conceptId": "ai-domains",
+      "question": "Can one app use more than one domain?",
+      "keywords": [
+        "more than one",
+        "both",
+        "mix"
+      ],
+      "answer": "Yes. A shopping app might use computer vision to search by photo and natural language processing to understand what you type."
+    }
+  ],
+  "checks": [
+    {
+      "id": "c1",
+      "conceptId": "ai-meaning",
+      "prompt": "A program sorts mangoes after studying ten thousand labelled photos. Is it following fixed rules, or learning from data?",
+      "expected": "learning from data",
+      "accept": [
+        "learning",
+        "learns from data",
+        "from data"
+      ],
+      "reject": [
+        "not learning"
+      ],
+      "type": "short-answer",
+      "hints": [
+        "Did a person write every rule, or did it find patterns itself?"
+      ],
+      "explanation": "It found patterns in many examples, so it is learning from data.",
+      "misconceptionAnswers": [
+        {
+          "answer": "fixed rules",
+          "misconceptionId": "mis-ai-rules"
+        }
+      ]
+    },
+    {
+      "id": "c2",
+      "conceptId": "ai-or-not",
+      "prompt": "Is a fan that turns on at 6 every evening by a timer an example of AI? Say yes or no.",
+      "expected": "no",
+      "type": "short-answer",
+      "hints": [
+        "Does it ever learn or change?"
+      ],
+      "explanation": "No. It does the same thing every day and never learns, so it is not AI.",
+      "misconceptionAnswers": [
+        {
+          "answer": "yes",
+          "misconceptionId": "mis-smart-is-ai"
+        }
+      ]
+    },
+    {
+      "id": "c3",
+      "conceptId": "ai-or-not",
+      "prompt": "Is a music app that suggests songs from what you played before an example of AI? Say yes or no.",
+      "expected": "yes",
+      "type": "short-answer",
+      "hints": [
+        "Does it learn from your data?"
+      ],
+      "explanation": "Yes. It learns from what you played, so it uses AI."
+    },
+    {
+      "id": "c4",
+      "conceptId": "ai-domains",
+      "prompt": "An app translates Hindi speech into English. Which AI domain is that: data, computer vision, or natural language processing?",
+      "expected": "natural language processing",
+      "accept": [
+        "nlp",
+        "natural language",
+        "language processing"
+      ],
+      "reject": [
+        "computer vision"
+      ],
+      "type": "short-answer",
+      "hints": [
+        "Is it working with numbers, pictures, or language?"
+      ],
+      "explanation": "It works with human language, so it is natural language processing.",
+      "misconceptionAnswers": [
+        {
+          "answer": "computer vision",
+          "misconceptionId": "mis-voice-vision"
+        }
+      ]
+    },
+    {
+      "id": "c5",
+      "conceptId": "ai-domains",
+      "prompt": "A camera reads the number plates of cars. Which AI domain is that?",
+      "expected": "computer vision",
+      "accept": [
+        "vision"
+      ],
+      "reject": [
+        "natural language",
+        "nlp"
+      ],
+      "type": "short-answer",
+      "hints": [
+        "Is it learning from numbers, pictures, or language?"
+      ],
+      "explanation": "It learns from images, so it is computer vision.",
+      "misconceptionAnswers": [
+        {
+          "answer": "data",
+          "misconceptionId": "mis-vision-data"
+        }
+      ]
+    }
+  ],
+  "practice": [
+    {
+      "id": "p1",
+      "conceptId": "ai-or-not",
+      "prompt": "Is a calculator an example of AI? Say yes or no.",
+      "expected": "no",
+      "type": "short-answer",
+      "hints": [
+        "Does it ever learn from examples?"
+      ],
+      "explanation": "No. A calculator follows the same fixed rules every time.",
+      "misconceptionAnswers": [
+        {
+          "answer": "yes",
+          "misconceptionId": "mis-smart-is-ai"
+        }
+      ]
+    },
+    {
+      "id": "p2",
+      "conceptId": "ai-domains",
+      "prompt": "A model predicts tomorrow's rainfall from past weather records. Which AI domain is that?",
+      "expected": "data",
+      "accept": [
+        "statistical data",
+        "data science"
+      ],
+      "reject": [
+        "computer vision",
+        "natural language",
+        "nlp"
+      ],
+      "type": "short-answer",
+      "hints": [
+        "Is it learning from numbers, pictures, or language?"
+      ],
+      "explanation": "It learns from numbers and records, so it belongs to the data domain."
+    },
+    {
+      "id": "p3",
+      "conceptId": "ai-meaning",
+      "prompt": "What does AI learn its patterns from?",
+      "expected": "data",
+      "accept": [
+        "examples",
+        "lots of examples"
+      ],
+      "type": "short-answer",
+      "hints": [
+        "Think of the ten thousand mango photos."
+      ],
+      "explanation": "AI learns patterns from data: many examples."
+    }
+  ],
+  "quiz": [
+    {
+      "id": "q1",
+      "conceptId": "ai-meaning",
+      "prompt": "Does an ordinary calculator follow fixed rules, or learn from data?",
+      "expected": "fixed rules",
+      "accept": [
+        "rules",
+        "fixed rule"
+      ],
+      "reject": [
+        "not fixed rules"
+      ],
+      "type": "short-answer",
+      "hints": [
+        "Does it ever change how it adds?"
+      ],
+      "explanation": "A calculator follows fixed rules that a person wrote."
+    },
+    {
+      "id": "q2",
+      "conceptId": "ai-or-not",
+      "prompt": "Is phone face unlock an example of AI? Say yes or no.",
+      "expected": "yes",
+      "type": "short-answer",
+      "hints": [
+        "It learned your face from photos."
+      ],
+      "explanation": "Yes. It learned to recognise your face from images, so it uses AI."
+    },
+    {
+      "id": "q3",
+      "conceptId": "ai-domains",
+      "prompt": "A voice assistant understands your spoken question. Which AI domain is that?",
+      "expected": "natural language processing",
+      "accept": [
+        "nlp",
+        "natural language",
+        "language processing"
+      ],
+      "reject": [
+        "computer vision"
+      ],
+      "type": "short-answer",
+      "hints": [
+        "Is it about numbers, pictures, or language?"
+      ],
+      "explanation": "Understanding speech is natural language processing.",
+      "misconceptionAnswers": [
+        {
+          "answer": "computer vision",
+          "misconceptionId": "mis-voice-vision"
+        }
+      ]
+    },
+    {
+      "id": "q4",
+      "conceptId": "ai-domains",
+      "prompt": "An app spots diseased leaves in photos of crops. Which AI domain is that?",
+      "expected": "computer vision",
+      "accept": [
+        "vision"
+      ],
+      "reject": [
+        "natural language",
+        "nlp"
+      ],
+      "type": "short-answer",
+      "hints": [
+        "What kind of data are photos?"
+      ],
+      "explanation": "It learns from photos, so it is computer vision.",
+      "misconceptionAnswers": [
+        {
+          "answer": "data",
+          "misconceptionId": "mis-vision-data"
+        }
+      ]
+    }
+  ]
+}

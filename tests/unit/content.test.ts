@@ -6,8 +6,12 @@ import type { Lesson } from "@/lib/lessons/types";
 describe("lesson registry", () => {
   const lessons = listLessons();
 
-  it("ships the seven mathematics lessons", () => {
-    expect(lessons.map((l) => l.id).sort()).toEqual([
+  it("ships seven mathematics, three science and three AI lessons", () => {
+    const of = (s: string) => lessons.filter((l) => l.subject === s).map((l) => l.id);
+    expect(lessons).toHaveLength(13);
+    expect(of("Science")).toEqual(["sci-forces", "sci-pressure", "sci-matter"]);
+    expect(of("Artificial Intelligence")).toEqual(["ai-what-is-ai", "ai-project-cycle", "ai-evaluation"]);
+    expect(of("Mathematics").sort()).toEqual([
       "math-fractions-decimals",
       "math-linear-equations",
       "math-mensuration",
@@ -90,5 +94,41 @@ describe("lesson answers are consistent with the real evaluator", () => {
     for (const s of l.sections) expect(ids.has(s.conceptId), s.id).toBe(true);
     for (const q of [...l.checks, ...l.practice, ...l.quiz]) expect(ids.has(q.conceptId), q.id).toBe(true);
     for (const c of l.concepts) expect(l.sections.some((s) => s.conceptId === c.id), c.id).toBe(true);
+  });
+});
+
+describe("subjects", () => {
+  it("every lesson names a known subject, with the matching id prefix and folder", async () => {
+    const { SUBJECTS, subjectInfo } = await import("@/lib/lessons/subjects");
+    for (const l of listLessons()) {
+      const s = subjectInfo(l.subject);
+      expect(s, `${l.id}: ${l.subject}`).toBeDefined();
+      expect(l.id.startsWith(s!.idPrefix), l.id).toBe(true);
+    }
+    expect(SUBJECTS.map((s) => s.name)).toEqual(["Mathematics", "Science", "Artificial Intelligence"]);
+  });
+
+  it("speaks positions per subject, not across the whole catalog", async () => {
+    const { lessonPosition, groupBySubject } = await import("@/lib/lessons/subjects");
+    const all = listLessons();
+    expect(lessonPosition("sci-forces", all)).toBe("Science lesson 1 of 3");
+    expect(lessonPosition("ai-evaluation", all)).toBe("Artificial Intelligence lesson 3 of 3");
+    expect(lessonPosition("math-percentages", all)).toBe("Mathematics lesson 2 of 7");
+    expect(lessonPosition("nope", all)).toBeNull();
+    expect(lessonPosition("b", [{ id: "a" }, { id: "b" }])).toBe("lesson 2 of 2");
+    expect(groupBySubject(all).map(([s, ls]) => [s, ls.length])).toEqual([
+      ["Mathematics", 7],
+      ["Science", 3],
+      ["Artificial Intelligence", 3],
+    ]);
+  });
+
+  it("science and AI lessons are honest drafts with an unverified curriculum mapping", () => {
+    for (const l of listLessons().filter((x) => x.subject !== "Mathematics")) {
+      expect(l.status, l.id).toBe("draft");
+      expect(l.verified, l.id).toBe(false);
+      expect(l.curriculum?.mappingVerified, l.id).toBe(false);
+      expect(l.review, l.id).toBeUndefined();
+    }
   });
 });

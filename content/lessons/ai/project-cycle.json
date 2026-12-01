@@ -1,0 +1,415 @@
+{
+  "schemaVersion": 2,
+  "id": "ai-project-cycle",
+  "subject": "Artificial Intelligence",
+  "topic": "The AI Project Cycle",
+  "classLevel": "9-10",
+  "language": "en-IN",
+  "verified": false,
+  "status": "draft",
+  "note": "Written for the VaaNi prototype from the CBSE Artificial Intelligence (subject code 417) curriculum outline. Every answer is checked by an automated test; needs review by an AI teacher before classroom use.",
+  "estimatedMinutes": 14,
+  "curriculum": {
+    "board": "CBSE",
+    "source": "CBSE Artificial Intelligence, subject code 417, Class 9 (2025-26), Unit 1: AI Reflection, Project Cycle and Ethics",
+    "topics": [
+      "The six stages of the AI project cycle",
+      "Problem scoping with the 4Ws canvas",
+      "Training and testing data, bias and privacy"
+    ],
+    "mappingVerified": false
+  },
+  "objectives": [
+    "Name the six stages of the AI project cycle in order.",
+    "Sort problem-scoping questions into who, what, where and why.",
+    "Explain training data, testing data, bias and privacy."
+  ],
+  "prerequisites": [
+    "ai-what-is-ai"
+  ],
+  "concepts": [
+    {
+      "id": "cycle-stages",
+      "title": "Six stages in order",
+      "description": "Problem scoping, data acquisition, data exploration, modelling, evaluation, deployment.",
+      "buildsOn": [
+        "ai-what-is-ai/ai-meaning"
+      ]
+    },
+    {
+      "id": "problem-scoping",
+      "title": "The 4Ws of problem scoping",
+      "description": "Who has the problem, what it is, where it happens, and why solving it matters."
+    },
+    {
+      "id": "data-ethics",
+      "title": "Data, bias and privacy",
+      "description": "Train on one set of data, test on another; data must be fair and collected with permission."
+    }
+  ],
+  "sections": [
+    {
+      "id": "stages",
+      "conceptId": "cycle-stages",
+      "title": "The six stages",
+      "narration": "Building an AI project follows six stages, called the AI project cycle. First, problem scoping: deciding exactly what problem to solve. Second, data acquisition: collecting the data. Third, data exploration: studying the data to find patterns and mistakes. Fourth, modelling: building the model that learns from the data. Fifth, evaluation: testing how well the model works. Sixth, deployment: putting it to use for real people. It is a cycle, because what you learn often sends you back to an earlier stage.",
+      "simpler": "Decide the problem. Collect data. Study the data. Build the model. Test it. Use it. Then improve it and go round again.",
+      "examples": [
+        "A model that warns farmers about pests starts with scoping: which farmers, which crops, which pests?",
+        "If testing shows the model is often wrong, you may go back and collect better data."
+      ]
+    },
+    {
+      "id": "four-ws",
+      "conceptId": "problem-scoping",
+      "title": "Who, what, where, why",
+      "narration": "Problem scoping uses four questions, called the 4Ws. Who is affected by the problem, and who will use the solution? What exactly is the problem, and how do we know it is real? Where does it happen: in which place or situation? Why is it worth solving: how will people be better off? Answering all four keeps the project focused on a real need.",
+      "simpler": "Who has the problem? What is it? Where does it happen? Why does fixing it help?",
+      "examples": [
+        "Who: farmers in a village growing cotton.",
+        "Why: fewer crops lost, so more income for each family."
+      ]
+    },
+    {
+      "id": "data-fair",
+      "conceptId": "data-ethics",
+      "title": "Good data, fair data",
+      "narration": "A model learns from training data. It is then checked on testing data that it has never met, like a surprise test. If you test it on the same data it learned from, it will look better than it really is. Data must also be fair. A face recogniser trained mostly on adults may fail for children. That unfairness is called bias. And data about people needs their permission, and must be kept safe. That is privacy.",
+      "simpler": "Learn from one set of examples, test on a different set. Make sure the examples include everyone. Ask before using anyone's data.",
+      "examples": [
+        "Training a voice model only on city accents is a bias that hurts village speakers.",
+        "Recording people's voices without asking breaks their privacy."
+      ]
+    }
+  ],
+  "misconceptions": [
+    {
+      "id": "mis-model-first",
+      "conceptId": "cycle-stages",
+      "description": "Thinks you start by building the model.",
+      "remediation": "Every AI project starts with problem scoping. Without knowing the problem, you cannot know what data to collect or what model to build."
+    },
+    {
+      "id": "mis-explore-acquire",
+      "conceptId": "cycle-stages",
+      "description": "Mixes up data acquisition and data exploration.",
+      "remediation": "Acquisition is collecting the data. Exploration comes next: studying the data you collected to find patterns and mistakes."
+    },
+    {
+      "id": "mis-test-on-train",
+      "conceptId": "data-ethics",
+      "description": "Thinks a model should be tested on its training data.",
+      "remediation": "Testing on data the model already learned from is like a test with the answers given in advance. Always test on new data."
+    },
+    {
+      "id": "mis-what-why",
+      "conceptId": "problem-scoping",
+      "description": "Mixes up what and why in the 4Ws.",
+      "remediation": "What is the problem itself. Why is the benefit of solving it: how people will be better off."
+    }
+  ],
+  "faq": [
+    {
+      "id": "faq-deploy",
+      "conceptId": "cycle-stages",
+      "question": "What is deployment?",
+      "keywords": [
+        "deploy",
+        "deployment",
+        "use"
+      ],
+      "answer": "Deployment means putting the finished model to work for real users, for example inside an app that farmers use."
+    },
+    {
+      "id": "faq-canvas",
+      "conceptId": "problem-scoping",
+      "question": "What is the 4Ws canvas?",
+      "keywords": [
+        "canvas",
+        "4ws",
+        "four ws"
+      ],
+      "answer": "It is a simple sheet with four boxes: who, what, where and why. Teams fill it in to agree on the problem before collecting any data."
+    },
+    {
+      "id": "faq-bias",
+      "conceptId": "data-ethics",
+      "question": "What is bias in AI?",
+      "keywords": [
+        "bias",
+        "unfair",
+        "fair"
+      ],
+      "answer": "Bias means the model treats some people unfairly, usually because its training data left them out or showed them less often."
+    },
+    {
+      "id": "faq-why-cycle",
+      "conceptId": "cycle-stages",
+      "question": "Why is it called a cycle?",
+      "keywords": [
+        "cycle",
+        "repeat",
+        "again"
+      ],
+      "answer": "Because it repeats. Evaluation or real use often shows a problem, and you go back to an earlier stage to fix it."
+    }
+  ],
+  "checks": [
+    {
+      "id": "c1",
+      "conceptId": "cycle-stages",
+      "prompt": "What is the first stage of the AI project cycle?",
+      "expected": "problem scoping",
+      "accept": [
+        "scoping",
+        "problem scope",
+        "scoping the problem"
+      ],
+      "type": "short-answer",
+      "hints": [
+        "Before collecting data, you must know what to solve."
+      ],
+      "explanation": "The first stage is problem scoping: deciding exactly what problem to solve.",
+      "misconceptionAnswers": [
+        {
+          "answer": "modelling",
+          "misconceptionId": "mis-model-first"
+        }
+      ]
+    },
+    {
+      "id": "c2",
+      "conceptId": "cycle-stages",
+      "prompt": "Which stage comes straight after data acquisition?",
+      "expected": "data exploration",
+      "accept": [
+        "exploration",
+        "exploring the data",
+        "explore the data"
+      ],
+      "reject": [
+        "acquisition"
+      ],
+      "type": "short-answer",
+      "hints": [
+        "After collecting data, you study it."
+      ],
+      "explanation": "After collecting data, you explore it to find patterns and mistakes."
+    },
+    {
+      "id": "c3",
+      "conceptId": "cycle-stages",
+      "prompt": "Which stage comes straight after evaluation?",
+      "expected": "deployment",
+      "accept": [
+        "deploy",
+        "deploying",
+        "deploying the model"
+      ],
+      "type": "short-answer",
+      "hints": [
+        "Once the model is tested and good enough, what do you do with it?"
+      ],
+      "explanation": "After evaluation comes deployment: putting the model to real use."
+    },
+    {
+      "id": "c4",
+      "conceptId": "problem-scoping",
+      "prompt": "In the 4Ws canvas, which W asks how people will be better off if the problem is solved?",
+      "expected": "why",
+      "reject": [
+        "what"
+      ],
+      "type": "short-answer",
+      "hints": [
+        "Is it about the people, the problem, the place, or the benefit?"
+      ],
+      "explanation": "The benefit of solving the problem is the why.",
+      "misconceptionAnswers": [
+        {
+          "answer": "what",
+          "misconceptionId": "mis-what-why"
+        }
+      ]
+    },
+    {
+      "id": "c5",
+      "conceptId": "data-ethics",
+      "prompt": "Data that a model never met before, used to check how well it works, is called what?",
+      "expected": "testing data",
+      "accept": [
+        "test data",
+        "testing",
+        "testing set",
+        "test set"
+      ],
+      "reject": [
+        "training"
+      ],
+      "type": "short-answer",
+      "hints": [
+        "It is like a surprise test."
+      ],
+      "explanation": "It is called testing data.",
+      "misconceptionAnswers": [
+        {
+          "answer": "training data",
+          "misconceptionId": "mis-test-on-train"
+        }
+      ]
+    },
+    {
+      "id": "c6",
+      "conceptId": "data-ethics",
+      "prompt": "A face recogniser trained mostly on adults fails for children. What is this unfairness called?",
+      "expected": "bias",
+      "accept": [
+        "biased",
+        "data bias"
+      ],
+      "type": "short-answer",
+      "hints": [
+        "The training data left some people out."
+      ],
+      "explanation": "This unfairness is called bias."
+    }
+  ],
+  "practice": [
+    {
+      "id": "p1",
+      "conceptId": "cycle-stages",
+      "prompt": "Which stage comes straight after modelling?",
+      "expected": "evaluation",
+      "accept": [
+        "evaluating",
+        "testing the model",
+        "evaluate"
+      ],
+      "type": "short-answer",
+      "hints": [
+        "Once the model is built, you check it."
+      ],
+      "explanation": "After building the model, you evaluate it."
+    },
+    {
+      "id": "p2",
+      "conceptId": "problem-scoping",
+      "prompt": "In the 4Ws canvas, which W asks who is affected by the problem?",
+      "expected": "who",
+      "accept": [
+        "who is affected"
+      ],
+      "type": "short-answer",
+      "hints": [
+        "It is about people."
+      ],
+      "explanation": "The people affected are the who."
+    },
+    {
+      "id": "p3",
+      "conceptId": "data-ethics",
+      "prompt": "Recording people's voices without asking them breaks what?",
+      "expected": "privacy",
+      "accept": [
+        "their privacy",
+        "privacy rights"
+      ],
+      "type": "short-answer",
+      "hints": [
+        "People have a right to decide about their own data."
+      ],
+      "explanation": "It breaks their privacy."
+    }
+  ],
+  "quiz": [
+    {
+      "id": "q1",
+      "conceptId": "cycle-stages",
+      "prompt": "What is the last stage of the AI project cycle?",
+      "expected": "deployment",
+      "accept": [
+        "deploy",
+        "deploying"
+      ],
+      "type": "short-answer",
+      "hints": [
+        "After testing, the model is put to real use."
+      ],
+      "explanation": "The last stage is deployment."
+    },
+    {
+      "id": "q2",
+      "conceptId": "cycle-stages",
+      "prompt": "Which stage comes straight after problem scoping?",
+      "expected": "data acquisition",
+      "accept": [
+        "acquisition",
+        "collecting data",
+        "data collection",
+        "acquiring data"
+      ],
+      "reject": [
+        "exploration"
+      ],
+      "type": "short-answer",
+      "hints": [
+        "Once you know the problem, you need data."
+      ],
+      "explanation": "After scoping comes data acquisition: collecting the data.",
+      "misconceptionAnswers": [
+        {
+          "answer": "data exploration",
+          "misconceptionId": "mis-explore-acquire"
+        }
+      ]
+    },
+    {
+      "id": "q3",
+      "conceptId": "problem-scoping",
+      "prompt": "In the 4Ws canvas, which W asks in which place or situation the problem happens?",
+      "expected": "where",
+      "type": "short-answer",
+      "hints": [
+        "Place or situation."
+      ],
+      "explanation": "The place or situation is the where."
+    },
+    {
+      "id": "q4",
+      "conceptId": "data-ethics",
+      "prompt": "The data a model learns from is called what?",
+      "expected": "training data",
+      "accept": [
+        "training",
+        "training set",
+        "train data"
+      ],
+      "reject": [
+        "testing",
+        "test data"
+      ],
+      "type": "short-answer",
+      "hints": [
+        "It is what the model practises on."
+      ],
+      "explanation": "The data a model learns from is training data."
+    },
+    {
+      "id": "q5",
+      "conceptId": "data-ethics",
+      "prompt": "Should a model be tested on the same data it learned from? Say yes or no.",
+      "expected": "no",
+      "type": "short-answer",
+      "hints": [
+        "Would a test with the answers given in advance be fair?"
+      ],
+      "explanation": "No. Test on new data, or the model will look better than it really is.",
+      "misconceptionAnswers": [
+        {
+          "answer": "yes",
+          "misconceptionId": "mis-test-on-train"
+        }
+      ]
+    }
+  ]
+}

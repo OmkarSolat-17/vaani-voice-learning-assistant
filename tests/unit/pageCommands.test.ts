@@ -76,7 +76,7 @@ describe("progressSummary", () => {
       },
     ];
     const s = progressSummary(catalog, rows);
-    expect(s).toMatch(/finished 1 of 7 lessons and mastered 1 of 27 ideas/);
+    expect(s).toMatch(/finished 1 of 13 lessons and mastered 1 of 45 ideas/);
     expect(s).toMatch(/Needs revision: Percent as a fraction and a decimal in Understanding Percentages/);
     expect(s).not.toMatch(/Say revision/);
     expect(progressSummary(catalog, rows, "2026-11-30T12:00:00Z")).toMatch(/You have 1 quick revision question today.*Say revision to start\./);
@@ -85,7 +85,10 @@ describe("progressSummary", () => {
 
 describe("speech helpers", () => {
   it("lists lessons with numbers", () => {
-    expect(lessonsList(catalog)).toMatch(/^There are 7 lessons\. 1, /);
+    expect(lessonsList(catalog)).toMatch(/^There are 13 lessons in 3 subjects\. Mathematics: 1, /);
+    expect(lessonsList(catalog)).toMatch(/Science: 8, Exploring Forces\./);
+    expect(lessonsList(catalog)).toMatch(/Artificial Intelligence: 11, What is Artificial Intelligence\?/);
+    expect(lessonsList(catalog.slice(0, 7))).toMatch(/^There are 7 lessons\. 1, /);
   });
   it("orients on each page", () => {
     expect(pageOrientation("/")).toMatch(/^Home page/);
@@ -112,7 +115,7 @@ describe("arrivalText (spoken when a page opens)", () => {
   });
   it("lesson: position in the path and the next key press", () => {
     expect(arrivalText("/learn/math-percentages", catalog, [], NOW)).toBe(
-      "Understanding Percentages, lesson 2 of 7. The Start lesson button is next: press Tab, then Enter.",
+      "Understanding Percentages, Mathematics lesson 2 of 7. The Start lesson button is next: press Tab, then Enter.",
     );
     expect(arrivalText("/learn/math-percentages", catalog, started, NOW)).toMatch(/You have started this lesson\. The Continue button is next/);
     expect(arrivalText("/learn/nope", catalog, [], NOW)).toBe("Lesson page.");

@@ -1,0 +1,403 @@
+{
+  "schemaVersion": 2,
+  "id": "sci-matter",
+  "subject": "Science",
+  "topic": "Elements, Compounds and Mixtures",
+  "classLevel": "8",
+  "language": "en-IN",
+  "verified": false,
+  "status": "draft",
+  "note": "Written for the VaaNi prototype from the NCERT Curiosity Class 8 chapter outline. Every answer is checked by an automated test; needs review by a science teacher before classroom use.",
+  "estimatedMinutes": 14,
+  "curriculum": {
+    "board": "NCERT (CBSE)",
+    "source": "NCERT Science Class 8, Curiosity (2025-26), Chapter 8: Nature of Matter: Elements, Compounds, and Mixtures",
+    "topics": [
+      "Elements",
+      "Compounds and fixed proportions",
+      "Mixtures and separating them"
+    ],
+    "mappingVerified": false
+  },
+  "objectives": [
+    "Say whether a substance is an element, a compound or a mixture.",
+    "Explain that a compound always has its parts in the same proportion.",
+    "Choose a way to separate a mixture."
+  ],
+  "prerequisites": [],
+  "concepts": [
+    {
+      "id": "element",
+      "title": "Elements",
+      "description": "An element is a pure substance made of only one kind of atom; it cannot be split into simpler substances."
+    },
+    {
+      "id": "compound",
+      "title": "Compounds",
+      "description": "A compound forms when elements join chemically, always in the same proportion, with new properties."
+    },
+    {
+      "id": "mixture",
+      "title": "Mixtures",
+      "description": "A mixture has substances mixed but not joined; amounts can vary and they can be separated by simple methods."
+    }
+  ],
+  "sections": [
+    {
+      "id": "elements",
+      "conceptId": "element",
+      "title": "Elements: the simplest substances",
+      "narration": "Everything around you is made of tiny particles called atoms. An element is a substance made of only one kind of atom. Oxygen, iron, gold, copper and carbon are elements. You cannot break an element down into anything simpler by heating it or by chemical reactions. Scientists know of about 118 elements. Every other substance in the world is made from them.",
+      "simpler": "Elements are like the letters of the alphabet. There are only a few of them, but they make up every word, and every substance.",
+      "examples": [
+        "The iron in a nail is an element.",
+        "The oxygen we breathe is an element."
+      ]
+    },
+    {
+      "id": "compounds",
+      "conceptId": "compound",
+      "title": "Compounds: elements joined together",
+      "narration": "A compound forms when two or more elements join chemically. Water is a compound of hydrogen and oxygen. A compound is very different from the elements in it. Hydrogen burns and oxygen helps things burn, yet water puts out fire. The elements in a compound are always in the same proportion. In water, the mass of oxygen is always 8 times the mass of hydrogen. So 9 grams of water always has 1 gram of hydrogen and 8 grams of oxygen.",
+      "simpler": "A compound is like a cooked dish. Once the ingredients are cooked together, you cannot pick them out again, and the dish tastes different from each one.",
+      "examples": [
+        "Table salt is a compound of sodium and chlorine.",
+        "Carbon dioxide is a compound of carbon and oxygen."
+      ]
+    },
+    {
+      "id": "mixtures",
+      "conceptId": "mixture",
+      "title": "Mixtures, and how to separate them",
+      "narration": "In a mixture, substances are mixed but not joined. Each keeps its own properties, and the amounts can change. Salt water, air and soil are mixtures. Because nothing is joined, we can separate a mixture by simple methods. A magnet pulls iron filings out of sand. Filtering through cloth or paper holds back sand and lets water through. Boiling salt water dries away the water and leaves the salt. This is evaporation.",
+      "simpler": "A mixture is like a bowl of chana and peanuts. You can mix in more or less of each, and you can pick them apart again.",
+      "examples": [
+        "Air is a mixture of nitrogen, oxygen and other gases.",
+        "Tea leaves are separated from tea by filtering through a strainer."
+      ]
+    }
+  ],
+  "misconceptions": [
+    {
+      "id": "mis-compound-mixture",
+      "conceptId": "compound",
+      "description": "Calls a compound a mixture because it has more than one element.",
+      "remediation": "In a compound, the elements are joined chemically and always in the same proportion, like hydrogen and oxygen in water. In a mixture, nothing is joined and the amounts can change."
+    },
+    {
+      "id": "mis-mixture-compound",
+      "conceptId": "mixture",
+      "description": "Calls a mixture a compound.",
+      "remediation": "In a mixture, the parts are not joined and can be separated simply. Salt water can be boiled to get the salt back, so it is a mixture."
+    },
+    {
+      "id": "mis-element-compound",
+      "conceptId": "element",
+      "description": "Thinks an element is made of different kinds of atoms.",
+      "remediation": "An element has only one kind of atom. Iron is all iron atoms. Water has hydrogen and oxygen atoms, so water is a compound."
+    },
+    {
+      "id": "mis-ratio-reversed",
+      "conceptId": "compound",
+      "description": "Reverses the proportion of hydrogen and oxygen in water.",
+      "remediation": "In water, oxygen is the heavier part. Its mass is 8 times the mass of hydrogen, so most of the mass of water is oxygen."
+    }
+  ],
+  "faq": [
+    {
+      "id": "faq-how-many",
+      "conceptId": "element",
+      "question": "How many elements are there?",
+      "keywords": [
+        "how many",
+        "number",
+        "118"
+      ],
+      "answer": "Scientists know of about 118 elements. More than 90 of them are found in nature; the rest have been made in laboratories."
+    },
+    {
+      "id": "faq-salt-water",
+      "conceptId": "mixture",
+      "question": "Is salt water a compound?",
+      "keywords": [
+        "salt water",
+        "sea water"
+      ],
+      "answer": "No. Salt water is a mixture. The salt is not joined to the water, and boiling away the water gives the salt back."
+    },
+    {
+      "id": "faq-air",
+      "conceptId": "mixture",
+      "question": "Is air an element?",
+      "keywords": [
+        "air",
+        "gas"
+      ],
+      "answer": "No. Air is a mixture of gases. Most of it is nitrogen, about a fifth is oxygen, and there are small amounts of other gases."
+    },
+    {
+      "id": "faq-fixed",
+      "conceptId": "compound",
+      "question": "What does fixed proportion mean?",
+      "keywords": [
+        "fixed",
+        "proportion",
+        "ratio"
+      ],
+      "answer": "It means the elements in a compound are always in the same amounts compared with each other. Water from a river or a tap always has 8 grams of oxygen for every 1 gram of hydrogen."
+    }
+  ],
+  "checks": [
+    {
+      "id": "c1",
+      "conceptId": "element",
+      "prompt": "Is iron an element, a compound or a mixture?",
+      "expected": "element",
+      "type": "short-answer",
+      "hints": [
+        "Is iron made of only one kind of atom?"
+      ],
+      "explanation": "Iron is made of only iron atoms, so it is an element.",
+      "misconceptionAnswers": [
+        {
+          "answer": "compound",
+          "misconceptionId": "mis-element-compound"
+        }
+      ]
+    },
+    {
+      "id": "c2",
+      "conceptId": "compound",
+      "prompt": "Is water an element, a compound or a mixture?",
+      "expected": "compound",
+      "type": "short-answer",
+      "hints": [
+        "Water is hydrogen and oxygen joined chemically."
+      ],
+      "explanation": "Hydrogen and oxygen are joined chemically in water, so it is a compound.",
+      "misconceptionAnswers": [
+        {
+          "answer": "mixture",
+          "misconceptionId": "mis-compound-mixture"
+        }
+      ]
+    },
+    {
+      "id": "c3",
+      "conceptId": "mixture",
+      "prompt": "Is salt water an element, a compound or a mixture?",
+      "expected": "mixture",
+      "type": "short-answer",
+      "hints": [
+        "Can you get the salt back by boiling away the water?"
+      ],
+      "explanation": "The salt is not joined to the water and can be separated, so salt water is a mixture.",
+      "misconceptionAnswers": [
+        {
+          "answer": "compound",
+          "misconceptionId": "mis-mixture-compound"
+        }
+      ]
+    },
+    {
+      "id": "c4",
+      "conceptId": "compound",
+      "prompt": "How many grams of oxygen are in 9 grams of water?",
+      "expected": "8",
+      "accept": [
+        "8 grams"
+      ],
+      "type": "numeric",
+      "hints": [
+        "Water has 1 gram of hydrogen for every 8 grams of oxygen.",
+        "1 plus 8 is 9."
+      ],
+      "explanation": "9 grams of water has 1 gram of hydrogen and 8 grams of oxygen.",
+      "misconceptionAnswers": [
+        {
+          "answer": "1",
+          "misconceptionId": "mis-ratio-reversed"
+        }
+      ]
+    },
+    {
+      "id": "c5",
+      "conceptId": "mixture",
+      "prompt": "How would you get iron filings out of sand: with a magnet, by filtering, or by evaporation?",
+      "expected": "magnet",
+      "accept": [
+        "with a magnet",
+        "using a magnet"
+      ],
+      "type": "short-answer",
+      "hints": [
+        "Which one pulls iron?"
+      ],
+      "explanation": "A magnet pulls the iron filings out and leaves the sand."
+    },
+    {
+      "id": "c6",
+      "conceptId": "mixture",
+      "prompt": "How would you get salt back from salt water: with a magnet, by filtering, or by evaporation?",
+      "expected": "evaporation",
+      "accept": [
+        "evaporating",
+        "evaporate",
+        "boiling",
+        "boil it"
+      ],
+      "type": "short-answer",
+      "hints": [
+        "Salt passes through filter paper with the water."
+      ],
+      "explanation": "Heating the salt water dries the water away and leaves the salt. That is evaporation."
+    }
+  ],
+  "practice": [
+    {
+      "id": "p1",
+      "conceptId": "element",
+      "prompt": "Is oxygen an element, a compound or a mixture?",
+      "expected": "element",
+      "type": "short-answer",
+      "hints": [
+        "Is oxygen made of only one kind of atom?"
+      ],
+      "explanation": "Oxygen is made of only oxygen atoms, so it is an element.",
+      "misconceptionAnswers": [
+        {
+          "answer": "compound",
+          "misconceptionId": "mis-element-compound"
+        }
+      ]
+    },
+    {
+      "id": "p2",
+      "conceptId": "mixture",
+      "prompt": "Is air an element, a compound or a mixture?",
+      "expected": "mixture",
+      "type": "short-answer",
+      "hints": [
+        "Air is nitrogen, oxygen and other gases, not joined together."
+      ],
+      "explanation": "The gases in air are mixed, not joined, so air is a mixture.",
+      "misconceptionAnswers": [
+        {
+          "answer": "compound",
+          "misconceptionId": "mis-mixture-compound"
+        }
+      ]
+    },
+    {
+      "id": "p3",
+      "conceptId": "compound",
+      "prompt": "How many grams of oxygen are in 18 grams of water?",
+      "expected": "16",
+      "accept": [
+        "16 grams"
+      ],
+      "type": "numeric",
+      "hints": [
+        "In every 9 grams of water there are 8 grams of oxygen.",
+        "18 is 2 lots of 9."
+      ],
+      "explanation": "18 grams is 2 lots of 9 grams, so it has 2 times 8, which is 16 grams of oxygen.",
+      "misconceptionAnswers": [
+        {
+          "answer": "2",
+          "misconceptionId": "mis-ratio-reversed"
+        }
+      ]
+    }
+  ],
+  "quiz": [
+    {
+      "id": "q1",
+      "conceptId": "element",
+      "prompt": "Is gold an element, a compound or a mixture?",
+      "expected": "element",
+      "type": "short-answer",
+      "hints": [
+        "Is gold made of only one kind of atom?"
+      ],
+      "explanation": "Gold is made of only gold atoms, so it is an element.",
+      "misconceptionAnswers": [
+        {
+          "answer": "compound",
+          "misconceptionId": "mis-element-compound"
+        }
+      ]
+    },
+    {
+      "id": "q2",
+      "conceptId": "compound",
+      "prompt": "Is table salt an element, a compound or a mixture?",
+      "expected": "compound",
+      "type": "short-answer",
+      "hints": [
+        "Salt is sodium and chlorine joined chemically."
+      ],
+      "explanation": "Sodium and chlorine are joined chemically in salt, so it is a compound.",
+      "misconceptionAnswers": [
+        {
+          "answer": "mixture",
+          "misconceptionId": "mis-compound-mixture"
+        }
+      ]
+    },
+    {
+      "id": "q3",
+      "conceptId": "mixture",
+      "prompt": "Is soil an element, a compound or a mixture?",
+      "expected": "mixture",
+      "type": "short-answer",
+      "hints": [
+        "Soil has sand, clay, water and bits of plants, not joined together."
+      ],
+      "explanation": "The parts of soil are mixed, not joined, so soil is a mixture.",
+      "misconceptionAnswers": [
+        {
+          "answer": "compound",
+          "misconceptionId": "mis-mixture-compound"
+        }
+      ]
+    },
+    {
+      "id": "q4",
+      "conceptId": "compound",
+      "prompt": "How many grams of oxygen are in 27 grams of water?",
+      "expected": "24",
+      "accept": [
+        "24 grams"
+      ],
+      "type": "numeric",
+      "hints": [
+        "27 is 3 lots of 9.",
+        "Each 9 grams of water has 8 grams of oxygen."
+      ],
+      "explanation": "27 grams is 3 lots of 9, so it has 3 times 8, which is 24 grams of oxygen.",
+      "misconceptionAnswers": [
+        {
+          "answer": "3",
+          "misconceptionId": "mis-ratio-reversed"
+        }
+      ]
+    },
+    {
+      "id": "q5",
+      "conceptId": "mixture",
+      "prompt": "How would you separate sand from water: with a magnet, by filtering, or by evaporation?",
+      "expected": "filtering",
+      "accept": [
+        "filter",
+        "filtration",
+        "by filtering"
+      ],
+      "type": "short-answer",
+      "hints": [
+        "Which method holds back the sand and lets water through?"
+      ],
+      "explanation": "Filtering holds back the sand and lets the water through."
+    }
+  ]
+}

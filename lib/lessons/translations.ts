@@ -8,6 +8,12 @@ import hiRatio from "@/content/lessons/math/hi/ratio-proportion.json";
 import hiRational from "@/content/lessons/math/hi/rational-numbers.json";
 import hiEquations from "@/content/lessons/math/hi/linear-equations.json";
 import hiMensuration from "@/content/lessons/math/hi/mensuration.json";
+import hiForces from "@/content/lessons/science/hi/exploring-forces.json";
+import hiPressure from "@/content/lessons/science/hi/pressure-winds.json";
+import hiMatter from "@/content/lessons/science/hi/elements-compounds-mixtures.json";
+import hiWhatIsAi from "@/content/lessons/ai/hi/what-is-ai.json";
+import hiProjectCycle from "@/content/lessons/ai/hi/project-cycle.json";
+import hiEvaluation from "@/content/lessons/ai/hi/evaluating-models.json";
 
 // Explanations in Indian languages, keyed by lesson. Validated when this
 // module loads, so a missing section or a changed number fails the build.
@@ -22,6 +28,12 @@ const sources: [string, unknown][] = [
   ["content/lessons/math/hi/rational-numbers.json", hiRational],
   ["content/lessons/math/hi/linear-equations.json", hiEquations],
   ["content/lessons/math/hi/mensuration.json", hiMensuration],
+  ["content/lessons/science/hi/exploring-forces.json", hiForces],
+  ["content/lessons/science/hi/pressure-winds.json", hiPressure],
+  ["content/lessons/science/hi/elements-compounds-mixtures.json", hiMatter],
+  ["content/lessons/ai/hi/what-is-ai.json", hiWhatIsAi],
+  ["content/lessons/ai/hi/project-cycle.json", hiProjectCycle],
+  ["content/lessons/ai/hi/evaluating-models.json", hiEvaluation],
 ];
 
 const all: LessonTranslation[] = sources.map(([file, raw]) => {

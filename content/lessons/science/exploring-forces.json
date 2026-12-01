@@ -1,0 +1,397 @@
+{
+  "schemaVersion": 2,
+  "id": "sci-forces",
+  "subject": "Science",
+  "topic": "Exploring Forces",
+  "classLevel": "8",
+  "language": "en-IN",
+  "verified": false,
+  "status": "draft",
+  "note": "Written for the VaaNi prototype from the NCERT Curiosity Class 8 chapter outline. Every answer is checked by an automated test; needs review by a science teacher before classroom use.",
+  "estimatedMinutes": 12,
+  "curriculum": {
+    "board": "NCERT (CBSE)",
+    "source": "NCERT Science Class 8, Curiosity (2025-26), Chapter 5: Exploring Forces",
+    "topics": [
+      "Force as a push or a pull",
+      "Contact and non-contact forces",
+      "What a force can do: change speed, direction or shape"
+    ],
+    "mappingVerified": false
+  },
+  "objectives": [
+    "Say whether an action is a push or a pull.",
+    "Tell contact forces from non-contact forces.",
+    "Say what a force changes: speed, direction or shape."
+  ],
+  "prerequisites": [],
+  "concepts": [
+    {
+      "id": "force-meaning",
+      "title": "A force is a push or a pull",
+      "description": "Any push or pull on an object is a force, measured in newtons."
+    },
+    {
+      "id": "contact-noncontact",
+      "title": "Contact and non-contact forces",
+      "description": "Some forces act only by touching; magnetic, electric and gravitational forces act from a distance."
+    },
+    {
+      "id": "force-effects",
+      "title": "What a force can do",
+      "description": "A force can change an object's speed, its direction, or its shape."
+    }
+  ],
+  "sections": [
+    {
+      "id": "push-pull",
+      "conceptId": "force-meaning",
+      "title": "Pushes and pulls",
+      "narration": "A force is a push or a pull on an object. When you kick a football, you push it. When you draw water from a well with a rope, you pull. You cannot hold a force in your hand, but you can feel what it does. Scientists measure force in units called newtons, named after the scientist Isaac Newton. Forces always act between two things: your foot and the ball, or your hands and the rope.",
+      "simpler": "Every time you move something by pushing it away or pulling it closer, you are using a force. Push away, or pull closer.",
+      "examples": [
+        "Pressing a doorbell is a push.",
+        "Plucking a mango from a branch is a pull.",
+        "Lifting a school bag off the floor is a pull."
+      ]
+    },
+    {
+      "id": "contact",
+      "conceptId": "contact-noncontact",
+      "title": "Touching and not touching",
+      "narration": "Some forces work only when two things touch. These are contact forces. Your muscles pushing a door is a contact force. Friction, the rubbing force that slows a rolling ball, is also a contact force. Other forces act from a distance, without touching. These are non-contact forces. A magnet pulls an iron pin before it touches it. The Earth pulls a falling mango down. That pull is gravity. A rubbed balloon pulls tiny bits of paper towards it. That is an electrostatic force.",
+      "simpler": "If the two things must touch, it is a contact force. If the force works across a gap, like a magnet, it is a non-contact force.",
+      "examples": [
+        "Brakes slowing a cycle use friction, a contact force.",
+        "A magnet pulling a steel clip through a thin card is a non-contact force."
+      ]
+    },
+    {
+      "id": "effects",
+      "conceptId": "force-effects",
+      "title": "What a force changes",
+      "narration": "A force can do three things. It can change how fast something moves. Pushing a stopped cart makes it start moving, and pressing the brakes slows a cycle down. A force can change the direction of motion. Turning the handlebar makes a cycle go round a corner. A force can also change the shape of an object. Pressing a ball of dough makes it flat, and squeezing a sponge makes it smaller. Sometimes one force changes more than one thing at once.",
+      "simpler": "A force can make something go faster or slower, turn it a different way, or squash and stretch it. Speed, direction, shape.",
+      "examples": [
+        "Stretching a rubber band changes its shape.",
+        "A fielder catching a ball changes its speed to zero."
+      ]
+    }
+  ],
+  "misconceptions": [
+    {
+      "id": "mis-must-touch",
+      "conceptId": "contact-noncontact",
+      "description": "Thinks every force needs touching, so calls magnetism or gravity a contact force.",
+      "remediation": "Some forces work across a gap. A magnet pulls a pin before it touches it, and the Earth pulls a falling mango without touching it. These are non-contact forces."
+    },
+    {
+      "id": "mis-friction-distance",
+      "conceptId": "contact-noncontact",
+      "description": "Thinks friction acts from a distance.",
+      "remediation": "Friction is the rubbing force between two surfaces. It only acts where the surfaces touch, so it is a contact force."
+    },
+    {
+      "id": "mis-push-pull",
+      "conceptId": "force-meaning",
+      "description": "Mixes up push and pull.",
+      "remediation": "A push moves something away from you. A pull brings something towards you. Ask yourself: does it move away from me, or towards me?"
+    },
+    {
+      "id": "mis-effect-speed",
+      "conceptId": "force-effects",
+      "description": "Thinks a force can only change speed, not direction or shape.",
+      "remediation": "A force can also turn something, like a handlebar turning a cycle, or change its shape, like hands flattening dough."
+    }
+  ],
+  "faq": [
+    {
+      "id": "faq-newton",
+      "conceptId": "force-meaning",
+      "question": "What is the unit of force?",
+      "keywords": [
+        "unit",
+        "newton",
+        "measure"
+      ],
+      "answer": "Force is measured in newtons. A small apple pressing down on your hand is a force of about 1 newton."
+    },
+    {
+      "id": "faq-gravity",
+      "conceptId": "contact-noncontact",
+      "question": "Is gravity a contact force?",
+      "keywords": [
+        "gravity",
+        "earth",
+        "fall"
+      ],
+      "answer": "No. Gravity is a non-contact force. The Earth pulls a falling mango down without touching it."
+    },
+    {
+      "id": "faq-feel",
+      "conceptId": "force-meaning",
+      "question": "Can we see a force?",
+      "keywords": [
+        "see",
+        "visible",
+        "feel"
+      ],
+      "answer": "No one can see a force itself. We notice it by what it does: something starts moving, stops, turns, or changes shape."
+    },
+    {
+      "id": "faq-both",
+      "conceptId": "force-effects",
+      "question": "Can one force change speed and direction together?",
+      "keywords": [
+        "both",
+        "together",
+        "same time"
+      ],
+      "answer": "Yes. When a batter hits a ball back, the ball changes direction and its speed changes too."
+    }
+  ],
+  "checks": [
+    {
+      "id": "c1",
+      "conceptId": "force-meaning",
+      "prompt": "Is kicking a football a push or a pull?",
+      "expected": "push",
+      "type": "short-answer",
+      "hints": [
+        "Does the ball move away from your foot, or towards it?"
+      ],
+      "explanation": "Kicking moves the ball away from you, so it is a push.",
+      "misconceptionAnswers": [
+        {
+          "answer": "pull",
+          "misconceptionId": "mis-push-pull"
+        }
+      ]
+    },
+    {
+      "id": "c2",
+      "conceptId": "force-meaning",
+      "prompt": "Is drawing water from a well with a rope a push or a pull?",
+      "expected": "pull",
+      "type": "short-answer",
+      "hints": [
+        "Does the bucket come towards you, or go away?"
+      ],
+      "explanation": "The bucket comes up towards you, so it is a pull.",
+      "misconceptionAnswers": [
+        {
+          "answer": "push",
+          "misconceptionId": "mis-push-pull"
+        }
+      ]
+    },
+    {
+      "id": "c3",
+      "conceptId": "contact-noncontact",
+      "prompt": "A magnet pulls an iron pin without touching it. Is that a contact or a non-contact force?",
+      "expected": "non-contact",
+      "accept": [
+        "noncontact"
+      ],
+      "type": "short-answer",
+      "hints": [
+        "Does the magnet need to touch the pin?"
+      ],
+      "explanation": "The magnet pulls across a gap, so it is a non-contact force.",
+      "misconceptionAnswers": [
+        {
+          "answer": "contact",
+          "misconceptionId": "mis-must-touch"
+        }
+      ]
+    },
+    {
+      "id": "c4",
+      "conceptId": "contact-noncontact",
+      "prompt": "Friction slows a rolling ball. Is friction a contact or a non-contact force?",
+      "expected": "contact",
+      "reject": [
+        "non contact",
+        "noncontact",
+        "not contact",
+        "no contact"
+      ],
+      "type": "short-answer",
+      "hints": [
+        "Friction happens where two surfaces rub."
+      ],
+      "explanation": "Friction acts only where the ball and the ground touch, so it is a contact force.",
+      "misconceptionAnswers": [
+        {
+          "answer": "non-contact",
+          "misconceptionId": "mis-friction-distance"
+        }
+      ]
+    },
+    {
+      "id": "c5",
+      "conceptId": "force-effects",
+      "prompt": "You press a ball of dough flat to make a roti. Does the force change its speed, its direction or its shape?",
+      "expected": "shape",
+      "type": "short-answer",
+      "hints": [
+        "Is the dough moving, or is it becoming a different form?"
+      ],
+      "explanation": "The dough becomes flat, so the force changed its shape.",
+      "misconceptionAnswers": [
+        {
+          "answer": "speed",
+          "misconceptionId": "mis-effect-speed"
+        }
+      ]
+    },
+    {
+      "id": "c6",
+      "conceptId": "force-effects",
+      "prompt": "You turn the handlebar to take a cycle round a corner. Does the force change its speed, direction or shape?",
+      "expected": "direction",
+      "type": "short-answer",
+      "hints": [
+        "Does the cycle go a different way?"
+      ],
+      "explanation": "The cycle turns a different way, so the force changed its direction.",
+      "misconceptionAnswers": [
+        {
+          "answer": "speed",
+          "misconceptionId": "mis-effect-speed"
+        }
+      ]
+    }
+  ],
+  "practice": [
+    {
+      "id": "p1",
+      "conceptId": "force-meaning",
+      "prompt": "What is the unit of force called?",
+      "expected": "newton",
+      "accept": [
+        "newtons"
+      ],
+      "type": "short-answer",
+      "hints": [
+        "It is named after the scientist Isaac Newton."
+      ],
+      "explanation": "Force is measured in newtons."
+    },
+    {
+      "id": "p2",
+      "conceptId": "contact-noncontact",
+      "prompt": "The Earth pulls a falling mango down. Is that a contact or a non-contact force?",
+      "expected": "non-contact",
+      "accept": [
+        "noncontact"
+      ],
+      "type": "short-answer",
+      "hints": [
+        "Is the Earth touching the mango while it falls?"
+      ],
+      "explanation": "Gravity pulls without touching, so it is a non-contact force.",
+      "misconceptionAnswers": [
+        {
+          "answer": "contact",
+          "misconceptionId": "mis-must-touch"
+        }
+      ]
+    },
+    {
+      "id": "p3",
+      "conceptId": "force-effects",
+      "prompt": "A fielder catches a moving ball. Does the force change its speed, direction or shape?",
+      "expected": "speed",
+      "type": "short-answer",
+      "hints": [
+        "What happens to how fast the ball moves?"
+      ],
+      "explanation": "The ball stops, so its speed changes to zero."
+    }
+  ],
+  "quiz": [
+    {
+      "id": "q1",
+      "conceptId": "force-meaning",
+      "prompt": "Is pressing a doorbell a push or a pull?",
+      "expected": "push",
+      "type": "short-answer",
+      "hints": [
+        "Does your finger move the button away from you?"
+      ],
+      "explanation": "Pressing moves the button away from you, so it is a push.",
+      "misconceptionAnswers": [
+        {
+          "answer": "pull",
+          "misconceptionId": "mis-push-pull"
+        }
+      ]
+    },
+    {
+      "id": "q2",
+      "conceptId": "contact-noncontact",
+      "prompt": "A rubbed balloon pulls small bits of paper towards it. Contact or non-contact force?",
+      "expected": "non-contact",
+      "accept": [
+        "noncontact"
+      ],
+      "type": "short-answer",
+      "hints": [
+        "Does the balloon touch the paper before it moves?"
+      ],
+      "explanation": "The pull works across a gap, so it is a non-contact force.",
+      "misconceptionAnswers": [
+        {
+          "answer": "contact",
+          "misconceptionId": "mis-must-touch"
+        }
+      ]
+    },
+    {
+      "id": "q3",
+      "conceptId": "contact-noncontact",
+      "prompt": "Your muscles push a heavy door open. Contact or non-contact force?",
+      "expected": "contact",
+      "reject": [
+        "non contact",
+        "noncontact",
+        "not contact",
+        "no contact"
+      ],
+      "type": "short-answer",
+      "hints": [
+        "Are your hands touching the door?"
+      ],
+      "explanation": "Your hands touch the door, so it is a contact force."
+    },
+    {
+      "id": "q4",
+      "conceptId": "force-effects",
+      "prompt": "You stretch a rubber band. Does the force change its speed, direction or shape?",
+      "expected": "shape",
+      "type": "short-answer",
+      "hints": [
+        "Does the band get longer and thinner?"
+      ],
+      "explanation": "The band gets longer, so its shape changes.",
+      "misconceptionAnswers": [
+        {
+          "answer": "speed",
+          "misconceptionId": "mis-effect-speed"
+        }
+      ]
+    },
+    {
+      "id": "q5",
+      "conceptId": "force-effects",
+      "prompt": "You push a stopped cart and it starts to roll. Does the force change its speed, direction or shape?",
+      "expected": "speed",
+      "type": "short-answer",
+      "hints": [
+        "The cart was still. Now it moves."
+      ],
+      "explanation": "The cart goes from still to moving, so its speed changes."
+    }
+  ]
+}

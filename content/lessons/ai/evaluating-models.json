@@ -1,0 +1,445 @@
+{
+  "schemaVersion": 2,
+  "id": "ai-evaluation",
+  "subject": "Artificial Intelligence",
+  "topic": "Evaluating an AI Model",
+  "classLevel": "9-10",
+  "language": "en-IN",
+  "verified": false,
+  "status": "draft",
+  "note": "Written for the VaaNi prototype from the CBSE Artificial Intelligence (subject code 417) curriculum outline. Every answer is checked by an automated test; needs review by an AI teacher before classroom use.",
+  "estimatedMinutes": 15,
+  "curriculum": {
+    "board": "CBSE",
+    "source": "CBSE Artificial Intelligence, subject code 417, Class 10 (2025-26), Unit 3: Evaluating Models",
+    "topics": [
+      "Prediction and reality: true and false positives and negatives",
+      "Accuracy",
+      "Which mistake matters more"
+    ],
+    "mappingVerified": false
+  },
+  "objectives": [
+    "Name a result as a true positive, true negative, false positive or false negative.",
+    "Work out a model's accuracy as a percentage.",
+    "Decide which kind of mistake is more harmful in a situation."
+  ],
+  "prerequisites": [
+    "ai-project-cycle",
+    "math-percentages"
+  ],
+  "concepts": [
+    {
+      "id": "prediction-reality",
+      "title": "Prediction and reality",
+      "description": "Comparing what the model said with what really happened gives four results: true and false positives and negatives.",
+      "buildsOn": [
+        "ai-project-cycle/cycle-stages"
+      ]
+    },
+    {
+      "id": "accuracy",
+      "title": "Accuracy",
+      "description": "Accuracy is the number of correct predictions divided by all predictions, times 100.",
+      "buildsOn": [
+        "math-percentages/as-percent"
+      ]
+    },
+    {
+      "id": "which-error",
+      "title": "Which mistake matters more",
+      "description": "A false positive and a false negative have different costs; the situation decides which is worse."
+    }
+  ],
+  "sections": [
+    {
+      "id": "four-results",
+      "conceptId": "prediction-reality",
+      "title": "Four possible results",
+      "narration": "Evaluation means checking a model's predictions against reality. Think of a model that predicts whether it will rain. If it says rain and it rains, that is a true positive. If it says no rain and it stays dry, that is a true negative. Both are correct. If it says rain but it stays dry, that is a false positive: a false alarm. If it says no rain but it rains, that is a false negative: a miss. Positive or negative is what the model said. True or false is whether it was right.",
+      "simpler": "True means the model was right. False means it was wrong. Positive means it said yes. Negative means it said no.",
+      "examples": [
+        "A smoke alarm that rings with no fire is a false positive.",
+        "A smoke alarm that stays silent during a fire is a false negative."
+      ]
+    },
+    {
+      "id": "accuracy-calc",
+      "conceptId": "accuracy",
+      "title": "Working out accuracy",
+      "narration": "Accuracy tells us what part of all predictions were correct. Add the true positives and the true negatives. Those are the correct ones. Divide by the total number of predictions, then multiply by 100 to get a percentage. Suppose a model made 50 predictions. It got 30 true positives and 10 true negatives. That is 40 correct out of 50. 40 divided by 50 is 0.8, and 0.8 times 100 is 80 percent.",
+      "simpler": "Count the right answers, divide by all answers, times 100. Just like working out your marks as a percentage.",
+      "examples": [
+        "18 correct out of 20 predictions is 90 percent accuracy.",
+        "45 correct out of 100 predictions is 45 percent accuracy."
+      ]
+    },
+    {
+      "id": "costs",
+      "conceptId": "which-error",
+      "title": "Not all mistakes are equal",
+      "narration": "Accuracy alone does not tell the whole story. Ask what each kind of mistake costs. A model that screens for a serious disease must not miss sick people. There, a false negative is worse, because a sick person goes without treatment. A spam filter is different. Sending an important email from your school into spam is a false positive, and that is worse than letting one spam message through. The situation decides which mistake matters more.",
+      "simpler": "Ask: which mistake hurts people more, a false alarm or a miss? Then build the model to avoid that one.",
+      "examples": [
+        "For a flood warning, a miss is worse than a false alarm.",
+        "For face unlock, opening for a stranger is worse than asking the owner to try again."
+      ]
+    }
+  ],
+  "misconceptions": [
+    {
+      "id": "mis-fp-fn",
+      "conceptId": "prediction-reality",
+      "description": "Mixes up false positives and false negatives.",
+      "remediation": "Think about what the model said. If it said yes, rain or fire or spam, the result is a positive. It was wrong, so it is a false positive. If it said no and was wrong, it is a false negative."
+    },
+    {
+      "id": "mis-only-tp",
+      "conceptId": "accuracy",
+      "description": "Counts only the true positives as correct.",
+      "remediation": "True negatives are correct too. Accuracy adds the true positives and the true negatives, then divides by the total."
+    },
+    {
+      "id": "mis-no-100",
+      "conceptId": "accuracy",
+      "description": "Stops at the decimal and forgets to multiply by 100.",
+      "remediation": "Your division was right. Multiply by 100 to turn it into a percentage: 0.8 becomes 80 percent."
+    },
+    {
+      "id": "mis-fn-always",
+      "conceptId": "which-error",
+      "description": "Thinks a false negative is always the worse mistake.",
+      "remediation": "It depends on the situation. For a spam filter or face unlock, a false positive does more harm."
+    }
+  ],
+  "faq": [
+    {
+      "id": "faq-confusion",
+      "conceptId": "prediction-reality",
+      "question": "What is a confusion matrix?",
+      "keywords": [
+        "confusion",
+        "matrix",
+        "table"
+      ],
+      "answer": "It is a table of the four results. Spoken in words: how many true positives, false positives, false negatives and true negatives the model had."
+    },
+    {
+      "id": "faq-100",
+      "conceptId": "accuracy",
+      "question": "Can a model be 100 percent accurate?",
+      "keywords": [
+        "100",
+        "perfect",
+        "always right"
+      ],
+      "answer": "On a small test it might be, but real-world models almost always make some mistakes. If a model is perfect on its training data, test it on new data before you trust it."
+    },
+    {
+      "id": "faq-enough",
+      "conceptId": "which-error",
+      "question": "Is high accuracy always good?",
+      "keywords": [
+        "high accuracy",
+        "good enough",
+        "misleading"
+      ],
+      "answer": "Not always. If only 1 in 100 people is sick, a model that says nobody is sick is 99 percent accurate but misses every sick person."
+    },
+    {
+      "id": "faq-why-evaluate",
+      "conceptId": "prediction-reality",
+      "question": "Why do we evaluate a model?",
+      "keywords": [
+        "why",
+        "evaluate",
+        "evaluation"
+      ],
+      "answer": "To know whether we can trust it before real people use it, and to compare it with other models."
+    }
+  ],
+  "checks": [
+    {
+      "id": "c1",
+      "conceptId": "prediction-reality",
+      "prompt": "A rain model says it will rain, and it really rains. Which result is that?",
+      "expected": "true positive",
+      "accept": [
+        "tp"
+      ],
+      "reject": [
+        "false positive",
+        "true negative",
+        "false negative"
+      ],
+      "type": "short-answer",
+      "hints": [
+        "Was the model right? Did it say yes or no?"
+      ],
+      "explanation": "It said yes and was right, so it is a true positive."
+    },
+    {
+      "id": "c2",
+      "conceptId": "prediction-reality",
+      "prompt": "A smoke alarm rings, but there is no fire. Which result is that?",
+      "expected": "false positive",
+      "accept": [
+        "false alarm"
+      ],
+      "reject": [
+        "true positive",
+        "false negative",
+        "true negative"
+      ],
+      "type": "short-answer",
+      "hints": [
+        "The alarm said yes. Was it right?"
+      ],
+      "explanation": "It said yes but was wrong: a false positive, or false alarm.",
+      "misconceptionAnswers": [
+        {
+          "answer": "false negative",
+          "misconceptionId": "mis-fp-fn"
+        }
+      ]
+    },
+    {
+      "id": "c3",
+      "conceptId": "prediction-reality",
+      "prompt": "A spam filter says an email is not spam, but it really is spam. Which result is that?",
+      "expected": "false negative",
+      "reject": [
+        "true negative",
+        "false positive",
+        "true positive"
+      ],
+      "type": "short-answer",
+      "hints": [
+        "The filter said no. Was it right?"
+      ],
+      "explanation": "It said no but was wrong, so it is a false negative.",
+      "misconceptionAnswers": [
+        {
+          "answer": "false positive",
+          "misconceptionId": "mis-fp-fn"
+        }
+      ]
+    },
+    {
+      "id": "c4",
+      "conceptId": "accuracy",
+      "prompt": "A model made 50 predictions and 40 were correct. What is its accuracy as a percentage?",
+      "expected": "80",
+      "accept": [
+        "80 percent"
+      ],
+      "type": "numeric",
+      "hints": [
+        "Divide 40 by 50.",
+        "Then multiply by 100."
+      ],
+      "explanation": "40 divided by 50 is 0.8, and 0.8 times 100 is 80 percent.",
+      "misconceptionAnswers": [
+        {
+          "answer": "0.8",
+          "misconceptionId": "mis-no-100"
+        }
+      ]
+    },
+    {
+      "id": "c5",
+      "conceptId": "accuracy",
+      "prompt": "A model had 30 true positives, 10 true negatives, 6 false positives and 4 false negatives. How many predictions were correct?",
+      "expected": "40",
+      "type": "numeric",
+      "hints": [
+        "Correct ones are the true positives and true negatives.",
+        "Add 30 and 10."
+      ],
+      "explanation": "30 true positives plus 10 true negatives is 40 correct.",
+      "misconceptionAnswers": [
+        {
+          "answer": "30",
+          "misconceptionId": "mis-only-tp"
+        }
+      ]
+    },
+    {
+      "id": "c6",
+      "conceptId": "which-error",
+      "prompt": "A model screens people for a serious disease. Which mistake is worse: a false positive or a false negative?",
+      "expected": "false negative",
+      "reject": [
+        "false positive"
+      ],
+      "type": "short-answer",
+      "hints": [
+        "Which mistake sends a sick person home without treatment?"
+      ],
+      "explanation": "A false negative misses a sick person, so it is worse here.",
+      "misconceptionAnswers": [
+        {
+          "answer": "false positive",
+          "misconceptionId": "mis-fn-always"
+        }
+      ]
+    }
+  ],
+  "practice": [
+    {
+      "id": "p1",
+      "conceptId": "prediction-reality",
+      "prompt": "A face unlock says this is not the owner, and it really is a stranger. Which result is that?",
+      "expected": "true negative",
+      "accept": [
+        "tn"
+      ],
+      "reject": [
+        "true positive",
+        "false negative",
+        "false positive"
+      ],
+      "type": "short-answer",
+      "hints": [
+        "It said no. Was it right?"
+      ],
+      "explanation": "It said no and was right, so it is a true negative."
+    },
+    {
+      "id": "p2",
+      "conceptId": "accuracy",
+      "prompt": "A model got 18 out of 20 predictions right. What is its accuracy as a percentage?",
+      "expected": "90",
+      "accept": [
+        "90 percent"
+      ],
+      "type": "numeric",
+      "hints": [
+        "18 divided by 20, then times 100."
+      ],
+      "explanation": "18 divided by 20 is 0.9, and 0.9 times 100 is 90 percent.",
+      "misconceptionAnswers": [
+        {
+          "answer": "0.9",
+          "misconceptionId": "mis-no-100"
+        }
+      ]
+    },
+    {
+      "id": "p3",
+      "conceptId": "which-error",
+      "prompt": "A spam filter: is it worse to send a real email from school into spam, or to let one spam email into the inbox?",
+      "expected": "send a real email into spam",
+      "accept": [
+        "real email into spam",
+        "real email",
+        "the real email",
+        "false positive",
+        "sending a real email into spam"
+      ],
+      "reject": [
+        "let one spam",
+        "spam email into the inbox",
+        "false negative"
+      ],
+      "type": "short-answer",
+      "hints": [
+        "Which one could make you miss something important?"
+      ],
+      "explanation": "Losing a real email is worse. That is a false positive."
+    }
+  ],
+  "quiz": [
+    {
+      "id": "q1",
+      "conceptId": "prediction-reality",
+      "prompt": "A flood model says no flood, but a flood comes. Which result is that?",
+      "expected": "false negative",
+      "accept": [
+        "a miss"
+      ],
+      "reject": [
+        "true negative",
+        "false positive",
+        "true positive"
+      ],
+      "type": "short-answer",
+      "hints": [
+        "It said no. Was it right?"
+      ],
+      "explanation": "It said no and was wrong, so it is a false negative: a miss.",
+      "misconceptionAnswers": [
+        {
+          "answer": "false positive",
+          "misconceptionId": "mis-fp-fn"
+        }
+      ]
+    },
+    {
+      "id": "q2",
+      "conceptId": "accuracy",
+      "prompt": "A model made 100 predictions and 45 were correct. What is its accuracy as a percentage?",
+      "expected": "45",
+      "accept": [
+        "45 percent"
+      ],
+      "type": "numeric",
+      "hints": [
+        "Out of 100 is already a percentage."
+      ],
+      "explanation": "45 out of 100 is 45 percent.",
+      "misconceptionAnswers": [
+        {
+          "answer": "0.45",
+          "misconceptionId": "mis-no-100"
+        }
+      ]
+    },
+    {
+      "id": "q3",
+      "conceptId": "accuracy",
+      "prompt": "A model had 12 true positives, 8 true negatives, 3 false positives and 2 false negatives. What is its accuracy as a percentage?",
+      "expected": "80",
+      "accept": [
+        "80 percent"
+      ],
+      "type": "numeric",
+      "hints": [
+        "Correct: 12 plus 8 is 20. Total: add all four.",
+        "12 plus 8 plus 3 plus 2 is 25. Now 20 divided by 25, times 100."
+      ],
+      "explanation": "20 correct out of 25 is 0.8, which is 80 percent.",
+      "misconceptionAnswers": [
+        {
+          "answer": "48",
+          "misconceptionId": "mis-only-tp"
+        },
+        {
+          "answer": "0.8",
+          "misconceptionId": "mis-no-100"
+        }
+      ]
+    },
+    {
+      "id": "q4",
+      "conceptId": "which-error",
+      "prompt": "Face unlock: is it worse to open for a stranger, or to ask the owner to try again?",
+      "expected": "open for a stranger",
+      "accept": [
+        "opening for a stranger",
+        "the stranger",
+        "stranger",
+        "false positive"
+      ],
+      "reject": [
+        "try again",
+        "false negative"
+      ],
+      "type": "short-answer",
+      "hints": [
+        "Which one lets someone else into your phone?"
+      ],
+      "explanation": "Opening for a stranger is worse. That is a false positive."
+    }
+  ]
+}
