@@ -41,7 +41,7 @@ const W = {
   en: {
     welcome:
       "Namaste, I am VaaNi, your maths tutor. Send a voice note or a message.\n" +
-      "To practise, send a number: 1 fractions and decimals, 2 percentages, 3 ratio and proportion, 4 profit, loss and discount.\n" +
+      "To practise, send a number: 1 fractions and decimals, 2 percentages, 3 ratio and proportion, 4 profit, loss and discount, 5 rational numbers, 6 linear equations, 7 area and volume.\n" +
       "Or ask me a question, for example: what is a ratio?",
     heard: (t: string) => `I heard: "${t}".`,
     start: (topic: string) => `Practice: ${topic}. ${WA_QUESTIONS} questions. Reply with your answer. Send hint, skip or stop at any time.`,
@@ -50,7 +50,7 @@ const W = {
     hint: "Hint:",
     again: "Try once more.",
     answer: (a: string) => `The answer is ${a}.`,
-    done: (s: number) => `You got ${s} of ${WA_QUESTIONS} right. Send 1 to 4 to practise again, or ask me a question.`,
+    done: (s: number) => `You got ${s} of ${WA_QUESTIONS} right. Send 1 to ${PHONE_TOPICS.length} to practise again, or ask me a question.`,
     stopped: (s: number, i: number) => `Stopped. You got ${s} of ${i} right. Send menu to see the topics.`,
     noVoice: "I could not understand that voice note. Please try again, speaking slowly, or type your message.",
     empty: "Send a voice note or a message. Send menu to see what I can do.",
@@ -58,7 +58,7 @@ const W = {
   hi: {
     welcome:
       "नमस्ते, मैं वाणी हूँ, आपकी गणित शिक्षक। वॉइस नोट या मैसेज भेजिए।\n" +
-      "अभ्यास के लिए नंबर भेजिए: 1 भिन्न और दशमलव, 2 प्रतिशत, 3 अनुपात और समानुपात, 4 लाभ, हानि और छूट।\n" +
+      "अभ्यास के लिए नंबर भेजिए: 1 भिन्न और दशमलव, 2 प्रतिशत, 3 अनुपात और समानुपात, 4 लाभ, हानि और छूट, 5 परिमेय संख्याएँ, 6 रैखिक समीकरण, 7 क्षेत्रफल और आयतन।\n" +
       "या कोई सवाल पूछिए, जैसे: अनुपात क्या है?",
     heard: (t: string) => `मैंने सुना: "${t}"।`,
     start: (topic: string) => `अभ्यास: ${topic}। ${WA_QUESTIONS} सवाल, अंग्रेज़ी में। जवाब भेजिए। कभी भी hint, skip या stop भेज सकते हैं।`,
@@ -67,7 +67,7 @@ const W = {
     hint: "संकेत:",
     again: "एक बार और कोशिश कीजिए।",
     answer: (a: string) => `सही जवाब है ${a}।`,
-    done: (s: number) => `आपके ${WA_QUESTIONS} में से ${s} जवाब सही रहे। फिर से अभ्यास के लिए 1 से 4 भेजिए, या कोई सवाल पूछिए।`,
+    done: (s: number) => `आपके ${WA_QUESTIONS} में से ${s} जवाब सही रहे। फिर से अभ्यास के लिए 1 से ${PHONE_TOPICS.length} भेजिए, या कोई सवाल पूछिए।`,
     stopped: (s: number, i: number) => `अभ्यास रोका गया। ${i} में से ${s} सही। विषय देखने के लिए menu भेजिए।`,
     noVoice: "मैं यह वॉइस नोट समझ नहीं पाई। धीरे बोलकर फिर से भेजिए, या लिखकर भेजिए।",
     empty: "वॉइस नोट या मैसेज भेजिए। मैं क्या कर सकती हूँ, यह देखने के लिए menu भेजिए।",

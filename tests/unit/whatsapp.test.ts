@@ -171,3 +171,12 @@ describe("WhatsApp tutor: webhook", () => {
     expect(r).toMatch(/1 fractions and decimals/);
   });
 });
+
+describe("WhatsApp topics follow the lesson list", () => {
+  it("the welcome names every phone topic, and 'send 1 to N' matches", async () => {
+    const { PHONE_TOPICS } = await import("@/lib/phone/ivr");
+    const src = (await import("node:fs")).readFileSync("lib/whatsapp/bot.ts", "utf8");
+    for (const t of PHONE_TOPICS) expect(src).toContain(`${t.key} ${t.en}`);
+    expect(src).not.toMatch(/1 to 4\b/);
+  });
+});

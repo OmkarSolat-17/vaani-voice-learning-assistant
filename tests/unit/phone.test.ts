@@ -118,9 +118,16 @@ describe("phone line: the call", () => {
   });
 
   it("an unknown key repeats the menu politely", () => {
-    const t = callTurn(startCall(3).state, { digits: "7" });
+    const t = callTurn(startCall(3).state, { digits: "8" });
     expect(t.state.step).toBe("menu");
     expect(text(t)).toMatch(/not on the menu/);
+  });
+
+  it("offers all 7 lessons: 7 starts area and volume", () => {
+    const t = callTurn(startCall(3).state, { digits: "7" });
+    expect(t.state.step).toBe("question");
+    expect(PHONE_TOPICS[t.state.topic].lessonId).toBe("math-mensuration");
+    expect(text(startCall(3))).toMatch(/Area and volume, press 7\./);
   });
 
   it("9 switches the instructions to Hindi (questions stay English)", () => {

@@ -24,6 +24,9 @@ const TOPIC: Record<string, Record<ReportLang, string>> = {
   "math-percentages": { en: "Percentages", hi: "प्रतिशत", gu: "ટકાવારી" },
   "math-ratio-proportion": { en: "Ratio and Proportion", hi: "अनुपात और समानुपात", gu: "ગુણોત્તર અને પ્રમાણ" },
   "math-profit-loss-discount": { en: "Profit, Loss and Discount", hi: "लाभ, हानि और छूट", gu: "નફો, ખોટ અને વળતર" },
+  "math-rational-numbers": { en: "Rational Numbers", hi: "परिमेय संख्याएँ", gu: "સંમેય સંખ્યાઓ" },
+  "math-linear-equations": { en: "Linear Equations", hi: "रैखिक समीकरण", gu: "સુરેખ સમીકરણ" },
+  "math-mensuration": { en: "Area and Volume", hi: "क्षेत्रफल और आयतन", gu: "ક્ષેત્રફળ અને ઘનફળ" },
 };
 
 type Words = {

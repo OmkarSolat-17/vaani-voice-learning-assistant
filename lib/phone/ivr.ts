@@ -20,6 +20,9 @@ export const PHONE_TOPICS = [
   { key: "2", lessonId: "math-percentages", en: "percentages", hi: "प्रतिशत", words: ["percent", "percentage"] },
   { key: "3", lessonId: "math-ratio-proportion", en: "ratio and proportion", hi: "अनुपात और समानुपात", words: ["ratio", "proportion"] },
   { key: "4", lessonId: "math-profit-loss-discount", en: "profit, loss and discount", hi: "लाभ, हानि और छूट", words: ["profit", "loss", "discount"] },
+  { key: "5", lessonId: "math-rational-numbers", en: "rational numbers", hi: "परिमेय संख्याएँ", words: ["rational", "negative"] },
+  { key: "6", lessonId: "math-linear-equations", en: "linear equations", hi: "रैखिक समीकरण", words: ["equation", "linear", "samikaran"] },
+  { key: "7", lessonId: "math-mensuration", en: "area and volume", hi: "क्षेत्रफल और आयतन", words: ["area", "volume", "perimeter", "mensuration"] },
 ] as const;
 
 export type PhoneLang = "en" | "hi";
@@ -64,7 +67,7 @@ export interface CallInput {
 const T = {
   en: {
     welcome: "Namaste! This is VaaNi, the maths practice line.",
-    menu: "For fractions and decimals, press 1. Percentages, press 2. Ratio and proportion, press 3. Profit, loss and discount, press 4. For Hindi, press 9. To hear this again, press star.",
+    menu: "For fractions and decimals, press 1. Percentages, press 2. Ratio and proportion, press 3. Profit, loss and discount, press 4. Rational numbers, press 5. Linear equations, press 6. Area and volume, press 7. For Hindi, press 9. To hear this again, press star.",
     notOnMenu: "That key is not on the menu.",
     howTo: `You will get ${QUESTIONS_PER_CALL} questions. Type your answer on the keypad, then press hash. For a decimal point, press star. For a fraction or a ratio, press star twice between the two numbers. Press hash on its own to hear the question again, or star and then hash for a hint.`,
     topic: (t: string) => `${t[0].toUpperCase()}${t.slice(1)}.`,
@@ -83,7 +86,7 @@ const T = {
   },
   hi: {
     welcome: "नमस्ते! यह वाणी है, गणित अभ्यास लाइन।",
-    menu: "भिन्न और दशमलव के लिए 1 दबाइए। प्रतिशत के लिए 2। अनुपात और समानुपात के लिए 3। लाभ, हानि और छूट के लिए 4। For English, press 9. फिर से सुनने के लिए स्टार दबाइए।",
+    menu: "भिन्न और दशमलव के लिए 1 दबाइए। प्रतिशत के लिए 2। अनुपात और समानुपात के लिए 3। लाभ, हानि और छूट के लिए 4। परिमेय संख्याओं के लिए 5। रैखिक समीकरण के लिए 6। क्षेत्रफल और आयतन के लिए 7। For English, press 9. फिर से सुनने के लिए स्टार दबाइए।",
     notOnMenu: "यह बटन मेन्यू में नहीं है।",
     howTo: `आपसे ${QUESTIONS_PER_CALL} सवाल पूछे जाएँगे। सवाल अंग्रेज़ी में होंगे। जवाब कीपैड पर लिखिए, फिर हैश दबाइए। दशमलव के लिए स्टार दबाइए। भिन्न या अनुपात के लिए दोनों संख्याओं के बीच दो बार स्टार दबाइए। सवाल फिर से सुनने के लिए सिर्फ़ हैश दबाइए, संकेत के लिए स्टार और फिर हैश।`,
     topic: (t: string) => `${t}।`,
