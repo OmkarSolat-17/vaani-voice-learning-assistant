@@ -1,4 +1,4 @@
-// Maths words in English, Hindi and Gujarati. Used to keep English terms
+// Maths, science and AI words in English, Hindi and Gujarati. Used to keep English terms
 // linked in Hindi explanations ("प्रतिशत (percent)"), to understand topic
 // names spoken in Hindi or Gujarati ("प्रतिशत खोलो"), and to match questions
 // asked in Hindi against the lesson's English FAQ when no AI is available.
@@ -46,6 +46,31 @@ export const GLOSSARY: Term[] = [
   { en: "cost price", hi: ["क्रय मूल्य"], gu: ["પડતર કિંમત"], latin: ["kray mulya", "padtar kimat"] },
   { en: "selling price", hi: ["विक्रय मूल्य"], gu: ["વેચાણ કિંમત"], latin: ["vikray mulya", "vechan kimat"] },
   { en: "simplest form", hi: ["सरलतम रूप"], gu: ["અતિસંક્ષિપ્ત સ્વરૂપ"], latin: ["saraltam roop"] },
+  // Science (Class 8, NCERT Curiosity)
+  { en: "non-contact", hi: ["असंपर्क", "गैर संपर्क", "बिना संपर्क"], gu: ["બિન-સંપર્ક", "બિનસંપર્ક", "અસંપર્ક"], latin: ["asampark", "gair sampark", "bin sampark"] },
+  { en: "contact", hi: ["संपर्क"], gu: ["સંપર્ક"], latin: ["sampark"] },
+  { en: "force", hi: ["बल"], gu: ["બળ"], latin: ["bal"] },
+  { en: "push", hi: ["धक्का", "धकेलना"], gu: ["ધક્કો", "ધકેલવું"], latin: ["dhakka", "dhakko"] },
+  { en: "pull", hi: ["खिंचाव", "खींचना"], gu: ["ખેંચાણ", "ખેંચવું"], latin: ["khinchna", "khenchvu"] },
+  { en: "friction", hi: ["घर्षण"], gu: ["ઘર્ષણ"], latin: ["gharshan"] },
+  { en: "gravity", hi: ["गुरुत्वाकर्षण", "गुरुत्व"], gu: ["ગુરુત્વાકર્ષણ"], latin: ["gurutvakarshan"] },
+  { en: "speed", hi: ["चाल", "गति"], gu: ["ઝડપ", "ગતિ"], latin: ["chaal", "gati", "jhadap"] },
+  { en: "direction", hi: ["दिशा"], gu: ["દિશા"], latin: ["disha"] },
+  { en: "shape", hi: ["आकार", "आकृति"], gu: ["આકાર"], latin: ["aakaar", "akar"] },
+  { en: "pressure", hi: ["दाब", "दबाव"], gu: ["દબાણ"], latin: ["daab", "dabav", "dabaan"] },
+  { en: "element", hi: ["तत्व", "तत्त्व"], gu: ["તત્વ"], latin: ["tatva", "tattva"] },
+  { en: "compound", hi: ["यौगिक"], gu: ["સંયોજન"], latin: ["yaugik", "sanyojan"] },
+  { en: "mixture", hi: ["मिश्रण"], gu: ["મિશ્રણ"], latin: ["mishran"] },
+  { en: "filtration", hi: ["छानना", "निस्यंदन"], gu: ["ગાળણ"], latin: ["chhanna", "galan"] },
+  { en: "evaporation", hi: ["वाष्पन", "वाष्पीकरण"], gu: ["બાષ્પીભવન"], latin: ["vashpan", "bashpibhavan"] },
+  { en: "magnet", hi: ["चुंबक"], gu: ["ચુંબક"], latin: ["chumbak"] },
+  // Artificial Intelligence (CBSE 417)
+  { en: "artificial intelligence", hi: ["कृत्रिम बुद्धिमत्ता", "कृत्रिम बुद्धि"], gu: ["કૃત્રિમ બુદ્ધિ", "કૃત્રિમ બુદ્ધિમત્તા"], latin: ["kritrim buddhi"] },
+  { en: "computer vision", hi: ["कंप्यूटर विज़न", "कंप्यूटर दृष्टि"], gu: ["કમ્પ્યુટર વિઝન"], latin: [] },
+  { en: "natural language processing", hi: ["प्राकृतिक भाषा प्रसंस्करण"], gu: ["પ્રાકૃતિક ભાષા પ્રક્રિયા"], latin: [] },
+  { en: "bias", hi: ["पक्षपात", "पूर्वाग्रह"], gu: ["પક્ષપાત", "પૂર્વગ્રહ"], latin: ["pakshpaat"] },
+  { en: "privacy", hi: ["निजता", "गोपनीयता"], gu: ["ગોપનીયતા"], latin: ["nijta"] },
+  { en: "accuracy", hi: ["सटीकता", "शुद्धता"], gu: ["ચોકસાઈ"], latin: ["sateekta", "choksai"] },
   { en: "why", hi: ["क्यों", "क्यूं"], gu: ["શા માટે", "કેમ"], latin: ["kyon", "kyun", "kyu", "kem"] },
   { en: "how", hi: ["कैसे"], gu: ["કેવી રીતે"], latin: ["kaise", "kevi rite"] },
   { en: "what", hi: ["क्या"], gu: ["શું"], latin: ["kya", "shu"] },

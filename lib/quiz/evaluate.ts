@@ -1,5 +1,9 @@
 import type { Misconception, QuizQuestion } from "@/lib/lessons/types";
+import { termsToEnglish } from "@/lib/i18n/glossary";
+import { indicToLatin } from "@/lib/i18n/indic";
 import { lastNumber, normalizeAnswer } from "./numbers";
+
+const INDIC = /[\u0900-\u0AFF]/;
 
 export { normalizeAnswer } from "./numbers";
 
@@ -34,14 +38,18 @@ export function evaluateAnswer(
   spoken: string,
   misconceptions: Misconception[] = [],
 ): QuizResult {
-  const normalized = normalizeAnswer(spoken);
-  const value = lastNumber(spoken);
+  // Hindi or Gujarati numbers and number phrases first ("सौ में से चालीस" -> "40 out of 100"),
+  // then subject words that are left ("यौगिक", "ઘર્ષણ") become the English term.
+  const heard = INDIC.test(spoken) ? termsToEnglish(indicToLatin(spoken)) : spoken;
+  const normalized = normalizeAnswer(heard);
+  const value = lastNumber(heard);
   const empty = normalized.length === 0;
   const phrases = [q.expected, ...(q.accept ?? [])].map(normalizeAnswer);
+  const rejected = (q.reject ?? []).map(normalizeAnswer).some((p) => normalized === p || containsPhrase(normalized, p));
 
-  let correct = !empty && phrases.some((p) => normalized === p || containsPhrase(normalized, p));
+  let correct = !empty && !rejected && phrases.some((p) => normalized === p || containsPhrase(normalized, p));
 
-  if (!correct && !empty && q.type === "numeric") {
+  if (!correct && !empty && !rejected && q.type === "numeric") {
     const expectedValue = lastNumber(q.expected);
     if (value !== null && expectedValue !== null) {
       correct = numericMatch(value, expectedValue, q.tolerance ?? 1e-6);

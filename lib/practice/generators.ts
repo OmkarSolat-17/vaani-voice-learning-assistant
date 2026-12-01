@@ -52,6 +52,7 @@ interface Draft {
   hints: string[];
   explanation: string;
   accept?: string[];
+  reject?: string[];
   tolerance?: number;
   mis?: Mis[];
   /** Negative numbers are valid here (rational numbers, equations), including wrong answers. */
@@ -923,6 +924,7 @@ function finalize(t: Template, seed: number, d: Draft): Question {
     prompt: d.prompt,
     expected,
     accept: d.accept ?? [],
+    ...(d.reject?.length ? { reject: d.reject } : {}),
     type: d.type,
     ...(d.tolerance !== undefined ? { tolerance: d.tolerance } : {}),
     hints: d.hints,

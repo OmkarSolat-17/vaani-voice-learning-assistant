@@ -99,3 +99,44 @@ describe("negative answers", () => {
     expect(r.misconceptionId).toBe("m-sign");
   });
 });
+
+describe("word answers in science and AI", () => {
+  const base = { id: "q", conceptId: "c", prompt: "?", hints: [], explanation: "Because.", misconceptionAnswers: [], accept: [] as string[] };
+
+  it("a reject phrase beats a contained answer: 'non-contact' is not 'contact'", () => {
+    const q = { ...base, expected: "contact", type: "short-answer" as const, reject: ["non contact", "noncontact", "not contact", "no contact"] };
+    expect(evaluateAnswer(q, "contact").correct).toBe(true);
+    expect(evaluateAnswer(q, "It is a contact force").correct).toBe(true);
+    expect(evaluateAnswer(q, "non-contact").correct).toBe(false);
+    expect(evaluateAnswer(q, "noncontact").correct).toBe(false);
+    expect(evaluateAnswer(q, "it is not contact").correct).toBe(false);
+  });
+
+  it("without a reject list, nothing changes", () => {
+    const q = { ...base, expected: "non-contact", type: "short-answer" as const, accept: ["noncontact"] };
+    expect(evaluateAnswer(q, "non contact").correct).toBe(true);
+    expect(evaluateAnswer(q, "contact").correct).toBe(false);
+  });
+
+  it("understands the subject word in Hindi or Gujarati", () => {
+    const compound = { ...base, expected: "compound", type: "short-answer" as const };
+    expect(evaluateAnswer(compound, "यौगिक").correct).toBe(true);
+    expect(evaluateAnswer(compound, "यह यौगिक है").correct).toBe(true);
+    expect(evaluateAnswer(compound, "સંયોજન").correct).toBe(true);
+    expect(evaluateAnswer(compound, "मिश्रण").correct).toBe(false);
+    const nc = { ...base, expected: "non-contact", type: "short-answer" as const, accept: ["noncontact"] };
+    expect(evaluateAnswer(nc, "असंपर्क बल").correct).toBe(true);
+    const c = { ...base, expected: "contact", type: "short-answer" as const, reject: ["non contact"] };
+    expect(evaluateAnswer(c, "संपर्क बल").correct).toBe(true);
+    expect(evaluateAnswer(c, "असंपर्क बल").correct).toBe(false);
+    const bias = { ...base, expected: "bias", type: "short-answer" as const };
+    expect(evaluateAnswer(bias, "पक्षपात").correct).toBe(true);
+  });
+
+  it("Hindi number phrases still work after the glossary step", () => {
+    const q = { ...base, expected: "40 out of 100", type: "conceptual" as const };
+    expect(evaluateAnswer(q, "सौ में से चालीस").correct).toBe(true);
+    const n = { ...base, expected: "25", type: "numeric" as const };
+    expect(evaluateAnswer(n, "पच्चीस").correct).toBe(true);
+  });
+});

@@ -34,6 +34,11 @@ export const QuestionSchema = z.object({
   prompt: text,
   expected: text,
   accept: z.array(text).default([]),
+  /**
+   * Phrases that make an answer wrong even though it contains the expected
+   * words: "non-contact" contains "contact", "not a compound" contains "compound".
+   */
+  reject: z.array(text).optional(),
   type: z.enum(["numeric", "short-answer", "conceptual"]),
   /** Allowed absolute difference for numeric answers (default exact). */
   tolerance: z.number().nonnegative().optional(),
