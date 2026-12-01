@@ -8,6 +8,7 @@ import { describeMastery, emptyMastery, lessonMastery } from "@/lib/learning/mas
 import { recommendNext, type LessonMeta } from "@/lib/learning/recommend";
 import { PRIVACY_SHORT } from "@/lib/privacy/notice";
 import { getProgressRepository, getStudentId, type LessonProgress } from "@/lib/progress/store";
+import { WeeklyReport } from "./WeeklyReport";
 
 // Progress as plain, accessible text: a summary sentence, then one section
 // per lesson with every concept's status in words (never colour alone).
@@ -122,6 +123,8 @@ export function ProgressDashboard({ catalog }: { catalog: LessonMeta[] }) {
               </p>
             ) : null}
           </section>
+
+          <WeeklyReport catalog={catalog} rows={rows} />
 
           <section aria-labelledby="revise-heading" className="card">
             <h2 id="revise-heading" className="text-xl font-semibold">
