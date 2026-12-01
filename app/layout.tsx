@@ -60,6 +60,13 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
               </a>
               . Lesson content is a draft awaiting teacher review.
             </p>
+            <p className="mt-2">
+              No smartphone?{" "}
+              <a href="/phone" className="link">
+                Practise maths on any phone
+              </a>
+              .
+            </p>
           </footer>
         </AnnouncerProvider>
       </body>
