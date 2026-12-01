@@ -6,86 +6,145 @@ import { AudioTour } from "@/components/Onboarding/AudioTour";
 import { RevisionCard } from "@/components/Home/RevisionCard";
 import { strings } from "@/lib/i18n/strings";
 
+// A glyph per lesson for the card tile (decorative; the title says it all).
+const GLYPH: Record<string, string> = {
+  "math-fractions-decimals": "½",
+  "math-percentages": "%",
+  "math-ratio-proportion": "a:b",
+  "math-profit-loss-discount": "₹",
+  "math-rational-numbers": "±",
+  "math-linear-equations": "x=",
+  "math-mensuration": "□",
+};
+
+const FEATURES = [
+  { title: "Explains out loud", text: "Every idea is told like a teacher would, with Indian examples: rupees, marks, cricket." },
+  { title: "Answers your questions", text: "Ask “why do we divide by 100?” by voice or keyboard. Answers come from the lesson." },
+  { title: "Never stuck", text: "Say repeat, simpler, example, hint, go back or where am I, at any moment." },
+  { title: "Works with screen readers", text: "NVDA, JAWS, VoiceOver and TalkBack, keyboard only, offline, in English and Hindi." },
+];
+
 export default function Home() {
   const lessons = listLessons();
   const catalog = lessons.map(toLessonMeta);
   const topic = (id: string) => lessons.find((l) => l.id === id)?.topic ?? id;
+  const ideas = lessons.reduce((t, l) => t + l.concepts.length, 0);
 
   return (
-    <div className="flex flex-col gap-8">
-      <header className="flex flex-col gap-2">
-        <h1 className="text-4xl font-bold">{strings.appName}</h1>
-        <p className="text-xl font-semibold text-accent">{strings.tagline}</p>
-        <p className="max-w-2xl text-lg text-muted">{strings.intro}</p>
+    <div className="wide-page flex flex-col gap-10">
+      <header className="grid items-center gap-6 md:grid-cols-[minmax(0,1fr)_auto]">
+        <div className="flex flex-col gap-4">
+          <p className="chip w-fit">For students who learn by listening · Classes 8–10</p>
+          <h1 className="text-5xl font-extrabold sm:text-6xl">{strings.appName}</h1>
+          <p className="gradient-text text-2xl font-bold sm:text-3xl">{strings.tagline}</p>
+          <p className="max-w-2xl text-lg text-muted">{strings.intro}</p>
+          <ul className="flex flex-wrap gap-2 text-sm" aria-label="At a glance">
+            <li className="chip chip-teal">{lessons.length} lessons</li>
+            <li className="chip chip-teal">{ideas} ideas</li>
+            <li className="chip chip-teal">Voice or keyboard</li>
+            <li className="chip chip-teal">Works offline</li>
+            <li className="chip chip-teal">English · हिन्दी</li>
+          </ul>
+        </div>
+        <div className="hidden md:block" aria-hidden="true">
+          <div className="orb-stage" style={{ width: "16rem", height: "16rem" }}>
+            <span className="orb-ring-static" style={{ inset: "3.4rem" }} />
+            <span className="orb-ring-static" style={{ inset: "2.2rem", opacity: 0.6 }} />
+            <span className="orb-ring-static" style={{ inset: "1rem", opacity: 0.35 }} />
+            <span className="orb-ring-static" style={{ inset: "-0.2rem", opacity: 0.18 }} />
+            <span className="orb" style={{ width: "8rem", height: "8rem" }} />
+          </div>
+        </div>
       </header>
 
       <AudioTour />
 
-      <ContinueLearning catalog={catalog} />
+      <div className="flex flex-col gap-5 lg:flex-row lg:[&>*]:flex-1">
+        <ContinueLearning catalog={catalog} />
+        <RevisionCard catalog={catalog} />
+      </div>
 
-      <RevisionCard catalog={catalog} />
-
-      <section aria-labelledby="lessons-heading" className="flex flex-col gap-3">
-        <h2 id="lessons-heading" className="text-2xl font-semibold">
-          {strings.lessonsHeading}
-        </h2>
-        <p className="text-muted">Lessons are listed in the recommended order. Each one builds on the ones before it.</p>
+      <section aria-labelledby="lessons-heading" className="flex flex-col gap-4">
+        <div className="flex flex-col gap-1">
+          <h2 id="lessons-heading" className="text-3xl font-bold">
+            {strings.lessonsHeading}
+          </h2>
+          <p className="text-muted">Lessons are listed in the recommended order. Each one builds on the ones before it.</p>
+        </div>
         {lessons.length === 0 ? (
           <p>{strings.noLessons}</p>
         ) : (
-          <ol className="grid gap-3 sm:grid-cols-2">
+          <ol className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {lessons.map((l, i) => (
-              <li key={l.id} className="card flex flex-col gap-2">
-                <h3 className="text-lg font-semibold">
-                  <Link href={`/learn/${l.id}`} className="link">
-                    <span className="sr-only">Lesson {i + 1}: </span>
-                    {l.topic}
-                  </Link>
-                </h3>
-                <p className="text-sm text-muted">
-                  {l.subject} · Class {l.classLevel} · about {l.estimatedMinutes} {strings.minutes} · {l.concepts.length}{" "}
-                  {strings.concepts}
-                </p>
+              <li key={l.id} className="card lift relative flex flex-col gap-3">
+                <div className="flex items-start gap-3">
+                  <span
+                    aria-hidden="true"
+                    className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl text-lg font-extrabold text-accent-ink"
+                    style={{ background: "var(--accent-grad)" }}
+                  >
+                    {GLYPH[l.id] ?? i + 1}
+                  </span>
+                  <div className="flex min-w-0 flex-col gap-0.5">
+                    <h3 className="text-lg font-bold leading-snug">
+                      {/* The whole card is clickable through this link's stretched area. */}
+                      <Link href={`/learn/${l.id}`} className="text-ink no-underline after:absolute after:inset-0 after:rounded-[1.25rem] hover:underline">
+                        <span className="sr-only">Lesson {i + 1}: </span>
+                        {l.topic}
+                      </Link>
+                    </h3>
+                    <p className="text-sm text-muted">
+                      <span className="capitalize">{l.subject}</span> · Class {l.classLevel} · about {l.estimatedMinutes}{" "}
+                      {strings.minutes} · {l.concepts.length} {strings.concepts}
+                    </p>
+                  </div>
+                </div>
                 <p>{l.objectives[0]}</p>
                 {l.prerequisites.length ? (
                   <p className="text-sm text-muted">Builds on: {l.prerequisites.map(topic).join(", ")}</p>
                 ) : null}
-                {l.status === "reviewed" && l.review ? (
-                  <p className="text-sm text-muted">
-                    Reviewed by {l.review.reviewer}, {l.review.role}, on {l.review.date}.
-                  </p>
-                ) : (
-                  <p className="text-sm text-warn">{strings.draftNote}</p>
-                )}
+                <p className="mt-auto">
+                  {l.status === "reviewed" && l.review ? (
+                    <span className="chip chip-teal">
+                      Reviewed by {l.review.reviewer}, {l.review.role}, on {l.review.date}.
+                    </span>
+                  ) : (
+                    <span className="text-saffron text-sm font-semibold">
+                      <span aria-hidden="true">● </span>
+                      {strings.draftNote}
+                    </span>
+                  )}
+                </p>
               </li>
             ))}
           </ol>
         )}
       </section>
 
-      <section aria-labelledby="how-heading" className="card">
-        <h2 id="how-heading" className="text-xl font-semibold">
+      <section aria-labelledby="how-heading" className="flex flex-col gap-4">
+        <h2 id="how-heading" className="text-3xl font-bold">
           How to use VaaNi
         </h2>
-        <ul className="ml-5 mt-2 list-disc space-y-1">
-          <li>Press Start, then listen. Say or type <strong>next</strong> to move on.</li>
-          <li>
-            Ask anything, like <em>“why do we divide by 100?”</em> — VaaNi answers from the lesson and then checks you
-            understood.
-          </li>
-          <li>
-            Say <strong>simplify</strong>, <strong>example</strong>, <strong>repeat</strong>, <strong>go back</strong>,{" "}
-            <strong>where am I</strong> or <strong>quiz me</strong>. Press <span className="kbd">Alt+Shift+?</span> in a
-            lesson for keyboard shortcuts.
-          </li>
-          <li>
-            Using a screen reader? Turn on screen-reader mode in{" "}
-            <Link href="/settings" className="link">
-              Settings
-            </Link>{" "}
-            so VaaNi speaks through your own screen-reader voice.
-          </li>
+        <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          {FEATURES.map((f, i) => (
+            <li key={f.title} className="card flex flex-col gap-2">
+              <span aria-hidden="true" className="text-saffron text-sm font-extrabold">
+                0{i + 1}
+              </span>
+              <h3 className="text-lg font-bold">{f.title}</h3>
+              <p className="text-muted">{f.text}</p>
+            </li>
+          ))}
         </ul>
+        <p className="text-muted">
+          Press Start, then listen. Say or type <strong className="text-ink">next</strong> to move on. Press{" "}
+          <span className="kbd">Alt+Shift+?</span> in a lesson for keyboard shortcuts. Using a screen reader? Turn on
+          screen-reader mode in{" "}
+          <Link href="/settings" className="link">
+            Settings
+          </Link>{" "}
+          so VaaNi speaks through your own screen-reader voice.
+        </p>
       </section>
     </div>
   );

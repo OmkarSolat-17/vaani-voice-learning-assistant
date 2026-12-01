@@ -36,8 +36,8 @@ export function ContinueLearning({ catalog }: { catalog: LessonMeta[] }) {
   const lesson = rec ? catalog.find((l) => l.id === rec.lessonId) : undefined;
 
   return (
-    <section aria-labelledby="continue-heading" className="card flex flex-col gap-3 border-2 border-accent" data-testid="continue-card">
-      <h2 id="continue-heading" className="text-xl font-semibold" lang={lang}>
+    <section aria-labelledby="continue-heading" className="card flex flex-col gap-3 border-2 border-accent" style={{ background: "linear-gradient(135deg, var(--accent-soft), var(--surface) 70%)" }} data-testid="continue-card">
+      <h2 id="continue-heading" className="text-2xl font-bold" lang={lang}>
         {t("continueHeading", lang)}
       </h2>
       {rec === undefined ? (
