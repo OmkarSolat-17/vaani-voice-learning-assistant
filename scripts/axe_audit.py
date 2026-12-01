@@ -16,7 +16,7 @@ from playwright.sync_api import sync_playwright
 BASE = sys.argv[1] if len(sys.argv) > 1 else "http://localhost:3000"
 AXE = (pathlib.Path(__file__).resolve().parent.parent / "node_modules/axe-core/axe.min.js").read_text()
 TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa", "best-practice"]
-PAGES = ["/", "/learn/math-percentages", "/progress", "/revise", "/settings", "/lab", "/phone", "/exam", "/teacher", "/author"]
+PAGES = ["/", "/learn/math-percentages", "/progress", "/revise", "/settings", "/lab", "/phone", "/exam", "/teacher", "/author", "/pilot"]
 
 
 # Puts one "needs revision" concept into this browser's progress store.
@@ -186,6 +186,15 @@ def main():
             rpg.goto(BASE + "/author")
             rpg.get_by_test_id("author-listen").wait_for()
             failures += scan(rpg, f"{theme:8} /author (report)")
+            # pilot tools with a study log and a summary
+            rpg.goto(BASE + "/pilot")
+            rpg.evaluate("""localStorage.setItem('vaani.pilot.v1', JSON.stringify({enabled: true, code: 'P01', events: [
+              {type: 'start', at: '2026-12-01T10:00:00.000Z', lesson: 'math-percentages', mode: 'resume', msFromOpen: 4200},
+              {type: 'command', at: '2026-12-01T10:00:05.000Z', lesson: 'math-percentages', command: 'repeat'}]}))""")
+            rpg.reload()
+            rpg.get_by_test_id("pilot-summary").wait_for()
+            rpg.get_by_role("button", name="Delete study log").click()
+            failures += scan(rpg, f"{theme:8} /pilot (log on, delete confirm)")
             rc.close()
             ctx.close()
         browser.close()

@@ -70,6 +70,7 @@ import { lessonMastery, recordAttempt, type MasteryMap } from "./mastery";
 import { recommendNext, type LessonMeta, type Recommendation } from "./recommend";
 import { getProgressRepository, getStudentId } from "@/lib/progress/store";
 import { migrateProgress, newProgress, type LessonProgressV2 } from "@/lib/progress/model";
+import { logPilot, type StartMode } from "@/lib/pilot/log";
 
 // The Adaptive Voice Learning Loop:
 //
@@ -166,6 +167,20 @@ export function useLearningSession(
     completed: false,
   }));
   const sRef = useRef(s);
+
+  // Anonymised pilot study log (docs/PILOT.md): a no-op unless a researcher
+  // turned it on in /pilot. Records what happened, never what was said.
+  const openedAtMs = useRef<number | null>(null);
+  const inputSource = useRef<"voice" | "typed">("typed");
+  useEffect(() => {
+    openedAtMs.current = Date.now();
+    logPilot({ type: "open", lesson: lesson.id });
+  }, [lesson.id]);
+  const logStart = useCallback(
+    (mode: StartMode) =>
+      logPilot({ type: "start", lesson: lesson.id, mode, msFromOpen: openedAtMs.current === null ? 0 : Date.now() - openedAtMs.current }),
+    [lesson.id],
+  );
   const update = useCallback((fn: (prev: SessionState) => SessionState) => {
     const next = fn(sRef.current);
     sRef.current = next;
@@ -393,6 +408,7 @@ export function useLearningSession(
         rec = recommendNext(catalog, [{ ...buildRecord(st) }]);
       }
       const weak = lesson.concepts.filter((c) => m.needsRevision.includes(c.id)).map((c) => c.title);
+      logPilot({ type: "complete", lesson: lesson.id, quizCorrect: correct, quizTotal: lesson.quiz.length, mastered: m.mastered, concepts: m.total });
       // Compare with a warm-up taken right before this run started.
       const pre = pretestRef.current;
       const gap = pre ? Date.parse(st.startedAt) - Date.parse(pre.at) : NaN;
@@ -510,16 +526,18 @@ export function useLearningSession(
     sessionStartMs.current = Date.now();
     lastBreakMs.current = null;
     setWarm({ items, index: 0, results: [] });
+    logStart("warmup");
     say(warmupIntro(items[0], items.length));
     if (appVoiceOn()) turnPending.current = true;
     else cue("yourTurn");
-  }, [appVoiceOn, cue, lesson, say, setWarm, update]);
+  }, [appVoiceOn, cue, lesson, logStart, say, setWarm, update]);
 
   const finishWarmup = useCallback(
     (results: WarmupState["results"]) => {
       setWarm(null);
       const known = results.filter((r) => r.correct).map((r) => r.conceptId);
       pretestRef.current = { at: new Date().toISOString(), correct: known.length, total: results.length, known };
+      logPilot({ type: "warmup-done", lesson: lesson.id, correct: known.length, total: results.length });
       knownRef.current = known;
       const plan = planAfterWarmup(lesson, new Set(known));
       cue("complete");
@@ -875,6 +893,16 @@ export function useLearningSession(
       }
       keepUndo(st);
       const hintUsed = (st.hints[q.id] ?? 0) > 0;
+      if (st.step.kind === "check" || st.step.kind === "practice" || st.step.kind === "quiz")
+        logPilot({
+          type: "answer",
+          lesson: lesson.id,
+          step: st.step.kind,
+          correct: r.correct,
+          ...(r.misconceptionId ? { misconception: r.misconceptionId } : {}),
+          source: inputSource.current,
+          hintUsed,
+        });
       const concepts = recordAttempt(st.concepts, q.conceptId, {
         correct: r.correct,
         hintUsed,
@@ -1072,6 +1100,7 @@ export function useLearningSession(
       addEntry({ role: "student", text: t });
       const st = sRef.current;
       if (!st.started) return;
+      inputSource.current = source;
 
       // A refresher was offered: yes starts it, repeat re-reads, anything else carries on.
       const off = offerRef.current;
@@ -1094,6 +1123,7 @@ export function useLearningSession(
         pendingAnswer.current = null;
         if (q?.id === pending.questionId) {
           const yn = parseConfirmation(t);
+          logPilot({ type: "confirm", lesson: lesson.id, outcome: yn ?? "other" });
           if (yn === "yes") return grade(pending.text);
           if (yn === "no") return say("Okay. Say your answer again.");
           // Anything else is a fresh answer (graded as heard) or a command.
@@ -1102,6 +1132,7 @@ export function useLearningSession(
       }
 
       const cmd = parseCommand(t, { answering: rp !== null || wm !== null || isAnswering(st.step) });
+      if (cmd.kind !== "answer") logPilot({ type: "command", lesson: lesson.id, command: cmd.kind });
       if (cmd.kind !== "answer" && cmd.kind !== "question" && repairCommand(cmd.kind)) return;
       if ((rp || wm) && cmd.kind === "question") {
         return say(
@@ -1261,18 +1292,21 @@ export function useLearningSession(
 
   const startFresh = useCallback(() => {
     knownRef.current = [];
+    logStart("fresh");
     begin(startFlow(), { fresh: true });
-  }, [begin]);
+  }, [begin, logStart]);
   const resume = useCallback(() => {
     if (!saved) return startFresh();
+    logStart("resume");
     begin(saved.position, { fresh: false, prefix: `Welcome back to ${lesson.topic}. Let's continue. ` });
-  }, [begin, lesson.topic, saved, startFresh]);
+  }, [begin, lesson.topic, logStart, saved, startFresh]);
   const reviseConcept = useCallback(
     (conceptId: string) => {
       const index = lesson.sections.findIndex((x) => x.conceptId === conceptId);
+      logStart("revise");
       begin(index >= 0 ? { kind: "section", index } : startFlow(), { fresh: true, prefix: "Let's revise. " });
     },
-    [begin, lesson],
+    [begin, lesson, logStart],
   );
 
   return {

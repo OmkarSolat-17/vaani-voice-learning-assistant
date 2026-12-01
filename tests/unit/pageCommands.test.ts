@@ -133,6 +133,7 @@ describe("exam practice by voice", () => {
   it("still opens lessons and explains the exam page", () => {
     expect(parsePageCommand("open percentages", cat)).toEqual({ kind: "open", lessonId: "math-percentages" });
     expect(pageOrientation("/exam")).toMatch(/answers are read back, and there are no hints/);
+    expect(pageOrientation("/pilot")).toMatch(/^Pilot study tools, for researchers/);
     expect(PAGE_HELP).toMatch(/exam practice/);
   });
 });

@@ -581,6 +581,44 @@ def main():
         print("ok  authoring: lessons checked in the browser with listen buttons; a broken draft lists its errors")
         ex.close()
 
+        # 10o. Pilot study log: off by default, participant code (never a name), no words kept
+        pc = browser.new_context(accept_downloads=True)
+        pc.add_init_script("localStorage.setItem('vaani-settings', JSON.stringify({onboarded: true}))")
+        pp = pc.new_page()
+        pp.on("pageerror", lambda e: errors.append(str(e)))
+        pp.goto(BASE + "/pilot")
+        expect(pp.get_by_test_id("pilot-state")).to_have_text("Off. Nothing is being logged.")
+        pp.get_by_label("Participant code").fill("Asha")
+        pp.get_by_role("button", name="Turn on study log").click()
+        expect(pp.get_by_label("Participant code")).to_be_focused()
+        expect(pp.get_by_text("Never a name.")).to_be_visible()
+        pp.get_by_label("Participant code").fill("p07")
+        pp.get_by_role("button", name="Turn on study log").click()
+        expect(pp.get_by_test_id("pilot-state")).to_contain_text("On for participant P07.")
+        pp.goto(BASE + "/learn/math-percentages")
+        pp.get_by_role("button", name="Start lesson").click()
+        expect(transcript(pp)).to_contain_text("Welcome to")
+        say(pp, "repeat")
+        say(pp, "why do shops love percent signs")
+        pp.goto(BASE + "/pilot")
+        expect(pp.get_by_test_id("pilot-summary")).to_contain_text("Participant P07: 1 lesson started, 0 finished.")
+        expect(pp.get_by_test_id("pilot-summary")).to_contain_text("2 requests for help")
+        with pp.expect_download() as pdl:
+            pp.get_by_role("button", name="Save study log (JSON)").click()
+        assert pdl.value.suggested_filename.startswith("vaani-pilot-p07-"), pdl.value.suggested_filename
+        log_text = open(pdl.value.path()).read()
+        assert '"kind": "vaani-pilot-log"' in log_text and "why do shops" not in log_text and "Asha" not in log_text
+        pp.get_by_test_id("pilot-files").set_input_files(pdl.value.path())
+        expect(pp.get_by_test_id("pilot-combined")).to_contain_text("1 study log opened: P07.")
+        with pp.expect_download() as cdl:
+            pp.get_by_role("button", name="Save study spreadsheet (CSV)").click()
+        assert open(cdl.value.path()).read().splitlines()[1].startswith("P07,")
+        pp.get_by_role("button", name="Delete study log").click()
+        pp.get_by_role("button", name="Yes, delete").click()
+        expect(pp.get_by_test_id("pilot-state")).to_have_text("Off. Nothing is being logged.")
+        pc.close()
+        print("ok  pilot: study log off by default, code not name, logs no words, saves, combines to CSV, deletes")
+
         # 11. screen-reader mode: tutor output goes to the live region
         sr = browser.new_context()
         sr.add_init_script(

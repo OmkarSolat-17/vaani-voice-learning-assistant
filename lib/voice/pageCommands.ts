@@ -223,6 +223,8 @@ export function pageOrientation(pathname: string): string {
     return "Exam practice page. Choose the lessons, the number of questions and the time, then press Start exam. Questions are read aloud, answers are read back, and there are no hints.";
   if (pathname.startsWith("/teacher"))
     return "Teacher view. Open the progress files your students shared with you to see what the class needs to revise. Nothing is uploaded.";
+  if (pathname.startsWith("/pilot"))
+    return "Pilot study tools, for researchers. Turn an anonymised study log on or off for a participant code, and save it. Students do not need this page.";
   if (pathname.startsWith("/lab"))
     return "Audio Maths Lab. Hear numbers, fractions and percentages as sound, and work through sums step by step. Say help to hear what you can do.";
   return "VaaNi.";

@@ -76,6 +76,10 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
               <a href="/author" className="link">
                 lesson authoring and review
               </a>
+              . Researchers:{" "}
+              <a href="/pilot" className="link">
+                pilot study tools
+              </a>
               .
             </p>
           </footer>
