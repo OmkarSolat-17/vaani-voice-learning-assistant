@@ -269,6 +269,8 @@ const WORSE: [situation: string, positive: string, worse: "false positive" | "fa
 ];
 
 const gcd = (a: number, b: number): number => (b === 0 ? a : gcd(b, a % b));
+/** "1 true positive", "3 true positives". */
+const n = (count: number, noun: string) => `${count} ${noun}${count === 1 ? "" : "s"}`;
 
 export const SCIENCE_AI_TEMPLATES: Template[] = [
   // ----- Exploring forces -----
@@ -639,7 +641,7 @@ export const SCIENCE_AI_TEMPLATES: Template[] = [
       const fn = wrong - fp;
       const counts = r.next() < 0.5;
       const prompt = counts
-        ? `A model had ${tp} true positives, ${tn} true negatives, ${fp} false positives and ${fn} false negatives. What is its accuracy as a percentage?`
+        ? `A model had ${n(tp, "true positive")}, ${n(tn, "true negative")}, ${n(fp, "false positive")} and ${n(fn, "false negative")}. What is its accuracy as a percentage?`
         : `A model made ${total} predictions and ${correct} were correct. What is its accuracy as a percentage?`;
       const mis: [number, string][] = [[correct / total, "mis-no-100"]];
       if (counts) mis.push([(tp * 100) / total, "mis-only-tp"]);

@@ -119,3 +119,13 @@ describe("spoken grammar", () => {
     }
   });
 });
+
+describe("spoken grammar in science and AI", () => {
+  it("never says '1 true positives' or '1 false negatives'", () => {
+    for (const t of TEMPLATES.filter((x) => x.lessonId.startsWith("ai-") || x.lessonId.startsWith("sci-")))
+      for (let seed = 1; seed <= 300; seed++) {
+        const p = buildQuestion(t, seed).prompt;
+        expect(p, `${t.id} seed ${seed}`).not.toMatch(/(?<![\d.])1 (?:true|false) (?:positives|negatives)\b/);
+      }
+  });
+});
