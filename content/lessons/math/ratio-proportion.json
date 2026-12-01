@@ -7,6 +7,16 @@
   "language": "en-IN",
   "verified": false,
   "status": "draft",
+  "authorCheck": {
+    "by": "the VaaNi team",
+    "date": "2026-11-30",
+    "checked": {
+      "answers": true,
+      "listening": true,
+      "hindi": false
+    },
+    "notes": "All answers re-worked: correct. No changes needed. Hindi explanation not yet read line by line; needs a native speaker."
+  },
   "note": "Authored for the VaaNi prototype. Every numeric answer is checked by an automated test; needs review by a mathematics teacher before classroom use.",
   "estimatedMinutes": 15,
   "curriculum": {
