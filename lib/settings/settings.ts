@@ -60,7 +60,7 @@ export const DEFAULT_SETTINGS: Settings = {
   shortcutKeys: "alt-shift",
   handsFree: false,
   announcePages: true,
-  theme: "light",
+  theme: "dark",
   textSize: "normal",
   onboarded: false,
   dataSaver: false,

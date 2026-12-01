@@ -296,11 +296,11 @@ export function SettingsForm() {
           legend="Theme"
           value={s.theme}
           options={[
+            { value: "dark", label: "Night (default)" },
             { value: "light", label: "Light" },
-            { value: "dark", label: "Dark" },
             { value: "contrast", label: "High contrast" },
           ]}
-          onChange={(v) => set({ theme: v }, `Theme: ${v === "contrast" ? "high contrast" : v}.`)}
+          onChange={(v) => set({ theme: v }, `Theme: ${v === "contrast" ? "high contrast" : v === "dark" ? "night" : v}.`)}
         />
         <Choice
           legend="Text size"

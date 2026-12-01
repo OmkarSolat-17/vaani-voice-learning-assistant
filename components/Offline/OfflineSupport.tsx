@@ -33,7 +33,7 @@ export function OfflineSupport() {
   if (online) return null;
   return (
     <div className="border-b-2 border-warn bg-warn-soft" data-testid="offline-banner">
-      <p className="mx-auto max-w-4xl px-4 py-2 font-semibold">{OFFLINE_MESSAGE}</p>
+      <p className="mx-auto max-w-[76rem] px-4 py-2 font-semibold">{OFFLINE_MESSAGE}</p>
     </div>
   );
 }

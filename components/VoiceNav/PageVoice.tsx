@@ -213,7 +213,7 @@ export function PageVoice({ catalog }: { catalog: LessonMeta[] }) {
   return (
     <div role="region" aria-label="Talk to VaaNi" className="border-b border-line bg-accent-soft/40">
       <form
-        className="mx-auto flex max-w-4xl flex-wrap items-center gap-2 px-4 py-2"
+        className="mx-auto flex max-w-[76rem] flex-wrap items-center gap-2 px-4 py-2"
         onSubmit={(e) => {
           e.preventDefault();
           const t = text.trim();

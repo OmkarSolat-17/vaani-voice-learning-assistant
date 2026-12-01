@@ -14,7 +14,7 @@ describe("settings", () => {
   it("rejects unknown languages and themes", () => {
     const s = sanitizeSettings({ lang: "xx-YY", theme: "neon" });
     expect(s.lang).toBe("en-IN");
-    expect(s.theme).toBe("light");
+    expect(s.theme).toBe("dark");
   });
 
   it("clamps speech rate", () => {
