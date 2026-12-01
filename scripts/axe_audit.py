@@ -16,7 +16,7 @@ from playwright.sync_api import sync_playwright
 BASE = sys.argv[1] if len(sys.argv) > 1 else "http://localhost:3000"
 AXE = (pathlib.Path(__file__).resolve().parent.parent / "node_modules/axe-core/axe.min.js").read_text()
 TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa", "best-practice"]
-PAGES = ["/", "/learn/math-percentages", "/progress", "/revise", "/settings", "/lab", "/phone"]
+PAGES = ["/", "/learn/math-percentages", "/progress", "/revise", "/settings", "/lab", "/phone", "/exam", "/teacher", "/author"]
 
 
 # Puts one "needs revision" concept into this browser's progress store.
@@ -35,6 +35,21 @@ SEED_DUE = """() => new Promise((res, rej) => {
   };
   r.onerror = () => rej(r.error);
 })"""
+
+
+def _share(name, status, mis):
+    import json, tempfile
+    data = {"kind": "vaani-share", "version": 1, "createdAt": "2026-11-30T09:00:00.000Z", "student": {"name": name},
+            "lessons": [{"lessonId": "math-rational-numbers", "completed": False, "concepts": [
+                {"conceptId": "number-line", "status": status, "score": 30, "attempts": 4, "misconceptions": mis}]}],
+            "exams": []}
+    f = tempfile.NamedTemporaryFile("w", suffix=".json", delete=False)
+    json.dump(data, f)
+    f.close()
+    return f.name
+
+
+SHARE_FILES = [_share("Asha", "needs-revision", ["m-negative-bigger"]), _share("Ravi", "learning", ["m-negative-bigger"])]
 
 
 def scan(page, label):
@@ -152,6 +167,25 @@ def main():
             rpg.get_by_test_id("phone-keypad").locator('[data-key="2"]').click()
             rpg.get_by_test_id("phone-typed").wait_for()
             failures += scan(rpg, f"{theme:8} /phone (in a call)")
+            # exam practice: a question waiting for "yes", then the marked paper
+            rpg.goto(BASE + "/exam")
+            rpg.get_by_role("button", name="Start exam").click()
+            rpg.get_by_test_id("answer-input").fill("7")
+            rpg.get_by_test_id("answer-input").press("Enter")
+            failures += scan(rpg, f"{theme:8} /exam (question)")
+            rpg.get_by_role("button", name="Finish exam").click()
+            rpg.get_by_role("button", name="Yes, hand in now").click()
+            rpg.get_by_test_id("exam-result").wait_for()
+            failures += scan(rpg, f"{theme:8} /exam (result)")
+            # teacher view with a class opened
+            rpg.goto(BASE + "/teacher")
+            rpg.get_by_test_id("teacher-files").set_input_files(SHARE_FILES)
+            rpg.get_by_test_id("teacher-summary").filter(has_text="2 students").wait_for()
+            failures += scan(rpg, f"{theme:8} /teacher (class opened)")
+            # authoring: a lesson's report and listen buttons
+            rpg.goto(BASE + "/author")
+            rpg.get_by_test_id("author-listen").wait_for()
+            failures += scan(rpg, f"{theme:8} /author (report)")
             rc.close()
             ctx.close()
         browser.close()
