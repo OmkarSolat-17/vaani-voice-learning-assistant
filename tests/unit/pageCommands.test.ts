@@ -160,3 +160,19 @@ describe("science and AI lessons by voice", () => {
     expect(arrivalText("/learn/sci-pressure", catalog, [], "2026-11-30T12:00:00Z")).toMatch(/^Pressure, Winds and Storms, Science lesson 2 of 3\. /);
   });
 });
+
+describe("camera reader by voice", () => {
+  it.each(["read a page", "read my textbook", "scan a page", "open the camera", "camera reader", "किताब पढ़ो", "पेज पढ़ो", "કેમેરા ખોલો", "પાનું વાંચો"])(
+    "%s opens the reader",
+    (said) => {
+      expect(parsePageCommand(said, catalog)).toEqual({ kind: "read" });
+    },
+  );
+  it("still lists lessons for 'read the lessons'", () => {
+    expect(parsePageCommand("read the lessons", catalog)).toEqual({ kind: "lessons" });
+  });
+  it("explains the page and is in the help", () => {
+    expect(pageOrientation("/read")).toMatch(/^Read a page\. Press Take a photo of a page/);
+    expect(PAGE_HELP).toMatch(/read a page/);
+  });
+});

@@ -7,6 +7,7 @@ const NAV = [
   { href: "/", label: "Learn" },
   { href: "/revise", label: "Revise" },
   { href: "/exam", label: "Exam" },
+  { href: "/read", label: "Read a page" },
   { href: "/lab", label: "Maths Lab" },
   { href: "/progress", label: "Progress" },
   { href: "/settings", label: "Settings" },

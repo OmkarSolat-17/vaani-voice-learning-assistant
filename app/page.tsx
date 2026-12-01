@@ -75,6 +75,27 @@ export default function Home() {
 
       <AudioTour />
 
+      <section aria-labelledby="reader-heading" className="card lift relative flex flex-col gap-2 sm:flex-row sm:items-center sm:gap-5">
+        <span
+          aria-hidden="true"
+          className="grid h-14 w-14 shrink-0 place-items-center rounded-2xl text-2xl text-accent-ink"
+          style={{ background: "var(--accent-grad)" }}
+        >
+          📷
+        </span>
+        <div className="flex flex-col gap-1">
+          <h2 id="reader-heading" className="text-2xl font-bold">
+            <Link href="/read" className="text-ink no-underline after:absolute after:inset-0 after:rounded-[1.25rem] hover:underline">
+              New: read any page with your camera
+            </Link>
+          </h2>
+          <p className="text-muted">
+            Photograph a textbook page or worksheet. VaaNi reads it aloud, describes diagrams in words, explains it and
+            answers your questions, in English, Hindi or Gujarati.
+          </p>
+        </div>
+      </section>
+
       <div className="flex flex-col gap-5 lg:flex-row lg:[&>*]:flex-1">
         <ContinueLearning catalog={catalog} />
         <RevisionCard catalog={catalog} />

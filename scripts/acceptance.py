@@ -10,6 +10,7 @@ Usage: start the app (`LLM_PROVIDER=offline npm start`), then
 """
 
 import re
+import base64
 import sys
 
 from playwright.sync_api import expect, sync_playwright
@@ -666,6 +667,58 @@ def main():
         expect(srp.get_by_test_id("announcer-polite")).to_contain_text("per hundred")
         print("ok  screen-reader mode sends lesson speech to the aria-live region")
         sr.close()
+
+        # 12. camera reader: a photographed page is read, explained and questioned (AI reply stubbed)
+        rc = browser.new_context()
+        rp = rc.new_page()
+        rp.on("pageerror", lambda e: errors.append(str(e)))
+        sent = []
+
+        def fake_read(route):
+            body = route.request.post_data_json
+            sent.append(body)
+            replies = {
+                "read": {"quality": "good", "guidance": "", "title": "Friction",
+                         "speech": "Chapter 5. Friction. Friction is a force that opposes motion between two surfaces in contact."},
+                "explain": {"quality": "good", "guidance": "", "title": "Friction",
+                            "speech": "घर्षण (friction) एक बल है जो सतहों के बीच गति का विरोध करता है।"},
+                "ask": {"quality": "good", "guidance": "", "title": "Friction",
+                        "speech": "Friction acts between two surfaces in contact, so it is a contact force."},
+            }
+            route.fulfill(json=replies[body["mode"]])
+
+        rp.route("**/api/read", fake_read)
+        rp.goto(BASE + "/")
+        rp.get_by_role("link", name="Read a page").first.click()
+        expect(rp).to_have_url(BASE + "/read")
+        expect(rp.get_by_role("heading", level=1)).to_have_text("Read a page")
+        expect(rp.get_by_test_id("reader-camera-input")).to_have_attribute("capture", "environment")
+        rp.get_by_test_id("reader-lang").select_option("hi-IN")
+        png = base64.b64decode(
+            "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg=="
+        )
+        rp.get_by_test_id("reader-camera-input").set_input_files(
+            files=[{"name": "page.png", "mimeType": "image/png", "buffer": png}]
+        )
+        expect(rp.get_by_test_id("reader-speech")).to_contain_text("opposes motion")
+        assert sent[0]["mode"] == "read" and sent[0]["image"].startswith("data:image/")
+        rp.get_by_role("button", name="Explain this page").click()
+        expect(rp.get_by_test_id("reader-explanation")).to_contain_text("(friction)")
+        assert sent[1]["mode"] == "explain" and sent[1]["lang"] == "hi-IN"
+        rp.get_by_test_id("reader-question").fill("is friction a contact force?")
+        rp.get_by_test_id("reader-question").press("Enter")
+        expect(rp.get_by_test_id("reader-answers")).to_contain_text("contact force")
+        assert sent[2]["question"] == "is friction a contact force?"
+        rp.unroute("**/api/read")
+        rp.route("**/api/read", lambda r: r.fulfill(status=503, json={
+            "error": "not_configured", "message": "The page reader is not switched on for this website yet."}))
+        rp.reload()
+        rp.get_by_test_id("reader-camera-input").set_input_files(
+            files=[{"name": "page.png", "mimeType": "image/png", "buffer": png}]
+        )
+        expect(rp.get_by_test_id("reader-problem")).to_contain_text("not switched on")
+        rc.close()
+        print("ok  camera reader: photo is read aloud, explained in Hindi, answers a question, says plainly when it is off")
 
         if errors:
             raise SystemExit("page errors: " + "; ".join(errors))
