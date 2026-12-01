@@ -120,6 +120,22 @@ export function pointDigits(text: string): string {
   return out.join(" ");
 }
 
+/**
+ * "minus 3", "negative 3" -> "-3", but only when no number comes just before
+ * ("500 minus 100 is 400" keeps its subtraction).
+ */
+export function negatives(text: string): string {
+  const t = text.split(" ").filter(Boolean);
+  const out: string[] = [];
+  for (let i = 0; i < t.length; i++) {
+    const prev = out[out.length - 1];
+    if ((t[i] === "minus" || t[i] === "negative") && /^\d/.test(t[i + 1] ?? "") && !(prev !== undefined && /\d$/.test(prev))) {
+      out.push(`-${t[++i]}`);
+    } else out.push(t[i]);
+  }
+  return out.join(" ");
+}
+
 function fractionWords(text: string): string {
   const t = text.split(" ").filter(Boolean);
   const out: string[] = [];
@@ -179,12 +195,15 @@ export function normalizeAnswer(text: string): string {
   let s = ` ${indicToLatin(text).toLowerCase()} `;
   s = s.replace(/₹/g, " rupees ").replace(/%/g, " percent ");
   s = stripDigitCommas(s); // 1,200 -> 1200; Indian 1,50,000 -> 150000
+  // A sign with no number before it is a negative number ("-3", "is −3"); "5 - 3" stays a sum.
+  s = s.replace(/(^|[^\d\s])(\s*)[-−–](\s?)(?=\d)/g, "$1$2 negative ");
   s = s.replace(/(\d)\s*([:/])\s*(\d)/g, "$1$2$3");
-  s = s.replace(/[^a-z0-9.:/\s]/g, " ");
+  s = s.replace(/[^a-z0-9.:/\s-]/g, " ").replace(/-(?!\d)|(?<=\S)-/g, " ");
   s = s.replace(/(?<!\d)[.:/]|[.:/](?!\d)/g, " "); // keep . : / only inside numbers
   s = s.replace(/\s+/g, " ").trim();
   s = wordsToDigits(s);
   s = pointDigits(s);
+  s = negatives(s);
   s = fractionWords(s);
   s = s.replace(/(\d+(?:\.\d+)?) (?:by|over) (\d+(?:\.\d+)?)/g, "$1/$2");
   s = s.replace(/(\d+(?:\.\d+)?) (?:is to|to|colon|ratio) (\d+(?:\.\d+)?)/g, "$1:$2");

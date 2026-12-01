@@ -21,7 +21,8 @@ export const sayAloud = (a: string) =>
   a
     .replace(/(\d+)\s*\/\s*(\d+)/g, "$1 over $2")
     .replace(/(\d+)\s*:\s*(\d+)/g, "$1 to $2")
-    .replace(/(\d)\.(\d)/g, "$1 point $2");
+    .replace(/(\d)\.(\d)/g, "$1 point $2")
+    .replace(/(^|\s)-(?=\d)/g, "$1minus ");
 
 /** Answers graded by the real evaluator: expected/accepted must pass, misconception answers must be caught. */
 export function answerProblems(l: LessonV2): EarIssue[] {

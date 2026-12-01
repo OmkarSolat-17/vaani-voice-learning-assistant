@@ -110,3 +110,29 @@ describe("decimals said with digits (found by the authoring kit)", () => {
     expect(normalizeAnswer("the point is 5")).toBe("the point is 5");
   });
 });
+
+describe("negative numbers", () => {
+  it.each([
+    ["-3", "-3"],
+    ["minus 3", "-3"],
+    ["negative three", "-3"],
+    ["it is minus 7", "it is -7"],
+    ["minus 3 over 4", "-3/4"],
+    ["minus zero point five", "-0.5"],
+    ["x equals minus 4", "x equals -4"],
+    ["is −12", "is -12"],
+  ])("%s -> %s", (said, want) => {
+    expect(normalizeAnswer(said)).toBe(want);
+  });
+
+  it("keeps subtraction between two numbers", () => {
+    expect(lastNumber("500 minus 100 is 400")).toBe(400);
+    expect(normalizeAnswer("twenty minus five")).toBe("20 minus 5");
+    expect(normalizeAnswer("5 - 3")).toBe("5 3");
+  });
+
+  it("reads values with their sign", () => {
+    expect(lastNumber("minus 3 over 4")).toBe(-0.75);
+    expect(extractNumbers("from minus 2 to 5")).toEqual([-2, 5]);
+  });
+});

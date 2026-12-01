@@ -54,6 +54,8 @@ interface Draft {
   accept?: string[];
   tolerance?: number;
   mis?: Mis[];
+  /** Negative numbers are valid here (rational numbers, equations), including wrong answers. */
+  signed?: boolean;
 }
 
 export interface Template {
@@ -526,7 +528,7 @@ function finalize(t: Template, seed: number, d: Draft): Question {
       if (d.type === "numeric") {
         const a = numOf(m.answer);
         const e = numOf(expected);
-        if (!Number.isFinite(a) || a < 0 || Math.abs(a - e) < 0.3) return false;
+        if (!Number.isFinite(a) || (a < 0 && !d.signed) || Math.abs(a - e) < 0.3) return false;
       }
       seen.add(m.answer);
       return true;

@@ -87,3 +87,15 @@ describe.each(listLessons().map((l) => [l.id, l] as const))("content answers: %s
     }
   });
 });
+
+describe("negative answers", () => {
+  const q = { id: "n", conceptId: "c", prompt: "What is 2 minus 5?", expected: "-3", accept: [], type: "numeric" as const, hints: [], explanation: "2 minus 5 is minus 3.", misconceptionAnswers: [{ answer: "3", misconceptionId: "m-sign" }] };
+  it("accepts the negative however it is said or typed", () => {
+    for (const a of ["-3", "minus 3", "negative three", "the answer is minus 3"]) expect(evaluateAnswer(q, a).correct, a).toBe(true);
+  });
+  it("marks the positive number wrong and names the sign mistake", () => {
+    const r = evaluateAnswer(q, "3");
+    expect(r.correct).toBe(false);
+    expect(r.misconceptionId).toBe("m-sign");
+  });
+});
