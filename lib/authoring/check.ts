@@ -16,13 +16,8 @@ export interface CheckReport {
 
 export const err = (rule: string, path: string, message: string, excerpt = ""): EarIssue => ({ severity: "error", rule, path, excerpt, message });
 
-/** How a student says a written answer: "3/4" -> "3 over 4", "7:3" -> "7 to 3", "0.25" -> "0 point 25". */
-export const sayAloud = (a: string) =>
-  a
-    .replace(/(\d+)\s*\/\s*(\d+)/g, "$1 over $2")
-    .replace(/(\d+)\s*:\s*(\d+)/g, "$1 to $2")
-    .replace(/(\d)\.(\d)/g, "$1 point $2")
-    .replace(/(^|\s)-(?=\d)/g, "$1minus ");
+export { sayAloud } from "@/lib/speech/sayable";
+import { sayAloud } from "@/lib/speech/sayable";
 
 /** Answers graded by the real evaluator: expected/accepted must pass, misconception answers must be caught. */
 export function answerProblems(l: LessonV2): EarIssue[] {

@@ -1,5 +1,6 @@
 "use client";
 
+import { clearExamHistory } from "@/lib/exam/exam";
 import { allCards, dueCards, isFading, nextDue, revisionInvite } from "@/lib/learning/revision";
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -54,6 +55,7 @@ export function ProgressDashboard({ catalog }: { catalog: LessonMeta[] }) {
 
   const clearAll = async () => {
     await getProgressRepository().clear(getStudentId());
+    clearExamHistory();
     setConfirming(false);
     setItems([]);
     announce("All progress has been cleared.");

@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { listLessons } from "@/lib/lessons/loader";
 import { toLessonMeta } from "@/lib/learning/recommend";
 import { emptyMastery } from "@/lib/learning/mastery";
-import { arrivalText, lessonsList, matchLesson, pageOrientation, parsePageCommand, progressSummary } from "@/lib/voice/pageCommands";
+import { arrivalText, lessonsList, PAGE_HELP, matchLesson, pageOrientation, parsePageCommand, progressSummary } from "@/lib/voice/pageCommands";
 
 const catalog = listLessons().map(toLessonMeta);
 
@@ -122,5 +122,17 @@ describe("arrivalText (spoken when a page opens)", () => {
     expect(arrivalText("/revise", catalog, [], NOW)).toBe("Daily revision page. No revision due today. Well done!");
     expect(arrivalText("/revise", catalog, started, NOW)).toMatch(/1 quick revision question today\. About 1 minute\. Press Tab to reach Start revision\.$/);
     expect(arrivalText("/settings", catalog, [], NOW)).toMatch(/^Settings page/);
+  });
+});
+
+describe("exam practice by voice", () => {
+  const cat = listLessons().map(toLessonMeta);
+  it.each(["exam", "open exam", "start a test", "mock test", "exam practice", "practice paper", "pariksha", "परीक्षा दो", "પરીક્ષા"])("%s -> exam", (said) => {
+    expect(parsePageCommand(said, cat).kind).toBe("exam");
+  });
+  it("still opens lessons and explains the exam page", () => {
+    expect(parsePageCommand("open percentages", cat)).toEqual({ kind: "open", lessonId: "math-percentages" });
+    expect(pageOrientation("/exam")).toMatch(/answers are read back, and there are no hints/);
+    expect(PAGE_HELP).toMatch(/exam practice/);
   });
 });

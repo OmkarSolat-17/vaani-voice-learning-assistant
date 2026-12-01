@@ -18,6 +18,7 @@ export type PageCommand =
   | { kind: "lessons" }
   | { kind: "revise" }
   | { kind: "lab" }
+  | { kind: "exam" }
   | { kind: "where" }
   | { kind: "help" }
   | { kind: "stop" }
@@ -81,6 +82,7 @@ const INDIC_NAV: [PageCommand["kind"], RegExp][] = [
   ["home", /^(?:ghar|ghar jao|mukhya page|होम|घर|मुख्य पेज|होम पेज|હોમ|મુખ્ય પાનું|હોમ પેજ)$/],
   ["settings", /^(?:setting|settings kholo|सेटिंग|सेटिंग्स|सेटिंग खोलो|સેટિંગ|સેટિંગ્સ)$/],
   ["lessons", /^(?:kaun se paath hain|saare paath|paath suchi|kya padh sakte hain|कौन से पाठ हैं|सारे पाठ|पाठ सूची|कौन कौन से पाठ हैं|કયા પાઠ છે|બધા પાઠ|પાઠ સૂચિ)$/],
+  ["exam", /^(?:pariksha|pariksha do|pariksha shuru karo|परीक्षा|परीक्षा दो|परीक्षा शुरू करो|પરીક્ષા|પરીક્ષા આપો)$/],
   ["lab", /^(?:ganit lab|maths lab kholo|गणित लैब|मैथ्स लैब|लैब खोलो|ગણિત લેબ|લેબ ખોલો)$/],
 ];
 
@@ -99,6 +101,8 @@ export function parsePageCommand(input: string, catalog: LessonMeta[]): PageComm
     return { kind: "revise" };
   if (/^(?:(?:open |go to |start )?(?:the )?(?:audio )?(?:maths? )?lab|(?:audio )?maths? lab|sound maths|play with numbers)$/.test(t))
     return { kind: "lab" };
+  if (/^(?:(?:open |go to |start |take )?(?:an? |the |my )?(?:exam|mock test|test|practice paper|exam practice|practice exam|exam mode)(?: practice| mode)?)$/.test(t))
+    return { kind: "exam" };
   if (/^(?:(?:go )?home|(?:go to )?(?:the )?home page|main page|go back home)$/.test(t)) return { kind: "home" };
   if (/^(?:(?:list|read|what are) (?:the |all )?(?:lessons|topics)|which lessons|what can i learn|lessons)$/.test(t))
     return { kind: "lessons" };
@@ -163,7 +167,7 @@ export function progressSummary(catalog: LessonMeta[], rows: (ProgressLike & Rev
 }
 
 export const PAGE_HELP =
-  "You can say: continue, revision, open and a lesson name like open percentages, list lessons, maths lab, how am I doing, settings, home, where am I, louder, quieter, slower, or faster.";
+  "You can say: continue, revision, open and a lesson name like open percentages, list lessons, maths lab, exam practice, how am I doing, settings, home, where am I, louder, quieter, slower, or faster.";
 
 /** Spoken orientation for non-lesson pages. */
 /**
@@ -215,6 +219,10 @@ export function pageOrientation(pathname: string): string {
     return "Settings page. Voice, speed, volume, screen-reader mode, sounds, shortcuts and display. Changes save on this device.";
   if (pathname.startsWith("/learn/")) return "Lesson page.";
   if (pathname.startsWith("/revise")) return "Daily revision page. A few quick questions on ideas that are due. One try each.";
+  if (pathname.startsWith("/exam"))
+    return "Exam practice page. Choose the lessons, the number of questions and the time, then press Start exam. Questions are read aloud, answers are read back, and there are no hints.";
+  if (pathname.startsWith("/teacher"))
+    return "Teacher view. Open the progress files your students shared with you to see what the class needs to revise. Nothing is uploaded.";
   if (pathname.startsWith("/lab"))
     return "Audio Maths Lab. Hear numbers, fractions and percentages as sound, and work through sums step by step. Say help to hear what you can do.";
   return "VaaNi.";

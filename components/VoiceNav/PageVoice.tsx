@@ -108,6 +108,10 @@ export function PageVoice({ catalog }: { catalog: LessonMeta[] }) {
           if (arrivalOn()) return say("Opening revision.");
           return say(due ? `${revisionInvite(due)} Press Start revision.` : "No revision due today. Well done!");
         }
+        case "exam":
+          if (pathname.startsWith("/exam")) return say(pageOrientation("/exam"));
+          router.push("/exam");
+          return say(arrivalOn() ? "Opening exam practice." : pageOrientation("/exam"));
         case "lab":
           if (pathname.startsWith("/lab")) return say(pageOrientation("/lab"));
           router.push("/lab");
