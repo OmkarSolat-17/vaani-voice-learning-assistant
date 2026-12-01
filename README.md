@@ -100,6 +100,9 @@ npm run dev                     # http://localhost:3000
 Voice input needs a browser with the Web Speech API (Chrome or Edge). Firefox and
 Safari work fully with typing and the screen reader.
 
+**Put it online for free:** [docs/DEPLOY.md](docs/DEPLOY.md) walks through GitHub and
+Vercel's free Hobby plan step by step (about 15 minutes, no AI key or credit card needed).
+
 ### Tutor provider (`LLM_PROVIDER`)
 
 | Value | What happens | Needs |
@@ -259,7 +262,7 @@ scripts/                 acceptance.py (e2e), axe_audit.py (WCAG scan),
                          js_budget.mjs, lowend.py (low-end phone check)
 tests/unit/              Vitest unit + API tests
 docs/                    AUDIT, MASTERY, CURRICULUM, AUTHORING, REVIEW, PILOT (+ pilot/),
-                         VISION, LANGUAGES, OFFLINE, PHONE
+                         VISION, LANGUAGES, OFFLINE, PHONE, DEPLOY
 ```
 
 ## Roadmap
