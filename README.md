@@ -161,6 +161,7 @@ Verified by running it — not by the presence of files. Details in
 | Accessibility | landmarks, skip link, focus management, live regions, shortcuts, screen-reader mode, themes, text sizes | | | axe (0 violations, 3 themes); **screen-reader testing still needed** |
 | Offline & low-end phones | installable PWA, every page and lesson saved, offline tutor and grading, clear offline banner, data saver, on-device speech recognition (Chrome 139+), JS budget and low-end check in CI | | test on a real ₹8,000 phone with TalkBack | e2e (offline lesson), budget, lowend; see [docs/OFFLINE.md](docs/OFFLINE.md) |
 | Phone & WhatsApp | missed-call practice line (Twilio, keypad and voice, Hindi instructions), `/phone` simulator, WhatsApp tutor (practice + lesson-grounded answers, opt-in voice-note transcription); off without keys, signed requests only | | real network test; Exotel adapter; spoken WhatsApp replies | unit tests with mock Twilio, e2e (simulator), axe; see [docs/PHONE.md](docs/PHONE.md) |
+| Camera reader | `/read`: photograph a page, worksheet or diagram (phone camera or a file); shrunk on the device and read by a vision model; spoken in the printed language with symbols said in words and diagrams and tables described; "Explain this page" and questions by voice or typing in English, Hindi or Gujarati; tells the student how to retake a blurred, dark or cut-off photo; text in the photo is treated as data, not instructions; off without a key, with a plain message | reading quality depends on the model and the photo | offline reading; testing with blind students (framing a page without sight is hard) | 22 unit and API tests with a mock model, e2e with a stubbed reply, axe |
 | Weekly report | English / Hindi / Gujarati summary for a parent or teacher, read aloud, share, copy, download; made on the device | Hindi/Gujarati wording awaiting native-speaker review | | unit tests, e2e, axe |
 | Indian languages | Hindi explanations for all 13 lessons, "Hindi mein samjhao" mid-lesson switch, voice chosen by script, `lang` on translated text, build fails if a translated number differs | Hindi/Gujarati UI strings (home page), all drafts awaiting native-speaker review | Gujarati lessons; Indian neural voices (evaluated in [docs/LANGUAGES.md](docs/LANGUAGES.md)) | unit tests, e2e |
 
@@ -216,6 +217,10 @@ What was tested automatically and what still needs human testing is listed hones
 - The phone line and WhatsApp tutor are **off unless a school sets keys**. Phone numbers
   are only used as hashed rate-limit keys and are never stored or logged. WhatsApp voice
   notes are transcribed only if the school opts in, and are never stored.
+- **Camera reader** (`/read`) is off unless the site has an AI key. When on, the photo
+  (shrunk to at most 1600 pixels) is sent to that AI provider to be read; VaaNi does not
+  store it. The page says this before the student takes a photo. The model is told not to
+  identify faces or read out personal details, but it can make mistakes.
 - The weekly report is made on the device and leaves it only when the student shares it.
 - **Teacher view is opt-in and has no server.** A student chooses to save a share file
   (the name they type, class, mastery per idea, common mistakes, optional exam scores;

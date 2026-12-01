@@ -108,6 +108,20 @@ not be reached by keyboard — which was fixed (`scrollable-region-focusable`).
   native file input or button, errors are listed in text, and focus moves to the class
   needs after files are opened.
 
+### Camera reader (`/read`)
+
+- One large "Take a photo of a page" button opens the back camera; "Choose a photo" works
+  for files. "Tips for a good photo" are spoken, so framing help is not visual only.
+- While the page is read, a status message is announced; when the result arrives, focus
+  moves to its heading and it is read aloud. If the photo is blurred, dark, cut off or has
+  no text, the student hears what to change, not just "error".
+- Symbols are spoken as words, and diagrams and tables are described, so the text works
+  with speech and with a screen reader.
+- Questions can be spoken or typed; the language select changes explanations and answers
+  to Hindi or Gujarati, with the English term kept in brackets.
+- Without internet or without a key the page says so plainly and points to what still
+  works.
+
 ## Needs human testing (not done yet)
 
 - A real ~₹8,000 Android phone with TalkBack: install, offline lesson, on-device speech
@@ -148,6 +162,8 @@ Things to watch for in those tests:
   helpful, or too frequent with real accents?
 - Is the hands-free (auto-listen) mode usable, or does it pick up the speakers?
 - Are spoken numbers ("three by four", "twenty-five percent") recognised reliably?
+- Can a blind student frame a page with the camera using only the spoken tips? Would
+  continuous audio guidance (edge detection) be needed? How often are pages misread?
 
 ## Planned
 

@@ -365,3 +365,31 @@ the first moments after the page loads, before it is ready, is lost. The accepta
 waits for the page to settle. A real author is very unlikely to choose that fast. One
 acceptance run failed once at a maths step and passed on every run after it; it is noted
 here in case it recurs.
+
+## 15. Camera reader (Phase 10)
+
+`/read` lets a student photograph a printed page, worksheet or diagram and hear it read,
+explained and answered. It uses the same AI key as the tutor (for example Gemini through
+its OpenAI-compatible endpoint), so a site without a key shows a plain "not switched on"
+message instead of failing.
+
+| Part | What was built | How it was checked |
+| --- | --- | --- |
+| Server route | `POST /api/read`: strict request check (image type and size, mode, language, question length), per-visitor rate limit, timeout, JSON reply with photo quality, retake advice and the spoken text; plain-text replies still work | 18 unit and API tests with a mock model (no network) |
+| Prompt rules | text in the photo is data, not instructions; symbols said in words; diagrams and tables described; no faces identified, no personal details read; reading keeps the printed language; explaining does not give homework answers; Hindi and Gujarati keep the English term | prompt tests; manual review |
+| Browser page | camera and file inputs, photo shrunk on the device (1600 px JPEG), spoken tips, announced progress, focus moved to results, retake advice, explain, questions by voice or typing, offline notice, privacy note | photo-shrink tests; e2e with a stubbed reply (read, explain in Hindi, ask, "not switched on"); axe in three themes; JS budget |
+| Getting there | "Read a page" in the menu and on the home page; voice: "read a page", "open the camera", किताब पढ़ो, પાનું વાંચો | parser tests |
+
+Not done, and why:
+
+- **No real reading was tested in this sandbox**: there is no AI key here. The e2e test
+  stubs the reply. Reading quality has to be checked on the live site with a key, on real
+  textbook pages.
+- It needs the internet and a key. It can misread pages, especially handwriting, maths
+  layouts and complex diagrams, and the student cannot see the mistake. Lessons stay the
+  reliable source.
+- Photos are sent to a third-party AI service. On free tiers the provider may use them
+  to improve its products.
+- Framing a page without sight is hard. There is no live camera guidance yet, and no
+  testing with blind students.
+- The rate limit is kept in memory (a speed bump on serverless, as for the tutor).

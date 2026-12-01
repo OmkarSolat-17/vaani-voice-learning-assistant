@@ -109,6 +109,21 @@ Without a key, free-form questions are answered from the lesson text. To get AI 
 3. Project → **Deployments** → the latest one → **⋯** → **Redeploy**. Variables only apply
    to new deployments.
 
+**The same key also switches on the camera reader** (`/read`: photograph a textbook page
+and hear it read, explained and answered). It needs a model that can see images. All
+current Gemini models can, so with Gemini nothing more is needed. With Gemini, use:
+
+| Name | Value |
+| --- | --- |
+| `LLM_BASE_URL` | `https://generativelanguage.googleapis.com/v1beta/openai/` |
+| `LLM_MODEL` | a model id copied from Google AI Studio, for example `gemini-3.5-flash` |
+| `READER_MODEL` | optional: a different model just for photos; leave it out to use `LLM_MODEL` |
+
+Without a key, the Read a page screen still opens, but it says plainly that the reader is
+not switched on, and points to lessons that work without one. Each photo is sent to the
+provider, so tell students and families before you switch it on. On a free tier the
+provider may use what is sent to improve its products: check its terms.
+
 Be careful with a public site: anyone with the link can ask questions, and each question
 uses your key. VaaNi limits how often one visitor can ask, but that limit is kept in each
 server's memory, so it is a speed bump, not a guarantee. The spending limit at the
