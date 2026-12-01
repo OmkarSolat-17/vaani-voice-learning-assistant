@@ -34,6 +34,7 @@ describe("write for the ear", () => {
     expect(rules("Use fruit, e.g. mangoes.")).toContain("abbreviation");
     expect(rules("She has 1 mangoes.")).toContain("one-plural");
     expect(rules("1 is less than 2, and 1 out of 4 is a quarter.")).not.toContain("one-plural");
+    expect(rules("x plus 1 equals 5, so x equals 4. Then 1 minus 4 and 1 plus 3.")).not.toContain("one-plural");
     expect(rules("No. 3 times 9 is 27.")).not.toContain("abbreviation");
   });
 

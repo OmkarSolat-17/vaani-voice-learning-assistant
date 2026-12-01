@@ -1,0 +1,121 @@
+# Writing a VaaNi lesson
+
+VaaNi lessons are **heard, not read**. A blind student in Class 8 to 10 listens to every
+word, often more than once, and answers by voice. This guide is for anyone writing or
+editing a lesson: a teacher, a volunteer, or a developer.
+
+All lessons in this repository are **drafts written with authoring scripts**. None has
+been reviewed by a teacher yet. That needs a real teacher; see [REVIEW.md](REVIEW.md).
+
+## 1. Where lessons live
+
+| What | Where |
+| --- | --- |
+| English lesson (the source) | `content/lessons/<subject>/<topic>.json` |
+| Hindi translation | `content/lessons/<subject>/hi/<topic>.json` |
+| Gujarati translation (optional) | `content/lessons/<subject>/gu/<topic>.json` |
+| Register the lesson | `lib/lessons/loader.ts` (English), `lib/lessons/translations.ts` (translations) |
+| Question generators | `lib/practice/generators.ts` (`templatesFor(lessonId)`) |
+| Glossary words (hi, gu) | `lib/i18n/glossary.ts` |
+| Schema (every field) | `lib/lessons/schema.ts` (`LessonSchema`, schema version 2) |
+
+Every English lesson must have a Hindi translation; the tests fail without one.
+
+## 2. Lesson shape in short
+
+- `id` (e.g. `math-rational-numbers`), `subject`, `topic`, `classLevel`, `language: "en"`.
+- `status: "draft"` and `verified: false`. **Never set these by hand**: only
+  `npm run lesson:review` changes them, after a teacher signs off.
+- `curriculum` with `mappingVerified: false` until a teacher checks the NCERT chapter.
+- `concepts`: the small ideas the lesson teaches. Mastery and revision work per concept.
+- `sections`: each has `title`, `narration`, a `simpler` re-telling, `examples`, and
+  optionally a `workedExample` (problem, steps, answer).
+- `checks` (one or more per concept), `practice` and `quiz` questions. Each question has
+  `prompt`, `expected`, `accept` (other ways to say the answer), `hints`, and
+  `misconceptionAnswers` (wrong answers that show a known mistake).
+- `misconceptions` (id, description, what to say) and `faq`.
+
+Our current lessons use 8 checks, 3 practice and 5 quiz questions. Copying an existing
+lesson such as `content/lessons/math/mensuration.json` is the easiest start.
+
+## 3. Write for the ear
+
+The checker (`lib/authoring/earLint.ts`) applies these rules to every string a student
+hears. **Errors** stop a lesson; **warnings** are for you to judge.
+
+| Rule | Level | Write this | Not this | Why |
+| --- | --- | --- | --- | --- |
+| fraction-symbol | error | 3 over 4, three quarters | 3/4 | voices read it as a date |
+| ratio-symbol | error | 3 to 2 | 3:2 | read as a time |
+| percent-symbol | error | 20 percent | 20% | some voices skip % |
+| rupee-symbol | error | 300 rupees | ₹300, Rs 300 | "rupee sign", "R S" |
+| math-symbol | error | times, divided by, equals, plus, is less than | × ÷ = + < | symbols are skipped or misread |
+| superscript | error | 5 squared, 2 cubed | 5², 2³ | often silent |
+| minus-sign | error | minus 3 | -3 | "dash 3" or the sign is lost |
+| bare-decimal | error | 0.5 | .5 | "dot 5" or "5" |
+| sight-word | warning | describe it in words | "look at the figure", "as shown below", "in red" | the student cannot see it |
+| parentheses | warning | a separate short sentence | (in brackets) | brackets are not heard |
+| abbreviation | warning | for example, that is | e.g., i.e., etc. | read letter by letter |
+| one-plural | warning | 1 mango | 1 mangoes | grammar |
+| long-sentence | warning | under 25 words | long chains of clauses | must be held in memory |
+| long-section | warning | about 110 words or less | very long narration | split it |
+| no-simpler | warning | add `simpler` | (missing) | "simplify" would only repeat |
+
+Shapes and diagrams are **described**, never shown. Say "a rectangle 8 centimetres long
+and 5 centimetres wide", not "the rectangle in the figure". Give numbers in the order
+the student needs them, and repeat the question at the end of a long problem.
+
+## 4. Answers must be gradable by voice
+
+The checker runs every answer through the real grader (`lib/quiz/evaluate.ts`):
+
+- `expected` and every `accept` phrase must be graded correct.
+- The spoken form of the answer must also be correct. A student says "minus 3 over 4",
+  not "-3/4", and "0 point 25", not "0.25" (see `lib/speech/sayable.ts`).
+- Each `misconceptionAnswers` entry must be graded wrong **and** recognised as that
+  misconception, so VaaNi can say what went wrong.
+- A question with no hint gives a warning: a stuck student would only hear the answer.
+- Every concept needs at least one check question (error) and ideally a generator
+  (warning), so practice and revision do not repeat the same few questions.
+- Generated questions are graded over 40 seeds; one wrong answer is an error.
+- Prerequisites must be lesson ids that exist.
+
+## 5. Check your lesson
+
+```bash
+npm run lesson:check                                       # every lesson and translation
+npm run lesson:check -- content/lessons/math/mensuration.json   # one file
+```
+
+It prints each problem with its place (e.g. `sections[2].narration`) and a short excerpt,
+and exits with code 1 if there are errors, so CI can run it. Don't pipe it through
+`tail`: earlier warnings scroll away.
+
+Or open **`/author`** in the app (footer: "lesson authoring and review"). Pick a built-in
+lesson, or paste or open a draft JSON file. The checks run in your browser; nothing is
+uploaded. The **Listen** buttons read each section, worked example and question with
+the student's voice and speed. Listen to every section with your eyes closed.
+
+## 6. Translations
+
+A translation file gives the translated title, narration, simpler text, examples and
+worked example for each section, and a title for each concept, keyed by id. The checker
+makes sure:
+
+- every section and concept is present, with no unknown ids;
+- the number of examples matches the English;
+- every number in the English text also appears in the translation.
+
+Hindi lessons use Devanagari and spell out symbols as in English: no %, ₹, `3/4` or `3:2`.
+Machine checks cannot judge the language itself. Every translation needs a native
+speaker's review (see `docs/LANGUAGES.md`).
+
+## 7. Then ask a teacher
+
+When `lesson:check` shows 0 errors, print a review sheet and give it to a teacher:
+
+```bash
+npm run lesson:sheet -- math-mensuration     # writes review-sheets/math-mensuration.html
+```
+
+The rest is in [REVIEW.md](REVIEW.md).
