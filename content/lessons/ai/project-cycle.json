@@ -7,6 +7,15 @@
   "language": "en-IN",
   "verified": false,
   "status": "draft",
+  "authorCheck": {
+    "by": "the VaaNi team",
+    "date": "2026-11-30",
+    "checked": {
+      "answers": true,
+      "listening": true,
+      "hindi": false
+    }
+  },
   "note": "Written for the VaaNi prototype from the CBSE Artificial Intelligence (subject code 417) curriculum outline. Every answer is checked by an automated test; needs review by an AI teacher before classroom use.",
   "estimatedMinutes": 14,
   "curriculum": {
