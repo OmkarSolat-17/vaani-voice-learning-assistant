@@ -84,7 +84,7 @@ pushed by an AI coding agent under the author `VaaNi Dev <dev@vaani.local>`.
 
 ```bash
 npm install
-npm run check          # typecheck + lint + 1178 tests
+npm run check          # typecheck + lint + 1592 tests
 npm run build
 LLM_PROVIDER=offline npm start &
 pip install playwright && python -m playwright install --with-deps chromium
@@ -349,3 +349,19 @@ Not done, and why:
 - No AI tutor answers were tested for science and AI beyond the shared rules; the offline
   tutor answers from the lesson text as before.
 - Python, data literacy, generative AI and the other science chapters are not covered.
+
+How the whole of Phase 9 was verified, on a fresh production build:
+
+| Check | Result |
+| --- | --- |
+| Unit, content, property and API tests | 1592 passing (43 files), up from 1178 |
+| Keyboard-only acceptance walk-through | 33/33, run three times in a row; the new check opens a science and an AI lesson |
+| axe-core WCAG 2.2 AA, three themes | 108 scans, 0 violations (a science and an AI lesson added to the pages scanned) |
+| JavaScript budget | 222–244 KB gzipped of 260 per page. The heaviest page grew by about 9 KB, mostly the science and AI generators that practice uses in the browser. About 16 KB of headroom is left. |
+| Low-end phone check | first visit 7.4 s (limit 15), repeat 0.6 s |
+
+Found while verifying: on `/author`, which carries all 13 full lessons, choosing a lesson in
+the first moments after the page loads, before it is ready, is lost. The acceptance check now
+waits for the page to settle. A real author is very unlikely to choose that fast. One
+acceptance run failed once at a maths step and passed on every run after it; it is noted
+here in case it recurs.

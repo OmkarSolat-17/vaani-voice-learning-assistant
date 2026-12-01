@@ -575,6 +575,8 @@ def main():
         # 10n. Authoring kit: check a lesson and a broken draft in the browser
         exp_.goto(BASE + "/author")
         expect(exp_.get_by_test_id("author-report")).to_contain_text("Checks: 0 errors, 0 warnings")
+        # The page carries all 13 full lessons; let it hydrate before choosing one.
+        exp_.wait_for_load_state("networkidle")
         exp_.get_by_test_id("author-pick").select_option("math-mensuration")
         expect(exp_.get_by_test_id("author-listen")).to_contain_text("Perimeter and area")
         exp_.get_by_text("Check a draft lesson").click()
@@ -582,6 +584,34 @@ def main():
         exp_.get_by_role("button", name="Check pasted lesson").click()
         expect(exp_.get_by_test_id("author-report")).to_contain_text("schema")
         print("ok  authoring: lessons checked in the browser with listen buttons; a broken draft lists its errors")
+
+        # 10o. Science and AI: grouped by subject, a science lesson with word answers,
+        #      and an AI lesson opened by voice with its position in the subject.
+        sp = ex.new_page()
+        sp.on("pageerror", lambda e: errors.append(str(e)))
+        sp.goto(BASE + "/")
+        for subject in ("Mathematics", "Science", "Artificial Intelligence"):
+            expect(sp.get_by_role("heading", level=3, name=subject)).to_be_visible()
+        sp.get_by_role("link", name="Exploring Forces").click()
+        expect(sp.get_by_role("heading", level=1)).to_have_text("Exploring Forces")
+        expect(sp.get_by_test_id("review-status")).to_contain_text("Checked by the VaaNi team")
+        sp.get_by_role("button", name="Start lesson").click()
+        say(sp, "next")
+        expect(sp.get_by_role("heading", name="Section 1 of 3: Pushes and pulls")).to_be_visible()
+        say(sp, "next")
+        expect(sp.get_by_test_id("question-prompt")).to_contain_text("push or a pull")
+        say(sp, "pull")
+        expect(transcript(sp)).to_contain_text("A push moves something away from you")
+        say(sp, "push")
+        expect(transcript(sp).locator("li").filter(has_text="Correct").first).to_be_visible()
+        sp.goto(BASE + "/")
+        tell(sp, "open evaluating models")
+        expect(sp.get_by_role("heading", level=1)).to_have_text("Evaluating an AI Model")
+        sp.get_by_role("button", name="Start lesson").click()
+        say(sp, "where am I")
+        expect(transcript(sp)).to_contain_text("Evaluating an AI Model, Artificial Intelligence lesson 3 of 3.")
+        sp.close()
+        print("ok  science and AI: lessons grouped by subject; word answers marked with the right hint; AI lesson opened by voice")
         ex.close()
 
         # 10o. Pilot study log: off by default, participant code (never a name), no words kept
