@@ -118,9 +118,11 @@ student. Keys are only ever read on the server.
 | --- | --- |
 | `npm run dev` / `build` / `start` | Next.js dev server / production build / serve |
 | `npm run check` | typecheck + lint (0 warnings) + unit tests |
-| `npm test` | 769 Vitest unit, content, property and API tests |
-| `npm run e2e` | Keyboard-only acceptance walk-through (needs a running app + Playwright) |
-| `npm run a11y` | axe-core WCAG 2.2 AA scan of every page in all three themes |
+| `npm test` | 823 Vitest unit, content, property and API tests |
+| `npm run e2e` | Keyboard-only acceptance walk-through, 28 checks (needs a running app + Playwright) |
+| `npm run a11y` | axe-core WCAG 2.2 AA scan of every page in all three themes (75 scans) |
+| `npm run budget` | Fails if any page loads more than 260 KB of gzipped JavaScript |
+| `npm run lowend` | Lesson load time with a 6× slower CPU and slow 3G (a ~₹8,000 phone) |
 
 E2E setup: `pip install playwright && python -m playwright install --with-deps chromium`,
 then `LLM_PROVIDER=offline npm start` in another terminal.
@@ -145,6 +147,9 @@ Verified by running it — not by the presence of files. Details in
 | Progress | IndexedDB v2 with migration from v1, memory fallback + warning, clear data | | cross-device sync | unit tests, e2e reload |
 | Curriculum | 4 lessons (fractions & decimals, percentages, ratio & proportion, profit/loss/discount), zod-validated | | teacher review | schema tests + every answer checked against the evaluator |
 | Accessibility | landmarks, skip link, focus management, live regions, shortcuts, screen-reader mode, themes, text sizes | | | axe (0 violations, 3 themes); **screen-reader testing still needed** |
+| Offline & low-end phones | installable PWA, every page and lesson saved, offline tutor and grading, clear offline banner, data saver, on-device speech recognition (Chrome 139+), JS budget and low-end check in CI | | test on a real ₹8,000 phone with TalkBack | e2e (offline lesson), budget, lowend; see [docs/OFFLINE.md](docs/OFFLINE.md) |
+| Phone & WhatsApp | missed-call practice line (Twilio, keypad and voice, Hindi instructions), `/phone` simulator, WhatsApp tutor (practice + lesson-grounded answers, opt-in voice-note transcription); off without keys, signed requests only | | real network test; Exotel adapter; spoken WhatsApp replies | unit tests with mock Twilio, e2e (simulator), axe; see [docs/PHONE.md](docs/PHONE.md) |
+| Weekly report | English / Hindi / Gujarati summary for a parent or teacher, read aloud, share, copy, download; made on the device | Hindi/Gujarati wording awaiting native-speaker review | | unit tests, e2e, axe |
 | Indian languages | Hindi explanations for all 4 lessons, "Hindi mein samjhao" mid-lesson switch, voice chosen by script, `lang` on translated text, build fails if a translated number differs | Hindi/Gujarati UI strings (home page), all drafts awaiting native-speaker review | Gujarati lessons; Indian neural voices (evaluated in [docs/LANGUAGES.md](docs/LANGUAGES.md)) | unit tests, e2e |
 
 ## Accessibility
@@ -175,6 +180,12 @@ Verified by running it — not by the presence of files. Details in
   English term kept: "प्रतिशत (percent)". Numbers work the Indian way: *two lakh fifty
   thousand*, 1,50,000. See [docs/LANGUAGES.md](docs/LANGUAGES.md).
 
+- **Works offline and on cheap phones**: install it, save it once, and lessons, practice,
+  revision and the lab work with no internet ([docs/OFFLINE.md](docs/OFFLINE.md)).
+- **No smartphone needed**: a missed-call practice line for keypad phones, a WhatsApp
+  tutor, and a weekly report for parents in Hindi or Gujarati
+  ([docs/PHONE.md](docs/PHONE.md)).
+
 What was tested automatically and what still needs human testing is listed honestly in
 [ACCESSIBILITY.md](ACCESSIBILITY.md).
 
@@ -183,8 +194,13 @@ What was tested automatically and what still needs human testing is listed hones
 - No accounts. Progress lives only in the browser (IndexedDB). VaaNi never records,
   uploads or stores audio. **Note:** speech recognition is done by the browser; in Chrome
   and Edge the Web Speech API sends the audio to Google/Microsoft to transcribe it, and
-  VaaNi only receives the text. Typing avoids this entirely. (Earlier versions of this
-  README wrongly said audio never left the device.)
+  VaaNi only receives the text. Typing avoids this entirely, and so does **on-device
+  recognition** (Chrome 139+, Settings → Download speech for offline use). (Earlier
+  versions of this README wrongly said audio never left the device.)
+- The phone line and WhatsApp tutor are **off unless a school sets keys**. Phone numbers
+  are only used as hashed rate-limit keys and are never stored or logged. WhatsApp voice
+  notes are transcribed only if the school opts in, and are never stored.
+- The weekly report is made on the device and leaves it only when the student shares it.
 - The tutor API accepts a strict schema (unknown fields and `system` roles are
   rejected), limits length, rate-limits per client, wraps student text in
   `<student>` tags treated as data, and keeps replies short, kind and age-appropriate.
@@ -195,7 +211,8 @@ What was tested automatically and what still needs human testing is listed hones
 ## Project structure
 
 ```
-app/                     routes: / (home), /learn/[id], /progress, /settings, /api/tutor
+app/                     routes: / (home), /learn/[id], /progress, /revise, /lab, /phone,
+                         /settings, /api/tutor, /api/phone/*, /api/whatsapp/*
 components/              Learn (VoiceStatus, AnswerInput, TranscriptLog), VoiceControls,
                          Home, Progress, Settings, Layout, AccessibleUI (Announcer)
 content/lessons/math/    lesson JSON (schema v2)
@@ -206,10 +223,16 @@ lib/tutor/               commands, prompts, providers, offline tutor, validation
                          rate limit, NDJSON protocol, route handler, useTutor
 lib/speech/              STT/TTS adapters, useVoice, sentence splitter, friendly errors
 lib/progress/            progress model + migration, IndexedDB repository
+lib/offline/             service-worker control, offline status, install prompt
+lib/phone/               phone-line call logic, TwiML + Twilio signatures, webhooks
+lib/whatsapp/            WhatsApp tutor logic, transcription, webhook
+lib/report/              weekly report for parents and teachers (en/hi/gu)
 lib/settings/, lib/a11y/, lib/audio/, lib/i18n/
-scripts/                 acceptance.py (e2e), axe_audit.py (WCAG scan)
+public/sw.js             service worker (offline pages and build files)
+scripts/                 acceptance.py (e2e), axe_audit.py (WCAG scan),
+                         js_budget.mjs, lowend.py (low-end phone check)
 tests/unit/              Vitest unit + API tests
-docs/                    AUDIT, MASTERY, CURRICULUM, VISION, LANGUAGES
+docs/                    AUDIT, MASTERY, CURRICULUM, VISION, LANGUAGES, OFFLINE, PHONE
 ```
 
 ## Roadmap
@@ -218,8 +241,9 @@ docs/                    AUDIT, MASTERY, CURRICULUM, VISION, LANGUAGES
    of all four lessons.
 2. Native-speaker review of the Hindi/Gujarati content; Gujarati lessons; a Bhashini TTS
    pilot behind the existing speech interface (see [docs/LANGUAGES.md](docs/LANGUAGES.md)).
-3. A teacher dashboard (class progress, warm-up vs quiz gains).
-4. PWA / offline install for low-connectivity schools.
+3. Test on a real ₹8,000 Android phone with TalkBack, and a first real call on the phone
+   line and WhatsApp with a school's Twilio (or Exotel) account.
+4. A teacher dashboard (class progress, warm-up vs quiz gains).
 
 ## Licence
 

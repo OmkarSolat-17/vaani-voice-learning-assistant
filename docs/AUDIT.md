@@ -172,3 +172,44 @@ Bugs the new checks caught before commit:
 State after this batch: 769 unit tests, 25/25 acceptance checks, axe 0 violations in
 66 scans (including the lesson explaining in Hindi), in all three themes.
 
+
+
+## 10. Offline, low-end phones and beyond the browser
+
+| Gap | Fix | Verified by |
+| --- | --- | --- |
+| No internet = no VaaNi; many schools have patchy connections | Installable PWA; a service worker saves every page and lesson; offline tutor answers from the lesson; banner "You're offline. Lessons and practice work; AI answers will return when you're back online." | e2e step 10i (save, go offline, lesson with tutor answer and grading, lab); 9 unit tests |
+| Chrome sends speech audio to the cloud | On-device recognition where Chrome supports it (139+), with download in Settings and an "only on-device" option | unit tests (`decideRecognition`); manual in Chrome |
+| No idea how the app performs on a cheap phone | JS budget (260 KB gzipped per page) and a low-end check (6× CPU, slow 3G) in CI; data-saver mode | `npm run budget` (209–225 KB), `npm run lowend` (6.2 s first, 0.6 s repeat) |
+| Students without a smartphone or data could not use VaaNi | Missed-call practice line (Twilio): keypad and voice, Hindi instructions, `/phone` simulator; off without keys, Twilio-signed requests only, callback caps | 23 unit tests with a mock Twilio (signature checked against Twilio's published example), e2e step 10j, axe |
+| Students already use WhatsApp with TalkBack | WhatsApp tutor: practice graded by the same rules, other questions answered only from the lesson, opt-in voice-note transcription (Twilio media only, never stored) | 17 unit tests with mock Twilio and transcriber |
+| Families could not see progress | Weekly report in English, Hindi or Gujarati, read aloud or shared; made on the device | 5 unit tests, e2e step 10k, axe |
+
+Bugs the new checks caught before commit:
+
+- `SpeechRecognition.available()` crashed the whole tab in headless Chromium when Settings
+  loaded. It is now called only on the first Speak press or a Settings button press, and
+  never under automation.
+- In the phone simulator, focus did not reach the keypad after "Start practice call",
+  so typed keys went nowhere. A focus effect now runs once the keypad renders.
+- A WhatsApp voice note saying "hello" got the menu without "I heard: …", which hid
+  mishearings. Every voice reply now echoes the transcript.
+- WhatsApp "what is a ratio?" got a side FAQ (why the order matters) instead of the
+  definition. "What is …" questions now get the concept's simple explanation.
+- The Hindi and Gujarati reports said "1 विषयों" (plural for one). Singular forms added.
+- The first draft of OFFLINE.md said data saver turns on automatically with the
+  browser's Save-Data. It doesn't (Save-Data only skips the background download). The
+  doc was corrected to match the code.
+
+Not done, and why:
+
+- No real phone network, WhatsApp number or ₹8,000 phone was available. Everything is
+  tested with mocks and Chrome emulation.
+- No Exotel adapter (no account to test against).
+- WhatsApp replies are text, not audio. The phone line offers topic practice, not the
+  student's own revision schedule, which lives only on their device. See
+  [PHONE.md](PHONE.md#limits-honest).
+
+State after this batch: 823 unit tests, 28/28 acceptance checks, axe 0 violations in
+75 scans (including `/phone` mid-call and the Hindi weekly report), in all three themes;
+JS budget and low-end check pass.
