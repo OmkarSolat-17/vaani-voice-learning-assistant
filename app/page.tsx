@@ -50,7 +50,13 @@ export default function Home() {
                 {l.prerequisites.length ? (
                   <p className="text-sm text-muted">Builds on: {l.prerequisites.map(topic).join(", ")}</p>
                 ) : null}
-                {l.status !== "reviewed" ? <p className="text-sm text-warn">{strings.draftNote}</p> : null}
+                {l.status === "reviewed" && l.review ? (
+                  <p className="text-sm text-muted">
+                    Reviewed by {l.review.reviewer}, {l.review.role}, on {l.review.date}.
+                  </p>
+                ) : (
+                  <p className="text-sm text-warn">{strings.draftNote}</p>
+                )}
               </li>
             ))}
           </ol>

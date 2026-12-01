@@ -49,3 +49,6 @@ tsconfig.tsbuildinfo
 # Python
 __pycache__/
 *.pyc
+
+# generated review sheets (npm run lesson:sheet)
+review-sheets/

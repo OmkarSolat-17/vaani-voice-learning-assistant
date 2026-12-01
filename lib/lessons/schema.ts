@@ -77,6 +77,26 @@ export const CurriculumSchema = z.object({
   mappingVerified: z.boolean(),
 });
 
+/**
+ * A teacher's sign-off. Written by `npm run lesson:review` (docs/REVIEW.md)
+ * only after the automated checks pass; never by hand-editing "status".
+ */
+export const ReviewSchema = z.object({
+  reviewer: text,
+  role: text,
+  school: z.string().trim().optional(),
+  date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "date must be YYYY-MM-DD"),
+  /** Each item of the review checklist the teacher confirmed. */
+  checked: z.object({
+    accuracy: z.literal(true),
+    language: z.literal(true),
+    listening: z.literal(true),
+    generators: z.literal(true),
+    mapping: z.boolean(),
+  }),
+  notes: z.string().trim().optional(),
+});
+
 export const LessonSchema = z
   .object({
     schemaVersion: z.literal(2),
@@ -87,6 +107,7 @@ export const LessonSchema = z
     language: text,
     verified: z.boolean(),
     status: z.enum(["draft", "reviewed", "stub"]),
+    review: ReviewSchema.optional(),
     note: z.string().optional(),
     estimatedMinutes: z.number().int().positive(),
     curriculum: CurriculumSchema,
@@ -103,6 +124,12 @@ export const LessonSchema = z
   .superRefine((l, ctx) => {
     const issue = (message: string, path: (string | number)[]) =>
       ctx.addIssue({ code: z.ZodIssueCode.custom, message, path });
+
+    // Honesty rules: "reviewed" and "verified" need a teacher's review record.
+    if (l.status === "reviewed" && !l.review) issue('status "reviewed" needs a review record (npm run lesson:review)', ["status"]);
+    if (l.verified !== (l.status === "reviewed" && !!l.review)) issue("verified must be true exactly when the lesson is reviewed", ["verified"]);
+    if (l.curriculum.mappingVerified && !l.review?.checked.mapping)
+      issue("mappingVerified needs a review record that checked the curriculum mapping", ["curriculum", "mappingVerified"]);
 
     const conceptIds = new Set(l.concepts.map((c) => c.id));
     l.concepts.forEach((c, i) =>
@@ -157,6 +184,7 @@ export type Question = z.output<typeof QuestionSchema>;
 export type Section = z.output<typeof SectionSchema>;
 export type Faq = z.output<typeof FaqSchema>;
 export type LessonV2 = z.output<typeof LessonSchema>;
+export type Review = z.output<typeof ReviewSchema>;
 
 /** Parse a lesson or throw a readable error listing every problem. */
 export function parseLesson(raw: unknown, source = "lesson"): LessonV2 {

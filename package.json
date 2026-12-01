@@ -14,7 +14,10 @@
     "e2e": "python3 scripts/acceptance.py",
     "a11y": "python3 scripts/axe_audit.py",
     "budget": "node scripts/js_budget.mjs",
-    "lowend": "python3 scripts/lowend.py"
+    "lowend": "python3 scripts/lowend.py",
+    "lesson:check": "vite-node --config vitest.config.mts scripts/lesson.ts check",
+    "lesson:sheet": "vite-node --config vitest.config.mts scripts/lesson.ts sheet",
+    "lesson:review": "vite-node --config vitest.config.mts scripts/lesson.ts review"
   },
   "dependencies": {
     "next": "16.4.6",
@@ -32,6 +35,7 @@
     "eslint-config-next": "16.4.6",
     "tailwindcss": "4.3.3",
     "typescript": "^5",
+    "vite-node": "^3.2.4",
     "vitest": "^3.2.7"
   }
 }

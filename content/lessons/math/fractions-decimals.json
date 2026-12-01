@@ -214,7 +214,7 @@
       "expected": "5",
       "type": "numeric",
       "hints": [
-        "Look at the bottom number."
+        "Think about the bottom number, the denominator."
       ],
       "explanation": "The bottom number, 5, tells us the whole is cut into 5 equal parts."
     },

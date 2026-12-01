@@ -66,7 +66,7 @@
       "id": "percent",
       "conceptId": "profit-percent",
       "title": "Profit and loss percent",
-      "narration": "Profit percent tells us how big the profit is compared to what was spent. Profit percent equals profit divided by cost price, times 100. Loss percent works the same way, using the loss. We always divide by the cost price. If an item bought for 200 rupees is sold for 250 rupees, the profit is 50 rupees, and 50 divided by 200, times 100, is 25 percent.",
+      "narration": "Profit percent tells us how big the profit is compared to what was spent. Profit percent equals profit divided by cost price, times 100. Loss percent works the same way, using the loss. We always divide by the cost price. If an item bought for 200 rupees is sold for 250 rupees, the profit is 50 rupees. 50 divided by 200, times 100, is 25 percent.",
       "simpler": "Ask: for every 100 rupees spent, how many rupees were gained or lost? Spend 200, gain 50. That is 25 rupees gained for every 100 spent, so 25 percent profit.",
       "examples": [
         "Bought for 100, sold for 80: loss of 20 rupees, which is 20 percent.",
@@ -164,7 +164,7 @@
         "profit",
         "shop"
       ],
-      "answer": "Yes. The discount is taken off the marked price, not the cost price. If the shopkeeper bought a shirt for 300 rupees, marked it at 500, and gave 20 percent off, it sells for 400 rupees, which is still 100 rupees profit."
+      "answer": "Yes. The discount is taken off the marked price, not the cost price. Say the shopkeeper bought a shirt for 300 rupees and marked it at 500. With 20 percent off, it sells for 400 rupees. That is still 100 rupees profit."
     },
     {
       "id": "profit-formula",

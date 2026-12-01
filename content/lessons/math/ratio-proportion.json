@@ -96,7 +96,7 @@
       "id": "proportion",
       "conceptId": "proportion",
       "title": "Proportion",
-      "narration": "When two ratios are equal, we say they are in proportion. 2 to 3 and 4 to 6 are in proportion, because 4 to 6 simplifies to 2 to 3. To scale a ratio, multiply both parts by the same number, never add. A quick check: in 2 to 3 and 4 to 6, multiply the outer numbers, 2 times 6 is 12, and the inner numbers, 3 times 4 is 12. They match, so the ratios are in proportion.",
+      "narration": "When two ratios are equal, we say they are in proportion. 2 to 3 and 4 to 6 are in proportion, because 4 to 6 simplifies to 2 to 3. To scale a ratio, multiply both parts by the same number, never add. A quick check for 2 to 3 and 4 to 6: multiply the outer numbers, 2 times 6 is 12. Then multiply the inner numbers, 3 times 4 is 12. They match, so the ratios are in proportion.",
       "simpler": "If you double a recipe, you double everything. 2 cups of rice and 3 cups of water becomes 4 cups of rice and 6 cups of water.",
       "examples": [
         "1 to 2 is in proportion with 5 to 10.",
