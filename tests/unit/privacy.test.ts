@@ -15,4 +15,10 @@ describe("privacy wording", () => {
       expect(text, f).not.toMatch(/no audio recordings stored\./i);
     }
   });
+
+  it("says sharing with a teacher is opt-in and leaves out recordings and transcripts", () => {
+    const all = VOICE_PRIVACY_DETAILS.join(" ");
+    expect(all).toMatch(/Nothing goes to a teacher unless you choose/);
+    expect(all).toMatch(/never recordings or what you said/);
+  });
 });

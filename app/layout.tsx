@@ -67,6 +67,17 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
               </a>
               .
             </p>
+            <p className="mt-2">
+              For teachers:{" "}
+              <a href="/teacher" className="link">
+                Teacher view
+              </a>{" "}
+              (class revision needs, from files students share) and{" "}
+              <a href="/author" className="link">
+                lesson authoring and review
+              </a>
+              .
+            </p>
           </footer>
         </AnnouncerProvider>
       </body>
