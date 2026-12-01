@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { getLesson, listLessons } from "@/lib/lessons/loader";
 import { LessonSchema, type LessonV2 } from "@/lib/lessons/schema";
@@ -219,6 +220,24 @@ describe("authors' self-check (not a teacher review)", () => {
     expect(LessonSchema.safeParse({ ...l, status: "reviewed" }).success).toBe(false);
     expect(LessonSchema.safeParse({ ...l, verified: true }).success).toBe(false);
     expect(LessonSchema.safeParse({ ...l, authorCheck: { ...l.authorCheck, checked: { answers: false, listening: true, hindi: true } } }).success).toBe(false);
+  });
+
+  it("writes back the file as it was, plus only the new record (no filled-in defaults)", () => {
+    const raw = JSON.parse(readFileSync("content/lessons/math/ratio-proportion.json", "utf8"));
+    delete raw.authorCheck;
+    const r = applyAuthorCheck(raw, ok(LessonSchema.parse(raw)), input);
+    expect(r.ok).toBe(true);
+    if (!r.ok) return;
+    const { authorCheck, ...rest } = r.raw;
+    expect(rest).toEqual(raw);
+    expect(authorCheck).toBeDefined();
+    expect(Object.keys(r.raw).indexOf("authorCheck")).toBe(Object.keys(r.raw).indexOf("status") + 1);
+    const rv = applyReview(raw, ok(LessonSchema.parse(raw)), { reviewer: "Mrs Desai", role: "Maths teacher", mapping: false, confirmed: true, date: "2026-12-01" });
+    expect(rv.ok).toBe(true);
+    if (!rv.ok) return;
+    const { review, ...others } = rv.raw;
+    expect(review).toBeDefined();
+    expect(others).toEqual({ ...raw, status: "reviewed", verified: true });
   });
 
   it("labels the three states honestly", () => {

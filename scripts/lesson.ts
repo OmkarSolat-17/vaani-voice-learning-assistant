@@ -56,6 +56,12 @@ function check(files: string[]): CheckReport[] {
   });
 }
 
+/** Today's date where the author is (not UTC), as YYYY-MM-DD. --date overrides it. */
+function today(): string {
+  const d = new Date();
+  return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+}
+
 function arg(name: string): string | undefined {
   const i = process.argv.indexOf(`--${name}`);
   return i > 0 ? process.argv[i + 1] : undefined;
@@ -97,14 +103,14 @@ if (cmd === "check") {
     notes: arg("notes"),
     mapping: process.argv.includes("--mapping"),
     confirmed: process.argv.includes("--i-have-reviewed"),
-    date: new Date().toISOString().slice(0, 10),
+    date: arg("date") ?? today(),
   });
   if (!result.ok) {
     console.error(result.reason);
     if (report.errors.length) console.error("\n" + formatReport(report));
     process.exit(1);
   }
-  writeFileSync(join(ROOT, file), JSON.stringify(result.lesson, null, 2) + "\n");
+  writeFileSync(join(ROOT, file), JSON.stringify(result.raw, null, 2) + "\n");
   console.log(`${file} is now marked reviewed by ${result.lesson.review!.reviewer} (${result.lesson.review!.role}).`);
 } else if (cmd === "selfcheck") {
   const file = positional[0];
@@ -118,14 +124,14 @@ if (cmd === "check") {
     notes: arg("notes"),
     hindi: process.argv.includes("--hindi"),
     confirmed: process.argv.includes("--i-have-checked"),
-    date: new Date().toISOString().slice(0, 10),
+    date: arg("date") ?? today(),
   });
   if (!result.ok) {
     console.error(result.reason);
     if (report.errors.length + report.warnings.length) console.error("\n" + formatReport(report));
     process.exit(1);
   }
-  writeFileSync(join(ROOT, file), JSON.stringify(result.lesson, null, 2) + "\n");
+  writeFileSync(join(ROOT, file), JSON.stringify(result.raw, null, 2) + "\n");
   console.log(`${file}: checked by ${result.lesson.authorCheck!.by}. Still a draft until a teacher reviews it.`);
 } else {
   console.log("Usage: npm run lesson:check [files...] | lesson:sheet <lesson-id> | lesson:review <file> --reviewer ... --role ... --i-have-reviewed | lesson:selfcheck <file> --by ... --i-have-checked");
