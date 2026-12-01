@@ -118,6 +118,19 @@ describe("word answers in science and AI", () => {
     expect(evaluateAnswer(q, "contact").correct).toBe(false);
   });
 
+  it("understands AI terms as the Hindi lesson says them", () => {
+    const fn = { ...base, expected: "false negative", type: "short-answer" as const, reject: ["true negative", "false positive", "true positive"] };
+    expect(evaluateAnswer(fn, "फ़ॉल्स नेगेटिव").correct).toBe(true);
+    expect(evaluateAnswer(fn, "फॉल्स पॉजिटिव").correct).toBe(false);
+    expect(evaluateAnswer(fn, "ट्रू नेगेटिव").correct).toBe(false);
+    const test = { ...base, expected: "testing data", type: "short-answer" as const, reject: ["training"] };
+    expect(evaluateAnswer(test, "टेस्टिंग डेटा").correct).toBe(true);
+    expect(evaluateAnswer(test, "ट्रेनिंग डेटा").correct).toBe(false);
+    const data = { ...base, expected: "data", type: "short-answer" as const, reject: ["computer vision"] };
+    expect(evaluateAnswer(data, "डेटा").correct).toBe(true);
+    expect(evaluateAnswer(data, "ડેટા").correct).toBe(true);
+  });
+
   it("understands the subject word in Hindi or Gujarati", () => {
     const compound = { ...base, expected: "compound", type: "short-answer" as const };
     expect(evaluateAnswer(compound, "यौगिक").correct).toBe(true);
