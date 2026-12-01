@@ -79,6 +79,12 @@ The checker runs every answer through the real grader (`lib/quiz/evaluate.ts`):
   (warning), so practice and revision do not repeat the same few questions.
 - Generated questions are graded over 40 seeds; one wrong answer is an error.
 - Prerequisites must be lesson ids that exist.
+- **Word answers** (science, AI): list other phrasings in `accept`, and list in `reject`
+  any phrase that *contains* the right answer but means something else. Without
+  `"reject": ["non contact", "not contact"]`, a student who says "non-contact" would be
+  marked right for "contact", because the grader looks for the answer inside what was said.
+- Science and AI generators live in `lib/practice/scienceAi.ts`. They draw from small banks
+  of real situations; read every item in a bank as carefully as a question.
 
 ## 5. Check your lesson
 
@@ -137,6 +143,8 @@ and `verified` stays false: a self-check is not a review, and the schema will no
 
 The first self-check (30 November 2026) re-worked about 180 answers in 7 lessons and found
 no wrong answers. It fixed five wording problems; the commit message of `51b0b2e` lists them.
+The same day the six science and AI lessons were checked the same way, with the items in
+their generator banks; one wording fix ("1 true positive", `80ddf3a`).
 
 ## 8. Then ask a teacher
 

@@ -292,3 +292,60 @@ Not done, and why:
 
 - The design has not been tried with students yet. Low-vision students may prefer the light
   theme; the pilot should ask.
+
+## 13. Self-check and an honest label (Phase 9)
+
+The seven maths lessons were all `draft`. Calling them "reviewed" without a teacher would be
+false, so the team checked them itself and the app now says exactly that.
+
+- Every answer was worked out again by hand: about 180 checks, practice and quiz answers
+  and examples. No answer was wrong. Five wording problems were fixed (`51b0b2e`), for
+  example a phrase that could be heard as two different sums.
+- `lesson:selfcheck` records who checked, when, and what (`authorCheck`: answers,
+  listening, Hindi). It refuses to run unless `lesson:check` shows 0 errors **and** 0
+  warnings, and it needs `--i-have-checked`. It writes only the new keys, so the diff is
+  10 lines per lesson.
+- Three labels, from `lib/lessons/reviewLabel.ts`: *Reviewed by (name, role, date)* only
+  with a teacher's `review` record; *Checked by the VaaNi team · teacher review pending*
+  with an `authorCheck`; otherwise *Draft content*. The schema will not accept
+  `"status": "reviewed"` without a review record.
+- The Hindi is marked as **not** checked line by line (`hindi: false`): nobody on the team
+  has read it as a native-speaker reviewer.
+
+Not done: no teacher has reviewed any lesson. The label says so on every lesson card and
+lesson page.
+
+## 14. Science and AI (Phase 9)
+
+Three Class 8 science lessons (NCERT *Curiosity*: forces; pressure, winds and storms;
+elements, compounds and mixtures) and three CBSE AI lessons (subject 417: what AI is; the
+AI project cycle; evaluating a model). Depth over breadth: each is a full lesson like the
+maths ones, not a stub. Details and chapter mapping: [CURRICULUM.md](CURRICULUM.md).
+
+| Part | What was built | How it was checked |
+| --- | --- | --- |
+| Lessons | 6 lessons, 18 ideas, 24 misconceptions, 24 FAQs, 80 written questions | `lesson:check`: 0 errors, 0 warnings each; every answer and its spoken form graded correct, every misconception answer detected |
+| Hindi | Explanations for all 6 (every section, simpler version, examples) | the build fails if a number differs from the English |
+| Word answers | `reject` lists in the grader: "non-contact" is never right for "contact", "not learning" never right for "learning" | unit tests, in English, Hindi and Gujarati |
+| Practice | 19 generators from banks of real situations (59 in all) | the same tests as maths: 150 seeds each, schema-valid, own answer correct as written and as spoken, misconceptions detected, more than 8 different prompts, no symbols |
+| Subjects in the app | Home page grouped by subject; voice says "Science lesson 1 of 3" and lists lessons by subject; exam setup has one group per subject and starts with Mathematics; weekly report names in Hindi and Gujarati; "open forces", बल खोलो | unit tests; e2e and axe below |
+| Self-check | All 6 re-checked by hand, including every item in the generator banks; one fix ("1 true positive", `80ddf3a`) | `authorCheck` on each, `hindi: false` |
+
+Problems found and fixed while building:
+
+- The grader looks for the answer *inside* what was said, so "non-contact" contained
+  "contact" and was marked right. Fixed with `reject` phrases, checked by the generator
+  tests on every seed.
+- Running the glossary alone on Hindi answers broke Hindi number phrases (सौ में से
+  चालीस). Numbers are now read first, then subject words.
+- "Lesson 8 of 13" mixed subjects; positions are now spoken per subject.
+
+Not done, and why:
+
+- No science or AI teacher has reviewed these lessons, and the chapter mapping is
+  unverified (`mappingVerified: false`).
+- Phone and WhatsApp practice stay maths only: their keypad menus are built around number
+  answers.
+- No AI tutor answers were tested for science and AI beyond the shared rules; the offline
+  tutor answers from the lesson text as before.
+- Python, data literacy, generative AI and the other science chapters are not covered.

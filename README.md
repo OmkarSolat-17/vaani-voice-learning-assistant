@@ -2,8 +2,9 @@
 
 > **Learn by listening. Understand by speaking.**
 
-VaaNi is a voice-first, screen-reader-friendly maths tutor for **visually impaired
-students in Classes 8–10** in India. It explains each idea out loud, answers the
+VaaNi is a voice-first, screen-reader-friendly tutor for **visually impaired
+students in Classes 8–10** in India, in **mathematics, science and artificial
+intelligence**. It explains each idea out loud, answers the
 student's own questions *from the lesson*, checks understanding with a short question
 after every explanation, tracks mastery concept by concept, and remembers exactly where
 the student stopped.
@@ -149,7 +150,7 @@ Verified by running it — not by the presence of files. Details in
 | Mastery & recommendation | per-concept score/status, next-step reasons, spaced revision (Leitner) with daily `/revise` session, prerequisite repair via `buildsOn` | | | unit tests, e2e |
 | Audio Maths Lab | sonified number line (pitch + stereo, slider), fraction pizza and comparison, percentage bar, step-by-step calculator with reasons, mental-maths tricks with streaks | | user testing with blind students | unit tests, e2e, axe |
 | Progress | IndexedDB v2 with migration from v1, memory fallback + warning, clear data | | cross-device sync | unit tests, e2e reload |
-| Curriculum | 7 Class 8 maths lessons, 27 ideas (fractions & decimals, percentages, ratio & proportion, profit/loss/discount, rational numbers, linear equations, mensuration as described shapes), each with Hindi; zod-validated | | teacher review (all are drafts); science | schema tests, `lesson:check`, every answer and its spoken form checked against the evaluator |
+| Curriculum | 13 lessons, 45 ideas, each with Hindi, zod-validated, all checked by the team (`authorCheck`). **Mathematics** (7, Class 8): fractions & decimals, percentages, ratio & proportion, profit/loss/discount, rational numbers, linear equations, mensuration as described shapes. **Science** (3, NCERT *Curiosity* Class 8): forces; pressure, winds and storms; elements, compounds and mixtures. **Artificial Intelligence** (3, CBSE subject 417): what AI is; the AI project cycle; evaluating a model | science and AI answers are words, graded with accept and reject lists | teacher review (all 13 are drafts); curriculum mapping unverified; phone and WhatsApp practice are maths only | schema tests, `lesson:check` (0 errors, 0 warnings), 59 generators over 150 seeds each, every answer and its spoken form checked against the evaluator |
 | Authoring & review | `lesson:check` (write-for-the-ear rules, grading, coverage, generators), `/author` with listen preview and draft check in the browser, review sheet, `lesson:review` sign-off, review status on every lesson page | | a real teacher's review | unit tests, e2e, axe; see [docs/AUTHORING.md](docs/AUTHORING.md), [docs/REVIEW.md](docs/REVIEW.md) |
 | Exam practice | `/exam`: spoken paper over chosen lessons, timed / extra time (PwBD rule: 20 minutes per hour, pro rata, at least 5) / untimed, read again (counted), spoken answers read back before saving, no hints, time warnings, auto hand-in, marked only at the end with spoken answers, history on the device | | board approval (practice only) | 30 unit tests, e2e, axe |
 | Teacher view | student saves an opt-in share file from Progress; `/teacher` opens many files in the browser, ranks the ideas the class needs to revise with the usual mistake and section to reteach, saves a CSV; nothing uploaded | | live sync; identity checks | unit tests, e2e, axe |
@@ -158,7 +159,7 @@ Verified by running it — not by the presence of files. Details in
 | Offline & low-end phones | installable PWA, every page and lesson saved, offline tutor and grading, clear offline banner, data saver, on-device speech recognition (Chrome 139+), JS budget and low-end check in CI | | test on a real ₹8,000 phone with TalkBack | e2e (offline lesson), budget, lowend; see [docs/OFFLINE.md](docs/OFFLINE.md) |
 | Phone & WhatsApp | missed-call practice line (Twilio, keypad and voice, Hindi instructions), `/phone` simulator, WhatsApp tutor (practice + lesson-grounded answers, opt-in voice-note transcription); off without keys, signed requests only | | real network test; Exotel adapter; spoken WhatsApp replies | unit tests with mock Twilio, e2e (simulator), axe; see [docs/PHONE.md](docs/PHONE.md) |
 | Weekly report | English / Hindi / Gujarati summary for a parent or teacher, read aloud, share, copy, download; made on the device | Hindi/Gujarati wording awaiting native-speaker review | | unit tests, e2e, axe |
-| Indian languages | Hindi explanations for all 7 lessons, "Hindi mein samjhao" mid-lesson switch, voice chosen by script, `lang` on translated text, build fails if a translated number differs | Hindi/Gujarati UI strings (home page), all drafts awaiting native-speaker review | Gujarati lessons; Indian neural voices (evaluated in [docs/LANGUAGES.md](docs/LANGUAGES.md)) | unit tests, e2e |
+| Indian languages | Hindi explanations for all 13 lessons, "Hindi mein samjhao" mid-lesson switch, voice chosen by script, `lang` on translated text, build fails if a translated number differs | Hindi/Gujarati UI strings (home page), all drafts awaiting native-speaker review | Gujarati lessons; Indian neural voices (evaluated in [docs/LANGUAGES.md](docs/LANGUAGES.md)) | unit tests, e2e |
 
 ## Accessibility
 
@@ -236,9 +237,9 @@ app/                     routes: / (home), /learn/[id], /progress, /revise, /lab
                          /api/phone/*, /api/whatsapp/*
 components/              Learn (VoiceStatus, AnswerInput, TranscriptLog), VoiceControls,
                          Home, Progress, Settings, Layout, AccessibleUI (Announcer)
-content/lessons/math/    lesson JSON (schema v2)
+content/lessons/         lesson JSON (schema v2): math/, science/, ai/, each with hi/
 lib/learning/            flow state machine, mastery, recommendations, useLearningSession
-lib/lessons/             zod schema, loader (prerequisite ordering)
+lib/lessons/             zod schema, loader (prerequisite ordering), subjects, labels
 lib/quiz/                spoken-number normalisation, deterministic evaluator
 lib/tutor/               commands, prompts, providers, offline tutor, validation,
                          rate limit, NDJSON protocol, route handler, useTutor
@@ -265,12 +266,14 @@ docs/                    AUDIT, MASTERY, CURRICULUM, AUTHORING, REVIEW, PILOT (+
 
 1. Run the pilot in [docs/PILOT.md](docs/PILOT.md) with a partner such as Blind People's
    Association, Ahmedabad: real-user testing with NVDA, JAWS, VoiceOver and TalkBack users,
-   and a teacher review of all seven lessons with `lesson:review`.
+   and a teacher review of all thirteen lessons with `lesson:review` (a maths teacher, a
+   science teacher and a teacher of CBSE AI, subject 417).
 2. Native-speaker review of the Hindi/Gujarati content; Gujarati lessons; a Bhashini TTS
    pilot behind the existing speech interface (see [docs/LANGUAGES.md](docs/LANGUAGES.md)).
 3. Test on a real ₹8,000 Android phone with TalkBack, and a first real call on the phone
    line and WhatsApp with a school's Twilio (or Exotel) account.
-4. Science lessons, after the maths lessons pass teacher review and the pilot.
+4. More science and AI chapters, after the first three of each pass teacher review; phone
+   and WhatsApp practice for science and AI.
 
 ## Licence
 

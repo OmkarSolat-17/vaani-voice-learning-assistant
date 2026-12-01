@@ -15,9 +15,11 @@ been tested with students yet.
 | Page commands: *percentage kholo*, प्रतिशत खोलो, ટકા ખોલો, मेरी प्रगति, गणित लैब | ✅ | ✅ | `lib/voice/pageCommands.ts` |
 | Answers in native script: सौ में से चालीस → 40 out of 100; तीन बटा चार → 3/4; ૧૫૦ રૂપિયા → 150 rupees; हाँ / ના for confirmations | ✅ (0–99 + सौ/हज़ार/लाख/करोड़) | ✅ (0–20, tens, common words) | `lib/i18n/indic.ts` |
 | Questions asked in Hindi or Gujarati go to the tutor, not the grader | ✅ | ✅ | `INDIC_QUESTION` |
-| Explanations of all 7 lessons (every section, simpler version, examples) | ✅ draft | ❌ not yet | `content/lessons/math/hi/` |
+| Explanations of all 13 lessons: maths, science and AI (every section, simpler version, examples) | ✅ draft | ❌ not yet | `content/lessons/*/hi/` |
 | "Hindi mein samjhao" / "English mein": switch explanation language mid-lesson | ✅ | says honestly it isn't ready | `lib/learning/explainLang.ts` |
-| Offline tutor answers Hindi/Gujarati questions (via the maths glossary) | ✅ (answer in English) | ✅ (answer in English) | `lib/tutor/offline.ts` |
+| Offline tutor answers Hindi/Gujarati questions (via the glossary) | ✅ (answer in English) | ✅ (answer in English) | `lib/tutor/offline.ts` |
+| Science and AI answer words: बल, संपर्क, दाब, तत्व, यौगिक, मिश्रण, डेटा; બળ, દબાણ, મિશ્રણ (graded as the English word) | ✅ draft | ✅ draft | `lib/i18n/glossary.ts` |
+| Open a science lesson by voice: बल खोलो, दाब खोलो, मिश्रण खोलो | ✅ | ✅ (via glossary) | `lib/voice/pageCommands.ts` |
 | AI tutor (if configured) answers in the student's language, English term in brackets | ✅ | ✅ | `lib/tutor/prompts.ts` |
 | Home screen strings | ✅ draft | ✅ draft | `lib/i18n/strings.ts` |
 

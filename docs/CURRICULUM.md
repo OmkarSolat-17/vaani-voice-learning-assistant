@@ -1,7 +1,8 @@
 # Curriculum
 
-> **Status: DRAFT — not yet reviewed by a mathematics teacher.** Every lesson is marked
-> `"status": "draft"` and `"mappingVerified": false`, and the app shows a draft notice.
+> **Status: DRAFT — not yet reviewed by a teacher.** Every lesson is marked
+> `"status": "draft"` and `"mappingVerified": false`. All 13 have been checked by the VaaNi
+> team (`authorCheck`), and the app says "Checked by the VaaNi team · teacher review pending".
 
 ## Source
 
@@ -42,8 +43,43 @@ students actually use.
 - Each has 4 concepts, 4 to 6 misconceptions with remediation, 8 checks, 3 practice
   questions, a 5 question quiz, FAQ, Hindi explanations, question generators for every
   concept, and phone and WhatsApp practice (keys 5, 6 and 7).
-- **Science is not started**, on purpose: the plan says not to add subjects before the
-  first lessons have been reviewed by a teacher.
+- Science was not started in Phase 7, on purpose. In Phase 9 the team chose to add three
+  science and three AI lessons anyway, for depth rather than breadth (see below). They are
+  drafts like the maths lessons.
+
+## Science (Class 8, Phase 9)
+
+From the 2025-26 NCERT Class 8 science book *Curiosity* (Hindi edition *Jigyasa*). Lesson
+ids start with `sci-`; files are in `content/lessons/science/`.
+
+| Lesson | File | NCERT *Curiosity* chapter | Ideas |
+| --- | --- | --- | --- |
+| Exploring Forces | `exploring-forces.json` | 5, Exploring Forces | push or pull; contact and non-contact forces; what a force changes |
+| Pressure, Winds and Storms | `pressure-winds.json` | 6, Pressure, Winds, Storms, and Cyclones | pressure is force on an area (in pascals); deeper water presses harder; wind blows from high to low pressure |
+| Elements, Compounds and Mixtures | `elements-compounds-mixtures.json` | 8, Nature of Matter: Elements, Compounds, and Mixtures | elements; compounds in fixed proportion (water: 1 gram of hydrogen to 8 of oxygen); mixtures and how to separate them |
+
+Diagrams are told in words: three holes in a bottle, one above the other; a dam wall
+thicker at the bottom; a camel's wide feet on sand.
+
+## Artificial Intelligence (CBSE subject 417, Phase 9)
+
+From the CBSE curriculum for the skill subject Artificial Intelligence, code 417, Classes
+9 and 10. Lesson ids start with `ai-`; files are in `content/lessons/ai/`.
+
+| Lesson | File | CBSE 417 unit | Ideas |
+| --- | --- | --- | --- |
+| What is Artificial Intelligence? | `what-is-ai.json` | Class 9, AI Reflection, Project Cycle and Ethics | learning from data, not fixed rules; smart is not always AI; the three domains (data, computer vision, natural language processing) |
+| The AI Project Cycle | `project-cycle.json` | Class 9, AI Reflection, Project Cycle and Ethics | the six stages in order; the 4Ws of problem scoping; training and testing data, bias and privacy |
+| Evaluating an AI Model | `evaluating-models.json` | Class 10, Evaluating Models | true and false positives and negatives; accuracy as a percentage; which mistake matters more |
+
+The confusion matrix is spoken, never drawn: "how many true positives, false positives,
+false negatives and true negatives". Python, data literacy and generative AI are not
+covered.
+
+Science and AI answers are mostly words ("non-contact", "data exploration"). The grader
+accepts listed phrasings and **rejects** phrases that contain the right answer but mean
+the opposite, so "non-contact" is never marked right for "contact" and "not learning" never
+right for "learning". Hindi and Gujarati answer words are in `lib/i18n/glossary.ts`.
 
 The text is original (not copied from NCERT) and written to be **heard**: short
 sentences, numbers spoken in words where it helps, no reliance on diagrams, tables or
