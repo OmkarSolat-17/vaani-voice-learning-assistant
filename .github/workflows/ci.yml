@@ -48,3 +48,5 @@ jobs:
       - run: npx --yes wait-on@8 http://localhost:3000 --timeout 60000
       - run: npm run e2e
       - run: npm run a11y
+      - run: npm run budget
+      - run: npm run lowend
