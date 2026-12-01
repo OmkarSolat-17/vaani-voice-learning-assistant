@@ -1,7 +1,9 @@
 "use client";
 
-// Large, always-visible voice state. Screen-reader users get the same state
-// through announcements (Announcer) and earcons, so this region is not live.
+// Large, always-visible voice state: a glowing orb with sound rings while
+// VaaNi speaks or listens. The orb is decoration (aria-hidden); the state is
+// written in words below it, and screen-reader users also get it through
+// announcements (Announcer) and earcons, so this region is not live.
 export type VoiceState = "listening" | "speaking" | "paused" | "thinking" | "ready";
 
 const LABEL: Record<VoiceState, string> = {
@@ -12,37 +14,28 @@ const LABEL: Record<VoiceState, string> = {
   ready: "Ready",
 };
 
-const DOT: Record<VoiceState, string> = {
-  listening: "bg-bad pulse",
-  speaking: "bg-accent pulse",
-  paused: "bg-warn",
-  thinking: "bg-warn pulse",
-  ready: "bg-ok",
+const HINT: Record<VoiceState, string> = {
+  listening: "Say your answer, or say a command like repeat or hint.",
+  speaking: "Say repeat or simpler at any time.",
+  paused: "Say resume, or press Pause again.",
+  thinking: "Finding the answer in the lesson.",
+  ready: "Speak or type below.",
 };
 
 export function VoiceStatus({ state, transcript }: { state: VoiceState; transcript?: string }) {
   return (
-    <div className="card flex flex-col gap-2" data-testid="voice-status" data-state={state}>
-      <p className="flex items-center gap-3 text-lg font-semibold">
-        <span aria-hidden="true" className="relative inline-flex h-4 w-4">
-          <span className={`inline-block h-4 w-4 rounded-full ${DOT[state]}`} />
-        </span>
-        <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-          {state === "listening" ? (
-            <>
-              <rect x="9" y="3" width="6" height="11" rx="3" />
-              <path d="M5 11a7 7 0 0 0 14 0M12 18v3" />
-            </>
-          ) : (
-            <>
-              <path d="M4 10v4M8 7v10M12 4v16M16 7v10M20 10v4" strokeLinecap="round" />
-            </>
-          )}
-        </svg>
-        <span>{LABEL[state]}</span>
-      </p>
+    <div className="flex flex-col items-center gap-1 py-2 text-center" data-testid="voice-status" data-state={state}>
+      <div className="orb-stage" aria-hidden="true">
+        <span className="orb-ring" />
+        <span className="orb-ring" />
+        <span className="orb-ring" />
+        <span className="orb-ring" />
+        <span className="orb" />
+      </div>
+      <p className="text-2xl font-bold tracking-tight">{LABEL[state]}</p>
+      <p className="text-saffron font-semibold">{HINT[state]}</p>
       {transcript ? (
-        <p className="text-muted">
+        <p className="mt-1 max-w-xl rounded-full border border-line bg-surface-2 px-4 py-1.5 text-muted">
           <span className="font-semibold text-ink">Heard: </span>
           {transcript}
         </p>
