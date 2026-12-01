@@ -1,3 +1,5 @@
+import { sayAloud } from "@/lib/authoring/check";
+import { lintText } from "@/lib/authoring/earLint";
 import { describe, expect, it } from "vitest";
 import { QuestionSchema } from "@/lib/lessons/schema";
 import { getLesson, listLessons } from "@/lib/lessons/loader";
@@ -59,9 +61,16 @@ describe.each(TEMPLATES.map((t) => [t.id, t] as const))("template %s", (_id, t) 
       for (const spoken of [built.prompt, built.explanation, ...built.hints]) expect(spoken).not.toMatch(SYMBOLS);
 
       // numeric answers are exact (never a rounded 0.38 for 0.375)
-      if (built.type === "numeric") expect(Number(built.expected) * 100 % 1, built.prompt).toBeCloseTo(0, 6);
+      if (built.type === "numeric" && !built.expected.includes("/"))
+        expect(Number(built.expected) * 100 % 1, built.prompt).toBeCloseTo(0, 6);
       const right = evaluateAnswer(built, built.expected, lesson.misconceptions);
       expect(right.correct, `${built.prompt} -> ${built.expected}`).toBe(true);
+      // ...and as a student would say it ("minus 3 over 4", "0 point 25")
+      const said = evaluateAnswer(built, sayAloud(built.expected), lesson.misconceptions);
+      expect(said.correct, `${built.prompt} -> "${sayAloud(built.expected)}"`).toBe(true);
+      // the ear-lint finds nothing a voice would misread
+      for (const spoken of [built.prompt, built.explanation, ...built.hints])
+        expect(lintText(spoken, "x").filter((i) => i.severity === "error"), spoken).toEqual([]);
       for (const m of built.misconceptionAnswers) {
         expect(misIds.has(m.misconceptionId)).toBe(true);
         const wrong = evaluateAnswer(built, m.answer, lesson.misconceptions);
@@ -105,7 +114,7 @@ describe("spoken grammar", () => {
     for (const t of TEMPLATES) {
       for (let seed = 1; seed <= 300; seed++) {
         const p = buildQuestion(t, seed).prompt;
-        expect(p, `${t.id} seed ${seed}`).not.toMatch(/(?<![\d.])1 (?!of\b|out\b|to\b|is\b|and\b|part\b|whole\b)[a-z]+s\b/);
+        expect(p, `${t.id} seed ${seed}`).not.toMatch(/(?<![\d.])1 (?!of\b|out\b|to\b|is\b|and\b|part\b|whole\b|equals\b|minus\b|plus\b|times\b)[a-z]+s\b/);
       }
     }
   });

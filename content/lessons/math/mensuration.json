@@ -1,0 +1,516 @@
+{
+  "schemaVersion": 2,
+  "id": "math-mensuration",
+  "subject": "Mathematics",
+  "topic": "Mensuration: Area and Volume",
+  "classLevel": "8-10",
+  "language": "en-IN",
+  "verified": false,
+  "status": "draft",
+  "note": "Authored for the VaaNi prototype. Every answer is checked by the automated lesson check; needs review by a mathematics teacher before classroom use.",
+  "estimatedMinutes": 15,
+  "curriculum": {
+    "board": "NCERT (CBSE)",
+    "source": "NCERT Mathematics Class 8, 'Mensuration' chapter, with perimeter and area from Classes 6 and 7 (the 2008 to 2024 textbooks; newer NCERT books arrange topics differently)",
+    "topics": [
+      "Perimeter and area of rectangles and squares",
+      "Area of triangles and parallelograms",
+      "Area of a trapezium",
+      "Volume and surface area of a cuboid"
+    ],
+    "mappingVerified": false
+  },
+  "objectives": [
+    "Tell perimeter and area apart, and find both for rectangles and squares.",
+    "Find the area of a parallelogram and a triangle.",
+    "Find the area of a trapezium.",
+    "Find the volume and surface area of a cuboid and a cube."
+  ],
+  "prerequisites": [
+    "math-fractions-decimals"
+  ],
+  "concepts": [
+    {
+      "id": "perimeter-area",
+      "title": "Perimeter and area",
+      "description": "Perimeter is the distance around a shape; area is the space inside, in square units."
+    },
+    {
+      "id": "triangle-parallelogram",
+      "title": "Triangles and parallelograms",
+      "description": "A parallelogram's area is base times height; a triangle is half of that.",
+      "buildsOn": [
+        "math-fractions-decimals/fraction-meaning"
+      ]
+    },
+    {
+      "id": "trapezium",
+      "title": "Trapezium",
+      "description": "Area is half of the sum of the parallel sides, times the height between them."
+    },
+    {
+      "id": "cuboid",
+      "title": "Cuboids and cubes",
+      "description": "Volume is length times breadth times height; surface area is the total area of the six faces."
+    }
+  ],
+  "sections": [
+    {
+      "id": "perimeter-area",
+      "conceptId": "perimeter-area",
+      "title": "Perimeter and area",
+      "narration": "A rectangle has four straight sides and four square corners, like a sheet of paper. Run your finger all the way around its edge. That distance is the perimeter. For a rectangle 6 centimetres long and 4 centimetres wide, the perimeter is 6 plus 4 plus 6 plus 4, which is 20 centimetres. Area is the flat space inside. Imagine covering it with square tiles, each 1 centimetre on every side. 6 rows of 4 tiles make 24 square centimetres.",
+      "simpler": "Perimeter is the way around the edge, so add all the sides. Area is the space inside, so multiply length by breadth. Area is in square units.",
+      "examples": [
+        "A square with sides of 5 metres has a perimeter of 20 metres and an area of 25 square metres.",
+        "A fence goes around a field, so it measures perimeter. A carpet covers a floor, so it measures area."
+      ],
+      "workedExample": {
+        "problem": "A rectangular garden is 12 metres long and 5 metres wide. Find its perimeter and its area.",
+        "steps": [
+          "Perimeter: add all four sides. 12 plus 5 plus 12 plus 5 is 34 metres.",
+          "Area: multiply length by breadth. 12 times 5 is 60 square metres."
+        ],
+        "answer": "Perimeter 34 metres, area 60 square metres"
+      }
+    },
+    {
+      "id": "triangle",
+      "conceptId": "triangle-parallelogram",
+      "title": "Triangles and parallelograms",
+      "narration": "A parallelogram is like a rectangle that has been pushed sideways, so its corners are no longer square. Its area is still base times height. The height is the straight up distance from the bottom side to the top side, not the slanting side. Now cut a parallelogram from one corner to the opposite corner. You get two equal triangles. So the area of a triangle is half of base times height.",
+      "simpler": "Parallelogram: base times height. Triangle: half of base times height. The height always goes straight up from the base, at a square corner.",
+      "examples": [
+        "A triangle has a base of 10 centimetres and a height of 6 centimetres. Its area is half of 60, which is 30 square centimetres.",
+        "A parallelogram with a base of 8 metres and a height of 3 metres has an area of 24 square metres."
+      ],
+      "workedExample": {
+        "problem": "A triangular flag has a base of 30 centimetres and a height of 20 centimetres. What is its area?",
+        "steps": [
+          "Base times height is 30 times 20, which is 600.",
+          "A triangle is half of that.",
+          "Half of 600 is 300 square centimetres."
+        ],
+        "answer": "300 square centimetres"
+      }
+    },
+    {
+      "id": "trapezium",
+      "conceptId": "trapezium",
+      "title": "The trapezium",
+      "narration": "A trapezium has four sides, and exactly two of them are parallel. Parallel means they run side by side and never meet, like the two rails of a railway track. Think of a table top that is wider at one end than the other. To find its area, add the two parallel sides, multiply by the height between them, then take half. Take parallel sides of 6 and 10 metres, with a height of 4 metres. 6 plus 10 is 16. 16 times 4 is 64, and half of 64 is 32 square metres.",
+      "simpler": "Add the two parallel sides. Multiply by the height. Then take half.",
+      "examples": [
+        "A trapezium with parallel sides of 5 and 7 centimetres, and a height of 2 centimetres, has an area of 12 square centimetres."
+      ],
+      "workedExample": {
+        "problem": "A field is shaped like a trapezium. Its parallel sides are 20 metres and 30 metres long, and they are 10 metres apart. What is its area?",
+        "steps": [
+          "Add the parallel sides: 20 plus 30 is 50.",
+          "Multiply by the height: 50 times 10 is 500.",
+          "Take half: 250 square metres."
+        ],
+        "answer": "250 square metres"
+      }
+    },
+    {
+      "id": "cuboid",
+      "conceptId": "cuboid",
+      "title": "Cuboids and cubes",
+      "narration": "A cuboid is a box shape, like a brick or a lunch box. It has 6 flat faces, 12 edges and 8 corners. A cube is a cuboid whose edges are all the same length, like a dice. The space inside is the volume. Volume is length times breadth times height, in cubic units. A box 5 centimetres long, 4 wide and 3 high holds 60 cubes of 1 centimetre. The surface area is the total area of all 6 faces. It tells you how much paper you need to wrap the box.",
+      "simpler": "Volume is how much a box holds: multiply length, breadth and height. Surface area is how much paper covers it: add the areas of all 6 faces.",
+      "examples": [
+        "A cube with edges of 2 centimetres has a volume of 8 cubic centimetres.",
+        "The same cube has 6 faces of 4 square centimetres each, so its surface area is 24 square centimetres."
+      ],
+      "workedExample": {
+        "problem": "A box is 10 centimetres long, 5 centimetres wide and 4 centimetres high. Find its surface area.",
+        "steps": [
+          "Top and bottom: 2 faces of 10 times 5, which is 100.",
+          "Front and back: 2 faces of 10 times 4, which is 80.",
+          "The two ends: 2 faces of 5 times 4, which is 40.",
+          "Total: 100 plus 80 plus 40 is 220 square centimetres."
+        ],
+        "answer": "220 square centimetres"
+      }
+    }
+  ],
+  "misconceptions": [
+    {
+      "id": "m-area-perimeter-swap",
+      "conceptId": "perimeter-area",
+      "description": "Mixes up area and perimeter: gives the distance around when asked for the space inside, or the reverse.",
+      "remediation": "Perimeter is the walk around the edge, so you add the sides. Area is the space inside, so you multiply length by breadth. A fence is perimeter. A carpet is area."
+    },
+    {
+      "id": "m-perimeter-two-sides",
+      "conceptId": "perimeter-area",
+      "description": "Adds the length and breadth only once, forgetting the other two sides.",
+      "remediation": "A rectangle has four sides: two long and two short. Add all four, or add the length and breadth and then double it."
+    },
+    {
+      "id": "m-triangle-no-half",
+      "conceptId": "triangle-parallelogram",
+      "description": "Forgets to halve for a triangle, and gives base times height.",
+      "remediation": "A triangle is half of a parallelogram with the same base and height. Multiply base by height, then take half."
+    },
+    {
+      "id": "m-trapezium-no-half",
+      "conceptId": "trapezium",
+      "description": "Forgets the half: adds the parallel sides and multiplies by the height.",
+      "remediation": "Remember to take half at the end. A trapezium is like two equal trapeziums fitted together into a parallelogram, so its area is half of that."
+    },
+    {
+      "id": "m-volume-add",
+      "conceptId": "cuboid",
+      "description": "Adds the length, breadth and height instead of multiplying them.",
+      "remediation": "Volume counts cubes. A box 5 cubes long and 4 cubes wide holds 20 cubes in one layer. 3 layers make 60. So multiply, do not add."
+    },
+    {
+      "id": "m-surface-as-volume",
+      "conceptId": "cuboid",
+      "description": "Gives the volume when asked for the surface area.",
+      "remediation": "Surface area is the outside: add up the areas of the 6 faces. Volume is the inside: multiply length, breadth and height."
+    }
+  ],
+  "faq": [
+    {
+      "id": "area-vs-perimeter",
+      "conceptId": "perimeter-area",
+      "question": "What is the difference between area and perimeter?",
+      "keywords": [
+        "difference",
+        "area",
+        "perimeter",
+        "between"
+      ],
+      "answer": "Perimeter is the distance around the edge, measured in units like metres. Area is the space inside, measured in square units like square metres."
+    },
+    {
+      "id": "why-square",
+      "conceptId": "perimeter-area",
+      "question": "Why is area measured in square units?",
+      "keywords": [
+        "square",
+        "units",
+        "why"
+      ],
+      "answer": "Because we count how many squares of 1 unit on each side fit inside. A floor of 20 square metres holds 20 squares that are 1 metre on each side."
+    },
+    {
+      "id": "what-height",
+      "conceptId": "triangle-parallelogram",
+      "question": "What is the height of a triangle?",
+      "keywords": [
+        "height",
+        "slant",
+        "slanting",
+        "tall"
+      ],
+      "answer": "The height is the straight distance from the top corner down to the base, meeting it at a square corner. It is usually not one of the sides."
+    },
+    {
+      "id": "cube-cuboid",
+      "conceptId": "cuboid",
+      "question": "What is the difference between a cube and a cuboid?",
+      "keywords": [
+        "cube",
+        "cuboid",
+        "difference",
+        "box"
+      ],
+      "answer": "Both are box shapes with 6 faces. In a cube all the edges are the same length, like a dice. In a cuboid they can be different, like a brick."
+    },
+    {
+      "id": "remember-trapezium",
+      "conceptId": "trapezium",
+      "question": "How do I remember the trapezium rule?",
+      "keywords": [
+        "remember",
+        "trapezium",
+        "rule",
+        "formula"
+      ],
+      "answer": "Think of the average width. Add the two parallel sides and halve them to get the average width. Then multiply by the height, like a rectangle."
+    }
+  ],
+  "checks": [
+    {
+      "id": "ms-c-perimeter",
+      "conceptId": "perimeter-area",
+      "prompt": "A rectangle is 8 centimetres long and 3 centimetres wide. What is its perimeter in centimetres?",
+      "expected": "22",
+      "type": "numeric",
+      "hints": [
+        "Add all four sides: 8, 3, 8 and 3."
+      ],
+      "explanation": "8 plus 3 plus 8 plus 3 is 22 centimetres.",
+      "misconceptionAnswers": [
+        {
+          "answer": "24",
+          "misconceptionId": "m-area-perimeter-swap"
+        },
+        {
+          "answer": "11",
+          "misconceptionId": "m-perimeter-two-sides"
+        }
+      ]
+    },
+    {
+      "id": "ms-c-square-area",
+      "conceptId": "perimeter-area",
+      "prompt": "What is the area of a square with sides of 7 metres, in square metres?",
+      "expected": "49",
+      "type": "numeric",
+      "hints": [
+        "Area is side times side."
+      ],
+      "explanation": "7 times 7 is 49 square metres.",
+      "misconceptionAnswers": [
+        {
+          "answer": "28",
+          "misconceptionId": "m-area-perimeter-swap"
+        }
+      ]
+    },
+    {
+      "id": "ms-c-triangle",
+      "conceptId": "triangle-parallelogram",
+      "prompt": "A triangle has a base of 12 centimetres and a height of 5 centimetres. What is its area in square centimetres?",
+      "expected": "30",
+      "type": "numeric",
+      "hints": [
+        "Base times height is 60.",
+        "A triangle is half of that."
+      ],
+      "explanation": "12 times 5 is 60, and half of 60 is 30 square centimetres.",
+      "misconceptionAnswers": [
+        {
+          "answer": "60",
+          "misconceptionId": "m-triangle-no-half"
+        }
+      ]
+    },
+    {
+      "id": "ms-c-parallelogram",
+      "conceptId": "triangle-parallelogram",
+      "prompt": "A parallelogram has a base of 9 metres and a height of 4 metres. What is its area in square metres?",
+      "expected": "36",
+      "type": "numeric",
+      "hints": [
+        "Area of a parallelogram is base times height."
+      ],
+      "explanation": "9 times 4 is 36 square metres.",
+      "misconceptionAnswers": []
+    },
+    {
+      "id": "ms-c-trapezium",
+      "conceptId": "trapezium",
+      "prompt": "A trapezium has parallel sides of 4 and 6 centimetres, and a height of 5 centimetres. What is its area in square centimetres?",
+      "expected": "25",
+      "type": "numeric",
+      "hints": [
+        "Add the parallel sides: 4 plus 6 is 10.",
+        "Multiply by 5, then take half."
+      ],
+      "explanation": "4 plus 6 is 10. 10 times 5 is 50, and half of 50 is 25 square centimetres.",
+      "misconceptionAnswers": [
+        {
+          "answer": "50",
+          "misconceptionId": "m-trapezium-no-half"
+        }
+      ]
+    },
+    {
+      "id": "ms-c-parallel",
+      "conceptId": "trapezium",
+      "prompt": "How many pairs of parallel sides does a trapezium have?",
+      "expected": "1",
+      "type": "numeric",
+      "hints": [
+        "Think of the table top that is wider at one end."
+      ],
+      "explanation": "A trapezium has exactly 1 pair of parallel sides.",
+      "misconceptionAnswers": []
+    },
+    {
+      "id": "ms-c-volume",
+      "conceptId": "cuboid",
+      "prompt": "A box is 6 centimetres long, 5 centimetres wide and 2 centimetres high. What is its volume in cubic centimetres?",
+      "expected": "60",
+      "type": "numeric",
+      "hints": [
+        "Multiply length, breadth and height."
+      ],
+      "explanation": "6 times 5 is 30, and 30 times 2 is 60 cubic centimetres.",
+      "misconceptionAnswers": [
+        {
+          "answer": "13",
+          "misconceptionId": "m-volume-add"
+        }
+      ]
+    },
+    {
+      "id": "ms-c-cube",
+      "conceptId": "cuboid",
+      "prompt": "A cube has edges of 3 centimetres. What is its volume in cubic centimetres?",
+      "expected": "27",
+      "type": "numeric",
+      "hints": [
+        "Multiply 3 times 3 times 3."
+      ],
+      "explanation": "3 times 3 is 9, and 9 times 3 is 27 cubic centimetres.",
+      "misconceptionAnswers": [
+        {
+          "answer": "9",
+          "misconceptionId": "m-volume-add"
+        }
+      ]
+    }
+  ],
+  "practice": [
+    {
+      "id": "ms-p-park",
+      "conceptId": "perimeter-area",
+      "prompt": "A square park has sides of 50 metres. How many metres is it all the way around?",
+      "expected": "200",
+      "type": "numeric",
+      "hints": [
+        "A square has 4 equal sides."
+      ],
+      "explanation": "4 times 50 is 200 metres.",
+      "misconceptionAnswers": [
+        {
+          "answer": "2500",
+          "misconceptionId": "m-area-perimeter-swap"
+        }
+      ]
+    },
+    {
+      "id": "ms-p-triangle",
+      "conceptId": "triangle-parallelogram",
+      "prompt": "A triangle has a base of 8 metres and a height of 7 metres. What is its area in square metres?",
+      "expected": "28",
+      "type": "numeric",
+      "hints": [
+        "Multiply base by height, then take half."
+      ],
+      "explanation": "8 times 7 is 56, and half of 56 is 28 square metres.",
+      "misconceptionAnswers": [
+        {
+          "answer": "56",
+          "misconceptionId": "m-triangle-no-half"
+        }
+      ]
+    },
+    {
+      "id": "ms-p-surface",
+      "conceptId": "cuboid",
+      "prompt": "A cuboid is 4 centimetres long, 3 centimetres wide and 2 centimetres high. What is its surface area in square centimetres?",
+      "expected": "52",
+      "type": "numeric",
+      "hints": [
+        "Find the area of the top, the front and one end.",
+        "Each face has a matching opposite face, so double the total."
+      ],
+      "explanation": "The top is 12, the front is 8 and the end is 6. That makes 26, and doubling gives 52 square centimetres.",
+      "misconceptionAnswers": [
+        {
+          "answer": "24",
+          "misconceptionId": "m-surface-as-volume"
+        }
+      ]
+    }
+  ],
+  "quiz": [
+    {
+      "id": "ms-q1",
+      "conceptId": "perimeter-area",
+      "prompt": "A room is 5 metres long and 4 metres wide. How many square metres of carpet cover the floor?",
+      "expected": "20",
+      "type": "numeric",
+      "hints": [
+        "Carpet covers the space inside, so find the area."
+      ],
+      "explanation": "5 times 4 is 20 square metres.",
+      "misconceptionAnswers": [
+        {
+          "answer": "18",
+          "misconceptionId": "m-area-perimeter-swap"
+        }
+      ]
+    },
+    {
+      "id": "ms-q2",
+      "conceptId": "perimeter-area",
+      "prompt": "A rectangular field is 10 metres long and 6 metres wide. How many metres of fence go all the way around it?",
+      "expected": "32",
+      "type": "numeric",
+      "hints": [
+        "A fence goes around the edge: add all four sides."
+      ],
+      "explanation": "10 plus 6 plus 10 plus 6 is 32 metres.",
+      "misconceptionAnswers": [
+        {
+          "answer": "60",
+          "misconceptionId": "m-area-perimeter-swap"
+        },
+        {
+          "answer": "16",
+          "misconceptionId": "m-perimeter-two-sides"
+        }
+      ]
+    },
+    {
+      "id": "ms-q3",
+      "conceptId": "triangle-parallelogram",
+      "prompt": "A triangle has a base of 14 centimetres and a height of 10 centimetres. What is its area in square centimetres?",
+      "expected": "70",
+      "type": "numeric",
+      "hints": [
+        "Multiply base by height, then take half."
+      ],
+      "explanation": "14 times 10 is 140, and half of 140 is 70 square centimetres.",
+      "misconceptionAnswers": [
+        {
+          "answer": "140",
+          "misconceptionId": "m-triangle-no-half"
+        }
+      ]
+    },
+    {
+      "id": "ms-q4",
+      "conceptId": "trapezium",
+      "prompt": "A trapezium has parallel sides of 8 and 12 metres, and a height of 6 metres. What is its area in square metres?",
+      "expected": "60",
+      "type": "numeric",
+      "hints": [
+        "Add the parallel sides, multiply by the height, then take half."
+      ],
+      "explanation": "8 plus 12 is 20. 20 times 6 is 120, and half of 120 is 60 square metres.",
+      "misconceptionAnswers": [
+        {
+          "answer": "120",
+          "misconceptionId": "m-trapezium-no-half"
+        }
+      ]
+    },
+    {
+      "id": "ms-q5",
+      "conceptId": "cuboid",
+      "prompt": "A water tank is 2 metres long, 2 metres wide and 1 metre high. How many cubic metres of water can it hold?",
+      "expected": "4",
+      "type": "numeric",
+      "hints": [
+        "Multiply length, breadth and height."
+      ],
+      "explanation": "2 times 2 times 1 is 4 cubic metres.",
+      "misconceptionAnswers": [
+        {
+          "answer": "5",
+          "misconceptionId": "m-volume-add"
+        }
+      ]
+    }
+  ]
+}

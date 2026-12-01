@@ -4,6 +4,9 @@ import fractionsDecimals from "@/content/lessons/math/fractions-decimals.json";
 import percentages from "@/content/lessons/math/percentages.json";
 import profitLossDiscount from "@/content/lessons/math/profit-loss-discount.json";
 import ratioProportion from "@/content/lessons/math/ratio-proportion.json";
+import rationalNumbers from "@/content/lessons/math/rational-numbers.json";
+import linearEquations from "@/content/lessons/math/linear-equations.json";
+import mensuration from "@/content/lessons/math/mensuration.json";
 
 // Registry of available lessons. Every lesson is validated against the schema
 // when this module loads — during `next build` that means a malformed lesson
@@ -14,6 +17,9 @@ const sources: [file: string, raw: unknown][] = [
   ["content/lessons/math/percentages.json", percentages],
   ["content/lessons/math/ratio-proportion.json", ratioProportion],
   ["content/lessons/math/profit-loss-discount.json", profitLossDiscount],
+  ["content/lessons/math/rational-numbers.json", rationalNumbers],
+  ["content/lessons/math/linear-equations.json", linearEquations],
+  ["content/lessons/math/mensuration.json", mensuration],
 ];
 
 const byId: Record<string, Lesson> = {};

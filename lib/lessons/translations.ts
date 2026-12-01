@@ -5,6 +5,9 @@ import hiFractions from "@/content/lessons/math/hi/fractions-decimals.json";
 import hiPercentages from "@/content/lessons/math/hi/percentages.json";
 import hiProfit from "@/content/lessons/math/hi/profit-loss-discount.json";
 import hiRatio from "@/content/lessons/math/hi/ratio-proportion.json";
+import hiRational from "@/content/lessons/math/hi/rational-numbers.json";
+import hiEquations from "@/content/lessons/math/hi/linear-equations.json";
+import hiMensuration from "@/content/lessons/math/hi/mensuration.json";
 
 // Explanations in Indian languages, keyed by lesson. Validated when this
 // module loads, so a missing section or a changed number fails the build.
@@ -16,6 +19,9 @@ const sources: [string, unknown][] = [
   ["content/lessons/math/hi/percentages.json", hiPercentages],
   ["content/lessons/math/hi/ratio-proportion.json", hiRatio],
   ["content/lessons/math/hi/profit-loss-discount.json", hiProfit],
+  ["content/lessons/math/hi/rational-numbers.json", hiRational],
+  ["content/lessons/math/hi/linear-equations.json", hiEquations],
+  ["content/lessons/math/hi/mensuration.json", hiMensuration],
 ];
 
 const all: LessonTranslation[] = sources.map(([file, raw]) => {

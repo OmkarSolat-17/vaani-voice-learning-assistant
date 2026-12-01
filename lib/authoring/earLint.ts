@@ -71,7 +71,7 @@ const RULES: Rule[] = [
   { rule: "sight-word", severity: "warning", re: /\b(look at|as shown|shown (?:below|above)|see the|(?:in|on) the (?:figure|diagram|picture|graph|table)|(?:figure|table|diagram) (?:below|above)|highlighted|in (?:red|blue|green|bold))\b/i, message: "A blind student cannot see it: describe it in words instead." },
   { rule: "parentheses", severity: "warning", re: /\(/, message: "Brackets are not heard: make it a separate short sentence." },
   { rule: "abbreviation", severity: "warning", re: /\b(e\.g\.|i\.e\.|etc\.|approx\.|fig\.)/i, message: 'Write it out: "for example", "that is", "and so on".' },
-  { rule: "one-plural", severity: "warning", re: /\b1 (?!is\b|was\b|has\b|and\b|or\b|of\b|to\b|over\b|out\b|more\b|less\b|whole\b|in\b|percent\b)[a-z]+s\b/i, message: 'Check the grammar: "1 mango", not "1 mangoes".' },
+  { rule: "one-plural", severity: "warning", re: /\b1 (?!is\b|was\b|has\b|and\b|or\b|of\b|to\b|over\b|out\b|more\b|less\b|whole\b|in\b|percent\b|equals\b|minus\b|plus\b|times\b|is\b)[a-z]+s\b/i, message: 'Check the grammar: "1 mango", not "1 mangoes".' },
 ];
 
 export const MAX_SENTENCE_WORDS = 25;

@@ -9,7 +9,7 @@ const catalog = listLessons().map((l) => ({ id: l.id, topic: l.topic }));
 describe("orientationText", () => {
   it("says the lesson number, the section and what to do", () => {
     const t = orientationText({ kind: "section", index: 0 }, lesson, catalog);
-    expect(t).toMatch(/^Understanding Percentages, lesson 2 of 4\. Section 1 of 4: What is a percentage\?/);
+    expect(t).toMatch(/^Understanding Percentages, lesson 2 of 7\. Section 1 of 4: What is a percentage\?/);
     expect(t).toMatch(/Say next/);
   });
 

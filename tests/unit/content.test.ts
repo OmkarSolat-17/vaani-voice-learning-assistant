@@ -6,13 +6,22 @@ import type { Lesson } from "@/lib/lessons/types";
 describe("lesson registry", () => {
   const lessons = listLessons();
 
-  it("ships the four mathematics lessons", () => {
+  it("ships the seven mathematics lessons", () => {
     expect(lessons.map((l) => l.id).sort()).toEqual([
       "math-fractions-decimals",
+      "math-linear-equations",
+      "math-mensuration",
       "math-percentages",
       "math-profit-loss-discount",
       "math-ratio-proportion",
+      "math-rational-numbers",
     ]);
+  });
+
+  it("orders the learning path: fractions first, equations after rational numbers", () => {
+    const ids = lessons.map((l) => l.id);
+    expect(ids[0]).toBe("math-fractions-decimals");
+    expect(ids.indexOf("math-rational-numbers")).toBeLessThan(ids.indexOf("math-linear-equations"));
   });
 
   it("orders lessons so prerequisites come first", () => {

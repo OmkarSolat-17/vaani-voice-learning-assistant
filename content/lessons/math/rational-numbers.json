@@ -1,0 +1,513 @@
+{
+  "schemaVersion": 2,
+  "id": "math-rational-numbers",
+  "subject": "Mathematics",
+  "topic": "Rational Numbers",
+  "classLevel": "8-10",
+  "language": "en-IN",
+  "verified": false,
+  "status": "draft",
+  "note": "Authored for the VaaNi prototype. Every answer is checked by the automated lesson check; needs review by a mathematics teacher before classroom use.",
+  "estimatedMinutes": 15,
+  "curriculum": {
+    "board": "NCERT (CBSE)",
+    "source": "NCERT Mathematics Class 8, 'Rational Numbers' chapter (the 2008 to 2024 textbook; newer NCERT books arrange topics differently)",
+    "topics": [
+      "Rational numbers as p over q",
+      "Rational numbers on the number line",
+      "Adding and subtracting rational numbers",
+      "Multiplying and dividing rational numbers"
+    ],
+    "mappingVerified": false
+  },
+  "objectives": [
+    "Explain what a rational number is, and why the bottom number cannot be zero.",
+    "Compare negative numbers and fractions.",
+    "Add and subtract rational numbers with different bottom numbers.",
+    "Multiply and divide rational numbers using the sign rule."
+  ],
+  "prerequisites": [
+    "math-fractions-decimals"
+  ],
+  "concepts": [
+    {
+      "id": "rational-meaning",
+      "title": "What a rational number is",
+      "description": "A number that can be written as one integer over another, where the bottom number is not zero.",
+      "buildsOn": [
+        "math-fractions-decimals/fraction-meaning"
+      ]
+    },
+    {
+      "id": "number-line",
+      "title": "Comparing on the number line",
+      "description": "Numbers further to the right are bigger; among negatives, the one closer to zero is bigger.",
+      "buildsOn": [
+        "math-fractions-decimals/comparing"
+      ]
+    },
+    {
+      "id": "add-subtract",
+      "title": "Adding and subtracting",
+      "description": "Make the bottom numbers the same, then add or subtract the top numbers.",
+      "buildsOn": [
+        "math-fractions-decimals/equivalent"
+      ]
+    },
+    {
+      "id": "multiply-divide",
+      "title": "Multiplying and dividing",
+      "description": "Multiply tops and bottoms; same signs give a positive answer; to divide, multiply by the reciprocal."
+    }
+  ],
+  "sections": [
+    {
+      "id": "meaning",
+      "conceptId": "rational-meaning",
+      "title": "What is a rational number?",
+      "narration": "A rational number is any number we can write as one whole number over another, as long as the bottom number is not zero. 3 over 4 is rational. So is minus 2 over 5. Every integer is rational too, because 7 is the same as 7 over 1. Even 0 is rational, because 0 over 5 is 0. The bottom number can never be zero, because nothing can be shared into zero equal parts.",
+      "simpler": "A rational number is a fraction made of whole numbers. It can be positive or negative. The bottom number is never zero.",
+      "examples": [
+        "Minus 3 over 4 means three quarters below zero.",
+        "The integer minus 6 is the rational number minus 6 over 1."
+      ]
+    },
+    {
+      "id": "number-line",
+      "conceptId": "number-line",
+      "title": "Comparing on the number line",
+      "narration": "Imagine a number line as a long straight road. Zero is in the middle. Positive numbers go to the right, and negative numbers go to the left. The further right a number is, the bigger it is. So minus 2 is bigger than minus 5, because minus 2 is closer to zero. Temperature works the same way: minus 2 degrees is warmer than minus 5 degrees. Any positive number is bigger than any negative number.",
+      "simpler": "On the number line, right means bigger. Minus 2 is to the right of minus 5, so minus 2 is bigger.",
+      "examples": [
+        "Minus 1 over 2 is bigger than minus 3 over 4. Owing half a rupee is better than owing three quarters of a rupee.",
+        "Minus 10 is smaller than 1."
+      ],
+      "workedExample": {
+        "problem": "Which is bigger, minus 2 over 3 or minus 3 over 4?",
+        "steps": [
+          "Make the bottom numbers the same. Both 3 and 4 go into 12.",
+          "Minus 2 over 3 is minus 8 over 12. Minus 3 over 4 is minus 9 over 12.",
+          "Minus 8 is closer to zero than minus 9, so minus 2 over 3 is bigger."
+        ],
+        "answer": "Minus 2 over 3"
+      }
+    },
+    {
+      "id": "add-subtract",
+      "conceptId": "add-subtract",
+      "title": "Adding and subtracting",
+      "narration": "To add rational numbers, first make the bottom numbers the same. Then add the top numbers and keep the bottom number. Take 1 over 2 plus 1 over 3. Change both into sixths: 3 over 6 plus 2 over 6 is 5 over 6. Never add the bottom numbers. With negatives, think of money. Minus 3 over 4 plus 1 over 4 means you owed three quarters and paid back one quarter. You still owe one half, so the answer is minus 1 over 2.",
+      "simpler": "Make the bottom numbers match, then add the top numbers. The bottom number stays the same.",
+      "examples": [
+        "1 over 4 plus 2 over 4 is 3 over 4.",
+        "1 over 2 minus 1 over 4 is 2 over 4 minus 1 over 4, which is 1 over 4."
+      ],
+      "workedExample": {
+        "problem": "What is 2 over 3 minus 3 over 4?",
+        "steps": [
+          "Make the bottom numbers the same. The smallest common bottom number is 12.",
+          "2 over 3 is 8 over 12, and 3 over 4 is 9 over 12.",
+          "8 over 12 minus 9 over 12 is minus 1 over 12."
+        ],
+        "answer": "Minus 1 over 12"
+      }
+    },
+    {
+      "id": "multiply-divide",
+      "conceptId": "multiply-divide",
+      "title": "Multiplying and dividing",
+      "narration": "To multiply rational numbers, multiply the tops and multiply the bottoms. 2 over 3 times 4 over 5 is 8 over 15. Then use the sign rule. If the two signs are the same, the answer is positive. If the signs are different, the answer is negative. So minus 2 times minus 3 is plus 6. To divide, turn the second number upside down and multiply. The upside down number is called the reciprocal.",
+      "simpler": "Multiply top by top and bottom by bottom. Same signs give a positive answer. Different signs give a negative answer. To divide, flip the second number and multiply.",
+      "examples": [
+        "Minus 3 times 4 is minus 12, because the signs are different.",
+        "How many quarters are in a half? 1 over 2 divided by 1 over 4 is 1 over 2 times 4, which is 2."
+      ],
+      "workedExample": {
+        "problem": "What is minus 3 over 5 divided by 3 over 10?",
+        "steps": [
+          "Flip the second number: 3 over 10 becomes 10 over 3.",
+          "Multiply: minus 3 over 5 times 10 over 3 is minus 30 over 15.",
+          "Minus 30 over 15 is minus 2."
+        ],
+        "answer": "Minus 2"
+      }
+    }
+  ],
+  "misconceptions": [
+    {
+      "id": "m-sign-dropped",
+      "conceptId": "rational-meaning",
+      "description": "Leaves out the minus sign in the answer.",
+      "remediation": "Keep the sign. 20 over 4 is 5, so minus 20 over 4 is minus 5. The minus stays with the number."
+    },
+    {
+      "id": "m-zero-denominator",
+      "conceptId": "rational-meaning",
+      "description": "Thinks a number over zero is a rational number, or is zero.",
+      "remediation": "The bottom number can never be zero. 5 over 0 would mean sharing 5 into zero equal parts, and that has no answer. So 5 over 0 is not a rational number."
+    },
+    {
+      "id": "m-negative-bigger",
+      "conceptId": "number-line",
+      "description": "Thinks minus 5 is bigger than minus 2, because 5 is bigger than 2.",
+      "remediation": "For negative numbers, the one closer to zero is bigger. Owing 2 rupees is better than owing 5 rupees, so minus 2 is bigger than minus 5."
+    },
+    {
+      "id": "m-add-denominators",
+      "conceptId": "add-subtract",
+      "description": "Adds the bottom numbers as well as the top numbers: 1 over 2 plus 1 over 3 becomes 2 over 5.",
+      "remediation": "Never add the bottom numbers. The bottom number tells the size of the pieces. First make the pieces the same size, then add how many pieces you have."
+    },
+    {
+      "id": "m-sign-rule",
+      "conceptId": "multiply-divide",
+      "description": "Thinks minus times minus is minus.",
+      "remediation": "When the two signs are the same, the answer is positive. Minus 2 times minus 3 is plus 6. Only different signs give a negative answer."
+    },
+    {
+      "id": "m-divide-no-flip",
+      "conceptId": "multiply-divide",
+      "description": "Divides by multiplying straight across, without flipping the second number.",
+      "remediation": "To divide by a fraction, flip the second number, then multiply. Dividing by 1 over 4 asks how many quarters fit in, so the answer gets bigger, not smaller."
+    }
+  ],
+  "faq": [
+    {
+      "id": "fraction-rational",
+      "conceptId": "rational-meaning",
+      "question": "Is every fraction a rational number?",
+      "keywords": [
+        "every",
+        "fraction",
+        "same",
+        "rational"
+      ],
+      "answer": "Yes. Every fraction made of whole numbers is rational. Rational numbers also include negative fractions and all the integers, like minus 4, which is minus 4 over 1."
+    },
+    {
+      "id": "why-not-zero",
+      "conceptId": "rational-meaning",
+      "question": "Why can't the bottom number be zero?",
+      "keywords": [
+        "zero",
+        "bottom",
+        "denominator",
+        "why"
+      ],
+      "answer": "The bottom number says how many equal parts we share into. You cannot share something into zero parts, so a number over zero has no meaning."
+    },
+    {
+      "id": "decimal-rational",
+      "conceptId": "rational-meaning",
+      "question": "Is a decimal like 0.75 a rational number?",
+      "keywords": [
+        "decimal",
+        "point"
+      ],
+      "answer": "Yes. 0.75 is 75 over 100, which is 3 over 4. Every decimal that stops is a rational number."
+    },
+    {
+      "id": "why-bigger",
+      "conceptId": "number-line",
+      "question": "Why is minus 2 bigger than minus 5?",
+      "keywords": [
+        "bigger",
+        "smaller",
+        "negative",
+        "minus",
+        "compare"
+      ],
+      "answer": "Because minus 2 is closer to zero, so it is further to the right on the number line. If you owe 2 rupees, you are better off than if you owe 5 rupees."
+    },
+    {
+      "id": "why-flip",
+      "conceptId": "multiply-divide",
+      "question": "Why do we flip the second number when we divide?",
+      "keywords": [
+        "flip",
+        "divide",
+        "reciprocal",
+        "upside"
+      ],
+      "answer": "Dividing by 1 over 4 asks how many quarters fit in. There are 4 quarters in every whole, so it is the same as multiplying by 4. Flipping turns the division into a multiplication that gives the same answer."
+    }
+  ],
+  "checks": [
+    {
+      "id": "rn-c-integer",
+      "conceptId": "rational-meaning",
+      "prompt": "Which integer is the same as minus 20 over 4?",
+      "expected": "-5",
+      "type": "numeric",
+      "hints": [
+        "First work out 20 divided by 4.",
+        "Then keep the minus sign."
+      ],
+      "explanation": "20 divided by 4 is 5, and the minus stays, so the answer is minus 5.",
+      "misconceptionAnswers": [
+        {
+          "answer": "5",
+          "misconceptionId": "m-sign-dropped"
+        }
+      ]
+    },
+    {
+      "id": "rn-c-zero",
+      "conceptId": "rational-meaning",
+      "prompt": "Is 5 over 0 a rational number? Say yes or no.",
+      "expected": "no",
+      "type": "short-answer",
+      "hints": [
+        "Can you share 5 sweets into zero equal groups?"
+      ],
+      "explanation": "No. The bottom number of a rational number can never be zero.",
+      "misconceptionAnswers": [
+        {
+          "answer": "yes",
+          "misconceptionId": "m-zero-denominator"
+        }
+      ]
+    },
+    {
+      "id": "rn-c-compare",
+      "conceptId": "number-line",
+      "prompt": "Which is bigger, minus 2 or minus 5?",
+      "expected": "-2",
+      "type": "short-answer",
+      "hints": [
+        "Which one is closer to zero?"
+      ],
+      "explanation": "Minus 2 is closer to zero, so minus 2 is bigger.",
+      "misconceptionAnswers": [
+        {
+          "answer": "-5",
+          "misconceptionId": "m-negative-bigger"
+        }
+      ]
+    },
+    {
+      "id": "rn-c-compare-frac",
+      "conceptId": "number-line",
+      "prompt": "Which is bigger, minus 1 over 2 or minus 3 over 4?",
+      "expected": "-1/2",
+      "type": "short-answer",
+      "hints": [
+        "Would you rather owe half a rupee or three quarters of a rupee?"
+      ],
+      "explanation": "Minus 1 over 2 is closer to zero, so it is bigger.",
+      "misconceptionAnswers": [
+        {
+          "answer": "-3/4",
+          "misconceptionId": "m-negative-bigger"
+        }
+      ]
+    },
+    {
+      "id": "rn-c-add-like",
+      "conceptId": "add-subtract",
+      "prompt": "What is 1 over 4 plus 2 over 4?",
+      "expected": "3/4",
+      "type": "numeric",
+      "hints": [
+        "The bottom numbers are already the same. Add the top numbers."
+      ],
+      "explanation": "1 quarter plus 2 quarters is 3 quarters: 3 over 4.",
+      "misconceptionAnswers": [
+        {
+          "answer": "3/8",
+          "misconceptionId": "m-add-denominators"
+        }
+      ]
+    },
+    {
+      "id": "rn-c-add-unlike",
+      "conceptId": "add-subtract",
+      "prompt": "What is 1 over 2 plus 1 over 3?",
+      "expected": "5/6",
+      "type": "numeric",
+      "hints": [
+        "Change both into sixths first.",
+        "1 over 2 is 3 over 6, and 1 over 3 is 2 over 6."
+      ],
+      "explanation": "3 over 6 plus 2 over 6 is 5 over 6.",
+      "misconceptionAnswers": [
+        {
+          "answer": "2/5",
+          "misconceptionId": "m-add-denominators"
+        }
+      ]
+    },
+    {
+      "id": "rn-c-signs",
+      "conceptId": "multiply-divide",
+      "prompt": "What is minus 4 times minus 3?",
+      "expected": "12",
+      "type": "numeric",
+      "hints": [
+        "Are the two signs the same or different?"
+      ],
+      "explanation": "The signs are the same, so the answer is positive: 12.",
+      "misconceptionAnswers": [
+        {
+          "answer": "-12",
+          "misconceptionId": "m-sign-rule"
+        }
+      ]
+    },
+    {
+      "id": "rn-c-divide",
+      "conceptId": "multiply-divide",
+      "prompt": "What is 1 over 2 divided by 1 over 4?",
+      "expected": "2",
+      "type": "numeric",
+      "hints": [
+        "Flip 1 over 4 to make 4, then multiply."
+      ],
+      "explanation": "1 over 2 times 4 is 2. There are 2 quarters in a half.",
+      "misconceptionAnswers": [
+        {
+          "answer": "1/8",
+          "misconceptionId": "m-divide-no-flip"
+        }
+      ]
+    }
+  ],
+  "practice": [
+    {
+      "id": "rn-p-multiply",
+      "conceptId": "multiply-divide",
+      "prompt": "What is 2 over 3 times 3 over 5?",
+      "expected": "2/5",
+      "type": "numeric",
+      "hints": [
+        "Multiply the tops, then multiply the bottoms."
+      ],
+      "explanation": "2 times 3 is 6, and 3 times 5 is 15. 6 over 15 simplifies to 2 over 5.",
+      "misconceptionAnswers": []
+    },
+    {
+      "id": "rn-p-smaller",
+      "conceptId": "number-line",
+      "prompt": "Which is smaller, minus 7 or minus 3?",
+      "expected": "-7",
+      "type": "short-answer",
+      "hints": [
+        "Which one is further from zero?"
+      ],
+      "explanation": "Minus 7 is further left on the number line, so it is smaller.",
+      "misconceptionAnswers": [
+        {
+          "answer": "-3",
+          "misconceptionId": "m-negative-bigger"
+        }
+      ]
+    },
+    {
+      "id": "rn-p-subtract",
+      "conceptId": "add-subtract",
+      "prompt": "What is 3 over 4 minus 1 over 4?",
+      "expected": "1/2",
+      "type": "numeric",
+      "hints": [
+        "The bottom numbers are the same. Subtract the top numbers."
+      ],
+      "explanation": "3 quarters minus 1 quarter is 2 quarters, which is one half.",
+      "misconceptionAnswers": [
+        {
+          "answer": "2/0",
+          "misconceptionId": "m-add-denominators"
+        }
+      ]
+    }
+  ],
+  "quiz": [
+    {
+      "id": "rn-q1",
+      "conceptId": "rational-meaning",
+      "prompt": "Which integer is the same as minus 18 over 3?",
+      "expected": "-6",
+      "type": "numeric",
+      "hints": [
+        "Work out 18 divided by 3, and keep the sign."
+      ],
+      "explanation": "18 divided by 3 is 6, so minus 18 over 3 is minus 6.",
+      "misconceptionAnswers": [
+        {
+          "answer": "6",
+          "misconceptionId": "m-sign-dropped"
+        }
+      ]
+    },
+    {
+      "id": "rn-q2",
+      "conceptId": "number-line",
+      "prompt": "Which is bigger, minus 9 or minus 4?",
+      "expected": "-4",
+      "type": "short-answer",
+      "hints": [
+        "Which is closer to zero?"
+      ],
+      "explanation": "Minus 4 is closer to zero, so minus 4 is bigger.",
+      "misconceptionAnswers": [
+        {
+          "answer": "-9",
+          "misconceptionId": "m-negative-bigger"
+        }
+      ]
+    },
+    {
+      "id": "rn-q3",
+      "conceptId": "add-subtract",
+      "prompt": "What is 2 over 5 plus 1 over 10?",
+      "expected": "1/2",
+      "type": "numeric",
+      "hints": [
+        "Change 2 over 5 into tenths.",
+        "2 over 5 is 4 over 10."
+      ],
+      "explanation": "4 over 10 plus 1 over 10 is 5 over 10, which is one half.",
+      "misconceptionAnswers": [
+        {
+          "answer": "3/15",
+          "misconceptionId": "m-add-denominators"
+        }
+      ]
+    },
+    {
+      "id": "rn-q4",
+      "conceptId": "multiply-divide",
+      "prompt": "What is minus 2 over 3 times minus 9?",
+      "expected": "6",
+      "type": "numeric",
+      "hints": [
+        "Are the signs the same?",
+        "2 over 3 of 9 is 6."
+      ],
+      "explanation": "The signs are the same, so the answer is positive. 2 over 3 of 9 is 6.",
+      "misconceptionAnswers": [
+        {
+          "answer": "-6",
+          "misconceptionId": "m-sign-rule"
+        }
+      ]
+    },
+    {
+      "id": "rn-q5",
+      "conceptId": "multiply-divide",
+      "prompt": "What is 3 over 4 divided by 3 over 8?",
+      "expected": "2",
+      "type": "numeric",
+      "hints": [
+        "Flip 3 over 8 to make 8 over 3.",
+        "Then multiply 3 over 4 by 8 over 3."
+      ],
+      "explanation": "3 over 4 times 8 over 3 is 24 over 12, which is 2.",
+      "misconceptionAnswers": [
+        {
+          "answer": "9/32",
+          "misconceptionId": "m-divide-no-flip"
+        }
+      ]
+    }
+  ]
+}

@@ -70,6 +70,28 @@ const PERCENT = "math-percentages";
 const RATIO = "math-ratio-proportion";
 const PROFIT = "math-profit-loss-discount";
 
+const RATIONAL = "math-rational-numbers";
+const EQUATIONS = "math-linear-equations";
+const MENSURATION = "math-mensuration";
+
+/** Spoken signed number: -3 -> "minus 3". */
+const say = (n: number) => (n < 0 ? `minus ${-n}` : `${n}`);
+/** Simplest-form fraction with the sign on top: (6, -8) -> "-3/4"; (4, 2) -> "2". */
+export function frac(n: number, d: number): string {
+  const g = gcd(n, d) || 1;
+  let [a, b] = [n / g, d / g];
+  if (b < 0) [a, b] = [-a, -b];
+  return b === 1 ? `${a}` : `${a}/${b}`;
+}
+/** Spoken fraction: "-3/4" -> "minus 3 over 4". */
+const sayFrac = (f: string) => f.replace(/^-/, "minus ").replace("/", " over ");
+const nonZero = (r: Rng, min: number, max: number) => {
+  for (;;) {
+    const v = r.int(min, max);
+    if (v !== 0) return v;
+  }
+};
+
 const coprimePair = (r: Rng, max: number): [number, number] => {
   for (;;) {
     const a = r.int(1, max - 1);
@@ -511,11 +533,373 @@ export const TEMPLATES: Template[] = [
       };
     },
   },
+
+  // Rational numbers
+  {
+    id: "rn-integer",
+    lessonId: RATIONAL,
+    conceptId: "rational-meaning",
+    make(r) {
+      const v = nonZero(r, -12, 12);
+      const d = r.int(2, 9);
+      return {
+        prompt: `Which integer is the same as ${say(v * d)} over ${d}?`,
+        expected: v,
+        type: "numeric",
+        signed: true,
+        hints: [`Work out ${Math.abs(v * d)} divided by ${d}.`, `Then keep the sign.`],
+        explanation: `${Math.abs(v * d)} divided by ${d} is ${Math.abs(v)}, so the answer is ${say(v)}.`,
+        mis: [[-v, "m-sign-dropped"]],
+      };
+    },
+  },
+  {
+    id: "rn-compare",
+    lessonId: RATIONAL,
+    conceptId: "number-line",
+    make(r) {
+      const a = r.int(1, 15);
+      let b = r.int(1, 15);
+      if (b === a) b = a + r.int(1, 5);
+      const ask = r.next() < 0.5 ? "bigger" : "smaller";
+      const right = ask === "bigger" ? -Math.min(a, b) : -Math.max(a, b);
+      const wrong = ask === "bigger" ? -Math.max(a, b) : -Math.min(a, b);
+      return {
+        prompt: `Which is ${ask}, minus ${a} or minus ${b}?`,
+        expected: String(right),
+        type: "short-answer",
+        signed: true,
+        hints: [ask === "bigger" ? "Which one is closer to zero?" : "Which one is further from zero?"],
+        explanation: `Minus ${-right} is ${ask === "bigger" ? "closer to" : "further from"} zero, so minus ${-right} is ${ask}.`,
+        mis: [[String(wrong), "m-negative-bigger"]],
+      };
+    },
+  },
+  {
+    id: "rn-add-unlike",
+    lessonId: RATIONAL,
+    conceptId: "add-subtract",
+    make(r) {
+      const [b, d] = r.pick([[2, 3], [2, 5], [3, 4], [3, 5], [4, 5], [2, 7], [3, 7]] as const);
+      const a = r.int(1, b - 1);
+      const c = r.int(1, d - 1);
+      const minus = r.next() < 0.4;
+      const top = minus ? a * d - c * b : a * d + c * b;
+      const word = minus ? "minus" : "plus";
+      return {
+        prompt: `What is ${a} over ${b} ${word} ${c} over ${d}?`,
+        expected: frac(top, b * d),
+        type: "numeric",
+        signed: true,
+        hints: [`Make the bottom numbers the same: ${b * d}.`, `${a} over ${b} is ${a * d} over ${b * d}, and ${c} over ${d} is ${c * b} over ${b * d}.`],
+        explanation: `${a * d} over ${b * d} ${word} ${c * b} over ${b * d} is ${sayFrac(frac(top, b * d))}.`,
+        // "1 over 2 plus 1 over 3 is 2 over 5" (the subtraction version has no sensible wrong answer).
+        mis: minus ? [] : [[frac(a + c, b + d), "m-add-denominators"]],
+      };
+    },
+  },
+  {
+    id: "rn-signs",
+    lessonId: RATIONAL,
+    conceptId: "multiply-divide",
+    make(r) {
+      // 2 to 9 with a random sign; at least one factor is negative
+      const a = r.int(2, 9) * (r.next() < 0.5 ? 1 : -1);
+      const b = r.int(2, 9) * (a > 0 || r.next() < 0.5 ? -1 : 1);
+      return {
+        prompt: `What is ${say(a)} times ${say(b)}?`,
+        expected: a * b,
+        type: "numeric",
+        signed: true,
+        hints: [`Are the two signs the same or different?`],
+        explanation: `${Math.abs(a)} times ${Math.abs(b)} is ${Math.abs(a * b)}. The signs are ${a * b > 0 ? "the same, so the answer is positive" : "different, so the answer is negative"}: ${say(a * b)}.`,
+        mis: [[-a * b, "m-sign-rule"]],
+      };
+    },
+  },
+  {
+    id: "rn-divide",
+    lessonId: RATIONAL,
+    conceptId: "multiply-divide",
+    make(r) {
+      const b = r.pick([2, 3, 4, 5, 6]);
+      const d = r.pick([2, 3, 4, 6, 8, 10]);
+      const a = r.int(1, b + 2);
+      const c = r.int(1, Math.min(3, d - 1));
+      return {
+        prompt: `What is ${a} over ${b} divided by ${c} over ${d}?`,
+        expected: frac(a * d, b * c),
+        type: "numeric",
+        hints: [`Flip ${c} over ${d} to make ${d} over ${c}.`, `Then multiply ${a} over ${b} by ${d} over ${c}.`],
+        explanation:
+          `${a} over ${b} times ${d} over ${c} is ${a * d} over ${b * c}` +
+          (frac(a * d, b * c) === `${a * d}/${b * c}` ? "." : `, which is ${sayFrac(frac(a * d, b * c))}.`),
+        mis: [[frac(a * c, b * d), "m-divide-no-flip"]],
+      };
+    },
+  },
+
+  // Linear equations
+  {
+    id: "le-check",
+    lessonId: EQUATIONS,
+    conceptId: "equation-meaning",
+    make(r) {
+      const a = r.int(2, 6);
+      const x = r.int(1, 9);
+      const b = r.int(1, 12);
+      const c = a * x + b;
+      const tryX = r.next() < 0.5 ? x : x + r.pick([-1, 1, 2]);
+      const yes = tryX === x;
+      return {
+        prompt: `Is x equals ${tryX} a solution of ${a} x plus ${b} equals ${c}? Say yes or no.`,
+        expected: yes ? "yes" : "no",
+        type: "short-answer",
+        hints: [`Put ${tryX} in place of x: ${a} times ${tryX}, plus ${b}.`],
+        explanation: `${a} times ${tryX} plus ${b} is ${a * tryX + b}. ${yes ? `That equals ${c}, so yes.` : `That is not ${c}, so no.`}`,
+      };
+    },
+  },
+  {
+    id: "le-add",
+    lessonId: EQUATIONS,
+    conceptId: "one-step",
+    make(r) {
+      const a = r.int(2, 15);
+      const b = r.int(-10, 25);
+      const plus = r.next() < 0.6;
+      const x = plus ? b - a : b + a;
+      return {
+        prompt: `Solve x ${plus ? "plus" : "minus"} ${a} equals ${say(b)}.`,
+        expected: x,
+        type: "numeric",
+        signed: true,
+        hints: [plus ? `Take ${a} from both sides.` : `Add ${a} to both sides.`],
+        explanation: `${say(b)} ${plus ? "minus" : "plus"} ${a} is ${say(x)}. Check: ${say(x)} ${plus ? "plus" : "minus"} ${a} is ${say(b)}.`,
+        mis: [[plus ? b + a : b - a, "m-transpose-no-sign"]],
+      };
+    },
+  },
+  {
+    id: "le-times",
+    lessonId: EQUATIONS,
+    conceptId: "one-step",
+    make(r) {
+      const k = r.int(2, 9);
+      const x = nonZero(r, -6, 12);
+      return {
+        prompt: `Solve ${k} x equals ${say(k * x)}.`,
+        expected: x,
+        type: "numeric",
+        signed: true,
+        hints: [`${k} x means ${k} times x. Divide both sides by ${k}.`],
+        explanation: `${say(k * x)} divided by ${k} is ${say(x)}. Check: ${k} times ${say(x)} is ${say(k * x)}.`,
+        mis: [[k * k * x, "m-divide-wrong-way"]],
+      };
+    },
+  },
+  {
+    id: "le-two-step",
+    lessonId: EQUATIONS,
+    conceptId: "two-step",
+    make(r) {
+      const a = r.int(2, 6);
+      const x = nonZero(r, -5, 10);
+      const b = r.int(1, 12);
+      const plus = r.next() < 0.6;
+      const c = plus ? a * x + b : a * x - b;
+      return {
+        prompt: `Solve ${a} x ${plus ? "plus" : "minus"} ${b} equals ${say(c)}.`,
+        expected: x,
+        type: "numeric",
+        signed: true,
+        hints: [plus ? `First take ${b} from both sides.` : `First add ${b} to both sides.`, `Then divide both sides by ${a}.`],
+        explanation: `${a} x equals ${say(a * x)}, so x equals ${say(x)}.`,
+        mis: [
+          [fmt((plus ? c + b : c - b) / a), "m-transpose-no-sign"],
+          [fmt(plus ? c / a - b : c / a + b), "m-wrong-order"],
+        ],
+      };
+    },
+  },
+  {
+    id: "le-think-of",
+    lessonId: EQUATIONS,
+    conceptId: "word-problems",
+    make(r) {
+      const a = r.int(2, 5);
+      const x = r.int(2, 15);
+      const b = r.int(1, 20);
+      return {
+        prompt: `I think of a number, multiply it by ${a} and add ${b}. The answer is ${a * x + b}. What is my number?`,
+        expected: x,
+        type: "numeric",
+        hints: [`Write it as ${a} x plus ${b} equals ${a * x + b}.`, `Take ${b} from both sides, then divide by ${a}.`],
+        explanation: `${a} x equals ${a * x}, so the number is ${x}.`,
+        mis: [[fmt((a * x + 2 * b) / a), "m-transpose-no-sign"]],
+      };
+    },
+  },
+  {
+    id: "le-consecutive",
+    lessonId: EQUATIONS,
+    conceptId: "word-problems",
+    make(r) {
+      const n = r.int(5, 60);
+      return {
+        prompt: `Two consecutive numbers add up to ${2 * n + 1}. What is the smaller number?`,
+        expected: n,
+        type: "numeric",
+        hints: [`Call them x and x plus 1.`, `So 2 x plus 1 equals ${2 * n + 1}.`],
+        explanation: `2 x equals ${2 * n}, so x is ${n}. The numbers are ${n} and ${n + 1}.`,
+        mis: [[n + 0.5, "m-same-unknown"]],
+      };
+    },
+  },
+
+  // Mensuration (shapes are described in words; no figures)
+  {
+    id: "ms-rect-perimeter",
+    lessonId: MENSURATION,
+    conceptId: "perimeter-area",
+    make(r) {
+      const l = r.int(5, 30);
+      const b = r.int(2, l - 1);
+      const what = r.pick(["field", "garden", "playground", "farm"]);
+      return {
+        prompt: `A rectangular ${what} is ${l} metres long and ${b} metres wide. How many metres of fence go all the way around it?`,
+        expected: 2 * (l + b),
+        type: "numeric",
+        hints: [`A fence goes around the edge: add all four sides.`],
+        explanation: `${l} plus ${b} plus ${l} plus ${b} is ${2 * (l + b)} metres.`,
+        mis: [
+          [l * b, "m-area-perimeter-swap"],
+          [l + b, "m-perimeter-two-sides"],
+        ],
+      };
+    },
+  },
+  {
+    id: "ms-rect-area",
+    lessonId: MENSURATION,
+    conceptId: "perimeter-area",
+    make(r) {
+      const l = r.int(3, 15);
+      const b = r.int(2, l);
+      const square = l === b;
+      return {
+        prompt: square
+          ? `A square floor has sides of ${l} metres. How many square metres of tiles cover it?`
+          : `A floor is ${l} metres long and ${b} metres wide. How many square metres of tiles cover it?`,
+        expected: l * b,
+        type: "numeric",
+        hints: [`Tiles cover the space inside, so find the area.`, `Multiply the length by the breadth.`],
+        explanation: `${l} times ${b} is ${l * b} square metres.`,
+        mis: [[2 * (l + b), "m-area-perimeter-swap"]],
+      };
+    },
+  },
+  {
+    id: "ms-triangle",
+    lessonId: MENSURATION,
+    conceptId: "triangle-parallelogram",
+    make(r) {
+      const base = r.int(2, 15) * 2;
+      const h = r.int(3, 20);
+      return {
+        prompt: `A triangle has a base of ${base} centimetres and a height of ${h} centimetres. What is its area in square centimetres?`,
+        expected: (base * h) / 2,
+        type: "numeric",
+        hints: [`Multiply the base by the height.`, `A triangle is half of that.`],
+        explanation: `${base} times ${h} is ${base * h}, and half of that is ${(base * h) / 2} square centimetres.`,
+        mis: [[base * h, "m-triangle-no-half"]],
+      };
+    },
+  },
+  {
+    id: "ms-parallelogram",
+    lessonId: MENSURATION,
+    conceptId: "triangle-parallelogram",
+    make(r) {
+      const base = r.int(3, 20);
+      const h = r.int(2, 15);
+      return {
+        prompt: `A parallelogram has a base of ${base} metres and a height of ${h} metres. What is its area in square metres?`,
+        expected: base * h,
+        type: "numeric",
+        hints: [`The area of a parallelogram is base times height.`],
+        explanation: `${base} times ${h} is ${base * h} square metres.`,
+      };
+    },
+  },
+  {
+    id: "ms-trapezium",
+    lessonId: MENSURATION,
+    conceptId: "trapezium",
+    make(r) {
+      const a = r.int(3, 15);
+      const b = a + r.int(1, 10);
+      let h = r.int(2, 12);
+      if (((a + b) * h) % 2 === 1) h += 1;
+      return {
+        prompt: `A trapezium has parallel sides of ${a} and ${b} metres, and a height of ${h} metres. What is its area in square metres?`,
+        expected: ((a + b) * h) / 2,
+        type: "numeric",
+        hints: [`Add the parallel sides: ${a} plus ${b}.`, `Multiply by the height, then take half.`],
+        explanation: `${a} plus ${b} is ${a + b}. ${a + b} times ${h} is ${(a + b) * h}, and half of that is ${((a + b) * h) / 2} square metres.`,
+        mis: [[(a + b) * h, "m-trapezium-no-half"]],
+      };
+    },
+  },
+  {
+    id: "ms-volume",
+    lessonId: MENSURATION,
+    conceptId: "cuboid",
+    make(r) {
+      const l = r.int(2, 12);
+      const b = r.int(2, 10);
+      const h = r.int(2, 8);
+      const what = r.pick(["box", "brick", "water tank", "fish tank"]);
+      const unit = what === "water tank" ? "metres" : "centimetres";
+      return {
+        prompt: `A ${what} is ${l} ${unit} long, ${b} ${unit} wide and ${h} ${unit} high. What is its volume in cubic ${unit}?`,
+        expected: l * b * h,
+        type: "numeric",
+        hints: [`Multiply length, breadth and height.`],
+        explanation: `${l} times ${b} is ${l * b}, and ${l * b} times ${h} is ${l * b * h} cubic ${unit}.`,
+        mis: [[l + b + h, "m-volume-add"]],
+      };
+    },
+  },
+  {
+    id: "ms-surface",
+    lessonId: MENSURATION,
+    conceptId: "cuboid",
+    make(r) {
+      const l = r.int(3, 12);
+      const b = r.int(2, 10);
+      const h = r.int(2, 8);
+      const sa = 2 * (l * b + b * h + l * h);
+      return {
+        prompt: `A box is ${l} centimetres long, ${b} centimetres wide and ${h} centimetres high. How many square centimetres of paper cover it exactly?`,
+        expected: sa,
+        type: "numeric",
+        hints: [`Find the area of the top, the front and one end.`, `Each face has a matching opposite face, so double the total.`],
+        explanation: `The top is ${l * b}, the front is ${l * h} and the end is ${b * h}. Together that is ${l * b + l * h + b * h}, and doubling gives ${sa} square centimetres.`,
+        mis: [[l * b * h, "m-surface-as-volume"]],
+      };
+    },
+  },
 ];
 
 // ---------- building questions ----------
 
-const numOf = (x: number | string) => (typeof x === "number" ? x : Number.parseFloat(x));
+/** "3/4" -> 0.75 as well as "0.25" -> 0.25, so fraction answers are compared by value. */
+const numOf = (x: number | string) => {
+  if (typeof x === "number") return x;
+  const [a, b] = x.split("/");
+  return b === undefined ? Number.parseFloat(a) : Number.parseFloat(a) / Number.parseFloat(b);
+};
 
 /** Turn a draft into a Question; drop misconception answers that clash with the right one. */
 function finalize(t: Template, seed: number, d: Draft): Question {

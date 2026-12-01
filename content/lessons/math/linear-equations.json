@@ -1,0 +1,513 @@
+{
+  "schemaVersion": 2,
+  "id": "math-linear-equations",
+  "subject": "Mathematics",
+  "topic": "Linear Equations in One Variable",
+  "classLevel": "8-10",
+  "language": "en-IN",
+  "verified": false,
+  "status": "draft",
+  "note": "Authored for the VaaNi prototype. Every answer is checked by the automated lesson check; needs review by a mathematics teacher before classroom use.",
+  "estimatedMinutes": 15,
+  "curriculum": {
+    "board": "NCERT (CBSE)",
+    "source": "NCERT Mathematics Class 8, 'Linear Equations in One Variable' chapter (the 2008 to 2024 textbook; newer NCERT books arrange topics differently)",
+    "topics": [
+      "What an equation is",
+      "Solving one step equations",
+      "Solving two step equations",
+      "Word problems"
+    ],
+    "mappingVerified": false
+  },
+  "objectives": [
+    "Explain an equation as a balance, and check a solution.",
+    "Solve one step equations, including negative answers.",
+    "Solve two step equations by undoing in reverse order.",
+    "Turn a word problem into an equation and solve it."
+  ],
+  "prerequisites": [
+    "math-rational-numbers"
+  ],
+  "concepts": [
+    {
+      "id": "equation-meaning",
+      "title": "What an equation is",
+      "description": "An equation says two amounts are equal, like a balanced scale; a solution makes both sides equal."
+    },
+    {
+      "id": "one-step",
+      "title": "One step equations",
+      "description": "Do the opposite operation to both sides; a number that moves across changes its sign.",
+      "buildsOn": [
+        "math-rational-numbers/add-subtract"
+      ]
+    },
+    {
+      "id": "two-step",
+      "title": "Two step equations",
+      "description": "Undo adding or subtracting first, then undo multiplying or dividing.",
+      "buildsOn": [
+        "math-rational-numbers/multiply-divide"
+      ]
+    },
+    {
+      "id": "word-problems",
+      "title": "Word problems",
+      "description": "Name the unknown, write the story as an equation, solve, and check."
+    }
+  ],
+  "sections": [
+    {
+      "id": "balance",
+      "conceptId": "equation-meaning",
+      "title": "An equation is a balance",
+      "narration": "An equation says that two amounts are equal. Think of a shop weighing scale with both pans level. The equation x plus 3 equals 10 means an unknown number x, plus 3, balances 10. Solving means finding the x that keeps the scale level. Here x is 7, because 7 plus 3 is 10. We write 2 x to mean 2 times x. You can always check an answer by putting it back into the equation.",
+      "simpler": "An equation is a balance. Find the number that makes both sides equal.",
+      "examples": [
+        "In x plus 3 equals 10, x is 7.",
+        "In 2 x equals 8, x is 4, because 2 times 4 is 8."
+      ]
+    },
+    {
+      "id": "one-step",
+      "conceptId": "one-step",
+      "title": "One step equations",
+      "narration": "To keep the scale level, whatever you do to one side, do to the other. If x plus 5 equals 12, take 5 from both sides. That leaves x equals 7. People often say: move the 5 across and change its sign. Plus becomes minus, and minus becomes plus. If 3 x equals 12, divide both sides by 3, so x equals 4. Times becomes divide when it moves across.",
+      "simpler": "Do the opposite to get x alone. The opposite of adding is subtracting. The opposite of multiplying is dividing.",
+      "examples": [
+        "If x minus 2 equals 6, then x equals 8.",
+        "If x divided by 4 equals 5, then x equals 20."
+      ],
+      "workedExample": {
+        "problem": "Solve x minus 4 equals minus 9.",
+        "steps": [
+          "4 is being taken away from x, so add 4 to both sides.",
+          "Minus 9 plus 4 is minus 5.",
+          "So x equals minus 5. Check: minus 5 minus 4 is minus 9."
+        ],
+        "answer": "x equals minus 5"
+      }
+    },
+    {
+      "id": "two-step",
+      "conceptId": "two-step",
+      "title": "Two step equations",
+      "narration": "Some equations need two steps. Take 2 x plus 3 equals 11. Here x was doubled, and then 3 was added. Undo them in reverse order, like taking off your shoes before your socks. First take 3 from both sides, which gives 2 x equals 8. Then divide both sides by 2, which gives x equals 4. Check: 2 times 4 plus 3 is 11.",
+      "simpler": "Undo the adding or subtracting first. Then undo the multiplying or dividing.",
+      "examples": [
+        "If 3 x minus 1 equals 14, then 3 x equals 15, so x equals 5."
+      ],
+      "workedExample": {
+        "problem": "Solve 5 x minus 7 equals 18.",
+        "steps": [
+          "Add 7 to both sides: 5 x equals 25.",
+          "Divide both sides by 5: x equals 5.",
+          "Check: 5 times 5 is 25, and 25 minus 7 is 18."
+        ],
+        "answer": "x equals 5"
+      }
+    },
+    {
+      "id": "word-problems",
+      "conceptId": "word-problems",
+      "title": "Word problems",
+      "narration": "To solve a word problem, call the unknown number x. Then turn each sentence into maths. Riya thinks of a number, doubles it and adds 4. She gets 20. The number is x, doubled is 2 x, and adding 4 gives 2 x plus 4. So 2 x plus 4 equals 20. Then 2 x equals 16, so x equals 8. Always check that the answer makes sense in the story.",
+      "simpler": "Name the unknown x. Write the story as an equation. Then solve it.",
+      "examples": [
+        "A number plus 9 is 25. The equation is x plus 9 equals 25, so the number is 16."
+      ],
+      "workedExample": {
+        "problem": "The sum of two consecutive numbers is 31. What are the numbers?",
+        "steps": [
+          "Call the smaller number x. The next number is x plus 1.",
+          "So x plus x plus 1 equals 31, which is 2 x plus 1 equals 31.",
+          "2 x equals 30, so x equals 15. The numbers are 15 and 16."
+        ],
+        "answer": "15 and 16"
+      }
+    }
+  ],
+  "misconceptions": [
+    {
+      "id": "m-transpose-no-sign",
+      "conceptId": "one-step",
+      "description": "Moves a number to the other side without changing its sign: x plus 5 equals 12 gives x equals 17.",
+      "remediation": "When a number moves to the other side, its sign changes. Plus 5 on one side becomes minus 5 on the other. Check your answer by putting it back into the equation."
+    },
+    {
+      "id": "m-divide-wrong-way",
+      "conceptId": "one-step",
+      "description": "Uses the wrong opposite: 3 x equals 12 gives 36, or x divided by 3 equals 6 gives 2.",
+      "remediation": "3 x means 3 times x, so undo it by dividing by 3. x divided by 3 is undone by multiplying by 3. Always do the opposite."
+    },
+    {
+      "id": "m-wrong-order",
+      "conceptId": "two-step",
+      "description": "Divides before taking away: 2 x plus 4 equals 10 gives 10 divided by 2, minus 4, which is 1.",
+      "remediation": "Undo the adding first. Take 4 from both sides to get 2 x equals 6. Only then divide by 2, so x equals 3."
+    },
+    {
+      "id": "m-same-unknown",
+      "conceptId": "word-problems",
+      "description": "Uses x for both numbers when one is more than the other.",
+      "remediation": "If one number is 1 more than the other, call them x and x plus 1. They cannot both be x, or the answer comes out as a half."
+    }
+  ],
+  "faq": [
+    {
+      "id": "what-x",
+      "conceptId": "equation-meaning",
+      "question": "What does x mean?",
+      "keywords": [
+        "x",
+        "letter",
+        "unknown",
+        "variable"
+      ],
+      "answer": "x stands for a number we do not know yet. Any letter can be used. Solving the equation finds that number."
+    },
+    {
+      "id": "what-2x",
+      "conceptId": "equation-meaning",
+      "question": "What does 2 x mean?",
+      "keywords": [
+        "2 x",
+        "times",
+        "next",
+        "together"
+      ],
+      "answer": "2 x means 2 times x. In algebra we leave out the word times when a number is written next to a letter."
+    },
+    {
+      "id": "why-sign-change",
+      "conceptId": "one-step",
+      "question": "Why does the sign change when a number moves across?",
+      "keywords": [
+        "sign",
+        "change",
+        "move",
+        "across",
+        "transpose"
+      ],
+      "answer": "Because you are really doing the same thing to both sides. Taking 5 from both sides of x plus 5 equals 12 removes the 5 on the left and puts minus 5 on the right."
+    },
+    {
+      "id": "how-check",
+      "conceptId": "equation-meaning",
+      "question": "How do I check my answer?",
+      "keywords": [
+        "check",
+        "sure",
+        "correct"
+      ],
+      "answer": "Put your answer in place of x. If both sides come out equal, your answer is right."
+    },
+    {
+      "id": "negative-answer",
+      "conceptId": "one-step",
+      "question": "Can the answer be negative or a fraction?",
+      "keywords": [
+        "negative",
+        "fraction",
+        "minus",
+        "half"
+      ],
+      "answer": "Yes. x plus 9 equals 4 gives x equals minus 5. 2 x equals 3 gives x equals 3 over 2. Any rational number can be an answer."
+    }
+  ],
+  "checks": [
+    {
+      "id": "le-c-solve",
+      "conceptId": "equation-meaning",
+      "prompt": "In x plus 4 equals 9, what is x?",
+      "expected": "5",
+      "type": "numeric",
+      "hints": [
+        "Which number plus 4 makes 9?"
+      ],
+      "explanation": "5 plus 4 is 9, so x is 5.",
+      "misconceptionAnswers": [
+        {
+          "answer": "13",
+          "misconceptionId": "m-transpose-no-sign"
+        }
+      ]
+    },
+    {
+      "id": "le-c-check",
+      "conceptId": "equation-meaning",
+      "prompt": "Is x equals 3 a solution of 2 x plus 1 equals 7? Say yes or no.",
+      "expected": "yes",
+      "type": "short-answer",
+      "hints": [
+        "Put 3 in place of x: 2 times 3, plus 1."
+      ],
+      "explanation": "Yes. 2 times 3 is 6, plus 1 is 7, so both sides are equal.",
+      "misconceptionAnswers": [
+        {
+          "answer": "no",
+          "misconceptionId": "m-transpose-no-sign"
+        }
+      ]
+    },
+    {
+      "id": "le-c-minus",
+      "conceptId": "one-step",
+      "prompt": "Solve x minus 6 equals 10.",
+      "expected": "16",
+      "type": "numeric",
+      "hints": [
+        "6 is taken away from x. Add 6 to both sides."
+      ],
+      "explanation": "10 plus 6 is 16. Check: 16 minus 6 is 10.",
+      "misconceptionAnswers": [
+        {
+          "answer": "4",
+          "misconceptionId": "m-transpose-no-sign"
+        }
+      ]
+    },
+    {
+      "id": "le-c-times",
+      "conceptId": "one-step",
+      "prompt": "Solve 4 x equals 28.",
+      "expected": "7",
+      "type": "numeric",
+      "hints": [
+        "4 x means 4 times x. Divide both sides by 4."
+      ],
+      "explanation": "28 divided by 4 is 7. Check: 4 times 7 is 28.",
+      "misconceptionAnswers": [
+        {
+          "answer": "112",
+          "misconceptionId": "m-divide-wrong-way"
+        }
+      ]
+    },
+    {
+      "id": "le-c-two-step",
+      "conceptId": "two-step",
+      "prompt": "Solve 2 x plus 4 equals 10.",
+      "expected": "3",
+      "type": "numeric",
+      "hints": [
+        "First take 4 from both sides.",
+        "Then divide by 2."
+      ],
+      "explanation": "10 minus 4 is 6, and 6 divided by 2 is 3.",
+      "misconceptionAnswers": [
+        {
+          "answer": "1",
+          "misconceptionId": "m-wrong-order"
+        },
+        {
+          "answer": "7",
+          "misconceptionId": "m-transpose-no-sign"
+        }
+      ]
+    },
+    {
+      "id": "le-c-two-step-2",
+      "conceptId": "two-step",
+      "prompt": "Solve 5 x minus 3 equals 22.",
+      "expected": "5",
+      "type": "numeric",
+      "hints": [
+        "First add 3 to both sides.",
+        "Then divide by 5."
+      ],
+      "explanation": "22 plus 3 is 25, and 25 divided by 5 is 5.",
+      "misconceptionAnswers": [
+        {
+          "answer": "3.8",
+          "misconceptionId": "m-transpose-no-sign"
+        }
+      ]
+    },
+    {
+      "id": "le-c-word",
+      "conceptId": "word-problems",
+      "prompt": "I think of a number and add 7. The answer is 15. What is my number?",
+      "expected": "8",
+      "type": "numeric",
+      "hints": [
+        "Write it as x plus 7 equals 15."
+      ],
+      "explanation": "x plus 7 equals 15, so x is 15 minus 7, which is 8.",
+      "misconceptionAnswers": [
+        {
+          "answer": "22",
+          "misconceptionId": "m-transpose-no-sign"
+        }
+      ]
+    },
+    {
+      "id": "le-c-consecutive",
+      "conceptId": "word-problems",
+      "prompt": "Two consecutive numbers add up to 25. What is the smaller number?",
+      "expected": "12",
+      "type": "numeric",
+      "hints": [
+        "Call them x and x plus 1.",
+        "So 2 x plus 1 equals 25."
+      ],
+      "explanation": "2 x plus 1 equals 25, so 2 x equals 24 and x is 12. The numbers are 12 and 13.",
+      "misconceptionAnswers": [
+        {
+          "answer": "12.5",
+          "misconceptionId": "m-same-unknown"
+        }
+      ]
+    }
+  ],
+  "practice": [
+    {
+      "id": "le-p-negative",
+      "conceptId": "one-step",
+      "prompt": "Solve x plus 9 equals 4.",
+      "expected": "-5",
+      "type": "numeric",
+      "hints": [
+        "Take 9 from both sides.",
+        "4 minus 9 goes below zero."
+      ],
+      "explanation": "4 minus 9 is minus 5. Check: minus 5 plus 9 is 4.",
+      "misconceptionAnswers": [
+        {
+          "answer": "13",
+          "misconceptionId": "m-transpose-no-sign"
+        }
+      ]
+    },
+    {
+      "id": "le-p-divide",
+      "conceptId": "one-step",
+      "prompt": "Solve x divided by 3 equals 6.",
+      "expected": "18",
+      "type": "numeric",
+      "hints": [
+        "x was divided by 3. Multiply both sides by 3."
+      ],
+      "explanation": "6 times 3 is 18. Check: 18 divided by 3 is 6.",
+      "misconceptionAnswers": [
+        {
+          "answer": "2",
+          "misconceptionId": "m-divide-wrong-way"
+        }
+      ]
+    },
+    {
+      "id": "le-p-two-step",
+      "conceptId": "two-step",
+      "prompt": "Solve 4 x minus 5 equals 11.",
+      "expected": "4",
+      "type": "numeric",
+      "hints": [
+        "First add 5 to both sides.",
+        "Then divide by 4."
+      ],
+      "explanation": "11 plus 5 is 16, and 16 divided by 4 is 4.",
+      "misconceptionAnswers": [
+        {
+          "answer": "1.5",
+          "misconceptionId": "m-transpose-no-sign"
+        }
+      ]
+    }
+  ],
+  "quiz": [
+    {
+      "id": "le-q1",
+      "conceptId": "one-step",
+      "prompt": "Solve x plus 12 equals 30.",
+      "expected": "18",
+      "type": "numeric",
+      "hints": [
+        "Take 12 from both sides."
+      ],
+      "explanation": "30 minus 12 is 18. Check: 18 plus 12 is 30.",
+      "misconceptionAnswers": [
+        {
+          "answer": "42",
+          "misconceptionId": "m-transpose-no-sign"
+        }
+      ]
+    },
+    {
+      "id": "le-q2",
+      "conceptId": "one-step",
+      "prompt": "Solve 6 x equals 42.",
+      "expected": "7",
+      "type": "numeric",
+      "hints": [
+        "Divide both sides by 6."
+      ],
+      "explanation": "42 divided by 6 is 7.",
+      "misconceptionAnswers": [
+        {
+          "answer": "252",
+          "misconceptionId": "m-divide-wrong-way"
+        }
+      ]
+    },
+    {
+      "id": "le-q3",
+      "conceptId": "two-step",
+      "prompt": "Solve 3 x minus 6 equals 9.",
+      "expected": "5",
+      "type": "numeric",
+      "hints": [
+        "First add 6 to both sides.",
+        "Then divide by 3."
+      ],
+      "explanation": "9 plus 6 is 15, and 15 divided by 3 is 5.",
+      "misconceptionAnswers": [
+        {
+          "answer": "1",
+          "misconceptionId": "m-transpose-no-sign"
+        }
+      ]
+    },
+    {
+      "id": "le-q4",
+      "conceptId": "two-step",
+      "prompt": "Solve 2 x plus 7 equals 1.",
+      "expected": "-3",
+      "type": "numeric",
+      "hints": [
+        "First take 7 from both sides. 1 minus 7 is below zero.",
+        "Then divide by 2."
+      ],
+      "explanation": "1 minus 7 is minus 6, and minus 6 divided by 2 is minus 3. Check: 2 times minus 3 is minus 6, plus 7 is 1.",
+      "misconceptionAnswers": [
+        {
+          "answer": "4",
+          "misconceptionId": "m-transpose-no-sign"
+        },
+        {
+          "answer": "3",
+          "misconceptionId": "m-transpose-no-sign"
+        }
+      ]
+    },
+    {
+      "id": "le-q5",
+      "conceptId": "word-problems",
+      "prompt": "A pen costs 5 rupees more than a pencil. Together they cost 25 rupees. How many rupees does the pencil cost?",
+      "expected": "10",
+      "type": "numeric",
+      "hints": [
+        "Call the pencil's price x. The pen costs x plus 5.",
+        "So 2 x plus 5 equals 25."
+      ],
+      "explanation": "2 x plus 5 equals 25, so 2 x equals 20 and x is 10. The pencil costs 10 rupees and the pen costs 15.",
+      "misconceptionAnswers": [
+        {
+          "answer": "12.5",
+          "misconceptionId": "m-same-unknown"
+        }
+      ]
+    }
+  ]
+}
