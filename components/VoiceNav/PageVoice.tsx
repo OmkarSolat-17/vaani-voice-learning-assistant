@@ -36,6 +36,7 @@ export function PageVoice({ catalog }: { catalog: LessonMeta[] }) {
     rate: settings.rate,
     volume: settings.volume,
     earcons: settings.earcons,
+    speechOnDevice: settings.speechOnDevice,
   });
   const [text, setText] = useState("");
   const [reply, setReply] = useState("");

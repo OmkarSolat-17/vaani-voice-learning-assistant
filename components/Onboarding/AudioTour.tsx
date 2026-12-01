@@ -25,6 +25,7 @@ export function AudioTour() {
     rate: settings.rate,
     volume: settings.volume,
     earcons: settings.earcons,
+    speechOnDevice: settings.speechOnDevice,
   });
   const [step, setStep] = useState<TourStepId | "offer">("offer");
   const [heard, setHeard] = useState<string | null>(null);

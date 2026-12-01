@@ -7,6 +7,7 @@ import type { SttAlternative, SttEngine, TtsEngine } from "@/lib/speech/types";
 import { friendlySpeechError, friendlyTtsError } from "@/lib/speech/errors";
 import { playEarcon } from "@/lib/audio/earcons";
 import type { Announce } from "@/components/AccessibleUI/Announcer";
+import { cachedOnDeviceStatus, decideRecognition, onDeviceStatus, type SpeechOnDevicePref } from "@/lib/speech/onDevice";
 
 export interface VoiceOptions {
   /** BCP-47 language for both recognition and synthesis. */
@@ -17,6 +18,8 @@ export interface VoiceOptions {
   volume?: number;
   /** Play listening start/end earcons. */
   earcons?: boolean;
+  /** On-device recognition preference (default "prefer"). */
+  speechOnDevice?: SpeechOnDevicePref;
 }
 
 // Client hook that owns the speech engines and exposes a small, accessible
@@ -45,6 +48,8 @@ export function useVoice(announce: Announce, options: VoiceOptions = {}) {
     null,
   );
   const [error, setError] = useState<string | null>(null);
+  /** True while listening on the device (no audio leaves it). */
+  const [onDevice, setOnDevice] = useState(false);
 
   const announceRef = useRef(announce);
   useEffect(() => {
@@ -73,7 +78,7 @@ export function useVoice(announce: Announce, options: VoiceOptions = {}) {
     };
   }, []);
 
-  const startListening = useCallback(() => {
+  const startListening = useCallback(async () => {
     const stt = sttRef.current;
     if (!stt || !stt.isSupported()) {
       const msg = "Speech recognition is not supported in this browser. You can type instead.";
@@ -81,6 +86,16 @@ export function useVoice(announce: Announce, options: VoiceOptions = {}) {
       announce(msg);
       return;
     }
+    const lang = optsRef.current.lang ?? "en-IN";
+    // Checked on the first press only (not on every page), then remembered.
+    const status = cachedOnDeviceStatus(lang) ?? (await onDeviceStatus(lang));
+    const how = decideRecognition(status, optsRef.current.speechOnDevice ?? "prefer");
+    if ("blocked" in how) {
+      setError(how.blocked);
+      announce(how.blocked, { assertive: true });
+      return;
+    }
+    setOnDevice(how.processLocally);
     // Don't let the tutor's own voice be transcribed as the student's answer.
     ttsRef.current?.cancel();
     generation.current++;
@@ -90,9 +105,9 @@ export function useVoice(announce: Announce, options: VoiceOptions = {}) {
     setTranscript("");
     setListening(true);
     if (optsRef.current.earcons !== false) playEarcon("listenStart");
-    announce("Listening.");
+    announce(how.processLocally ? "Listening on this device." : "Listening.");
     stt.start(
-      { lang: optsRef.current.lang ?? "en-IN", interimResults: true },
+      { lang, interimResults: true, processLocally: how.processLocally },
       {
         onResult: (r) => {
           setTranscript(r.transcript);
@@ -190,6 +205,7 @@ export function useVoice(announce: Announce, options: VoiceOptions = {}) {
 
   return {
     listening,
+    onDevice,
     speaking,
     paused,
     supported,

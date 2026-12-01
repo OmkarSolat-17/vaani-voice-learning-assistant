@@ -413,6 +413,28 @@ def main():
         print("ok  Hindi: 'प्रतिशत खोलो', 'Hindi mein samjhao', 'आगे', 'समझ नहीं आया', answer 'सौ में से चालीस'")
         hi.close()
 
+        # 10i. Offline: every page saved, then a lesson with no internet
+        of = browser.new_context()
+        of.add_init_script("localStorage.setItem('vaani-settings', JSON.stringify({onboarded: true}))")
+        op = of.new_page()
+        op.on("pageerror", lambda e: errors.append(str(e)))
+        op.goto(BASE + "/settings")
+        expect(op.get_by_test_id("offline-status")).to_contain_text("Ready to use offline", timeout=30000)
+        of.set_offline(True)
+        op.goto(BASE + "/learn/math-percentages")
+        expect(op.get_by_test_id("offline-banner")).to_contain_text("You're offline. Lessons, practice")
+        op.get_by_role("button", name="Start lesson").click()
+        say(op, "next")
+        say(op, "why do we divide by 100?")
+        expect(transcript(op)).to_contain_text("You're offline, so I'm answering from the lesson.")
+        say(op, "40 out of 100")
+        expect(transcript(op).locator("li").filter(has_text="Correct").first).to_be_visible()
+        op.get_by_role("link", name="Maths Lab").first.click()
+        expect(op.get_by_role("heading", level=1, name="Audio Maths Lab")).to_be_visible()
+        of.set_offline(False)
+        print("ok  offline: all pages saved; with no internet a lesson, tutor answers, grading and the lab work")
+        of.close()
+
         # 11. screen-reader mode: tutor output goes to the live region
         sr = browser.new_context()
         sr.add_init_script(

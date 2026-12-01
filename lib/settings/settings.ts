@@ -8,6 +8,8 @@ export const SETTINGS_STORAGE_KEY = "vaani-settings";
 export type Theme = "light" | "dark" | "contrast";
 export type TextSize = "normal" | "large" | "xlarge";
 export type ShortcutKeys = "alt-shift" | "single";
+/** prefer: recognise on this device when the language pack is installed. only: never send audio away. */
+export type SpeechOnDevice = "prefer" | "only";
 
 export interface Settings {
   /** Speech recognition + synthesis language (BCP-47). */
@@ -40,6 +42,10 @@ export interface Settings {
   textSize: TextSize;
   /** Finished or skipped the first-run audio tour. */
   onboarded: boolean;
+  /** Data saver: no AI requests, nothing saved in the background (answers come from the lesson). */
+  dataSaver: boolean;
+  /** On-device speech recognition preference (Chrome 139+). */
+  speechOnDevice: SpeechOnDevice;
 }
 
 export const DEFAULT_SETTINGS: Settings = {
@@ -57,6 +63,8 @@ export const DEFAULT_SETTINGS: Settings = {
   theme: "light",
   textSize: "normal",
   onboarded: false,
+  dataSaver: false,
+  speechOnDevice: "prefer",
 };
 
 export const SUPPORTED_LANGS: { code: string; label: string; experimental?: boolean }[] = [
@@ -108,5 +116,7 @@ export function sanitizeSettings(raw: unknown): Settings {
     theme: oneOf(r.theme, ["light", "dark", "contrast"] as const, d.theme),
     textSize: oneOf(r.textSize, ["normal", "large", "xlarge"] as const, d.textSize),
     onboarded: bool(r.onboarded, d.onboarded),
+    dataSaver: bool(r.dataSaver, d.dataSaver),
+    speechOnDevice: oneOf(r.speechOnDevice, ["prefer", "only"] as const, d.speechOnDevice),
   };
 }

@@ -7,6 +7,7 @@ import { SETTINGS_STORAGE_KEY } from "@/lib/settings/settings";
 import { PRIVACY_SHORT } from "@/lib/privacy/notice";
 import { PageVoice } from "@/components/VoiceNav/PageVoice";
 import { RouteFocus } from "@/components/AccessibleUI/RouteFocus";
+import { OfflineSupport } from "@/components/Offline/OfflineSupport";
 import { listLessons } from "@/lib/lessons/loader";
 import { toLessonMeta } from "@/lib/learning/recommend";
 
@@ -14,8 +15,12 @@ export const metadata: Metadata = {
   title: "VaaNi — Voice Learning Companion",
   description:
     "A voice-first, screen-reader-friendly AI maths tutor for visually impaired students in Classes 8–10.",
+  applicationName: "VaaNi",
+  appleWebApp: { capable: true, title: "VaaNi", statusBarStyle: "default" },
+  icons: { icon: "/favicon.ico", apple: "/icons/apple-touch-icon.png" },
 };
 
+// manifest.webmanifest comes from app/manifest.ts; iOS needs its own icon.
 export const viewport: Viewport = {
   themeColor: "#1d4ed8",
 };
@@ -41,6 +46,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         </a>
         <AnnouncerProvider>
           <SiteHeader />
+          <OfflineSupport />
           <PageVoice catalog={listLessons().map(toLessonMeta)} />
           <RouteFocus />
           <main id="main" tabIndex={-1} className="mx-auto max-w-4xl px-4 py-8">

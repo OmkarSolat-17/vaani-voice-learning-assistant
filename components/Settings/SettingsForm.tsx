@@ -16,6 +16,7 @@ import {
 import { BrowserTtsEngine } from "@/lib/speech/adapters/browserTts";
 import { EARCON_GUIDE, playEarcon } from "@/lib/audio/earcons";
 import { VOICE_PRIVACY_DETAILS } from "@/lib/privacy/notice";
+import { OfflineSettings, SpeechRecognitionSettings } from "./OfflineSettings";
 
 function Toggle({
   label,
@@ -283,6 +284,9 @@ export function SettingsForm() {
           onChange={(v) => set({ handsFree: v })}
         />
       </section>
+
+      <SpeechRecognitionSettings s={s} set={set} />
+      <OfflineSettings s={s} set={set} Toggle={Toggle} />
 
       <section aria-labelledby="display-heading" className="card flex flex-col gap-4">
         <h2 id="display-heading" className="text-xl font-semibold">

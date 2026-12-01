@@ -7,6 +7,11 @@ const KEY = SETTINGS_STORAGE_KEY;
 const listeners = new Set<() => void>();
 let cache: Settings | null = null;
 
+/** Current settings, read directly (safe in effects, unlike the hydration snapshot). */
+export function currentSettings(): Settings {
+  return read();
+}
+
 function read(): Settings {
   if (cache) return cache;
   try {

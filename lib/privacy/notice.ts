@@ -13,6 +13,7 @@ export const VOICE_PRIVACY_DETAILS: string[] = [
   "Progress and settings are stored only in this browser, on this device. There is no account.",
   "VaaNi never records, uploads or keeps your voice.",
   "When you press Speak, your browser does the speech recognition. In Chrome and Edge this sends the audio to Google or Microsoft to turn it into text; VaaNi only receives the text.",
+  "With on-device speech (Settings, Speech recognition) the recognition happens on your phone and the audio never leaves it.",
   "If you prefer, type instead — everything works without the microphone.",
   "Questions you ask the AI tutor are sent as text to the tutor service configured by your school or teacher, without your name.",
 ];

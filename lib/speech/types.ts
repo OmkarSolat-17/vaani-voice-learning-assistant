@@ -21,6 +21,8 @@ export interface SttOptions {
   continuous?: boolean;
   interimResults?: boolean;
   maxAlternatives?: number;
+  /** Recognise on the device (Chrome 139+); the audio never leaves it. */
+  processLocally?: boolean;
 }
 
 export interface SttHandlers {

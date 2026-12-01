@@ -28,6 +28,7 @@ export class BrowserSttEngine implements SttEngine {
     rec.interimResults = opts.interimResults ?? true;
     // Several hypotheses let VaaNi notice "25" vs "2.5" and ask before grading.
     rec.maxAlternatives = opts.maxAlternatives ?? 3;
+    if (opts.processLocally && "processLocally" in rec) rec.processLocally = true;
 
     rec.onresult = (event: any) => {
       let transcript = "";

@@ -5,6 +5,14 @@ import type { Lesson } from "@/lib/lessons/types";
 import { offlineAnswer } from "./offline";
 import type { ResponseKind, TutorMode } from "./prompts";
 import { createEventDecoder, type TutorSource } from "./protocol";
+import { currentSettings } from "@/lib/settings/useSettings";
+
+/** Why the tutor answers from the lesson without asking the server, or null to ask it. */
+export function localReason(online: boolean, dataSaver: boolean): string | null {
+  if (!online) return "You're offline, so I'm answering from the lesson.";
+  if (dataSaver) return "Data saver is on, so I'm answering from the lesson.";
+  return null;
+}
 
 export interface TutorReply {
   text: string;
@@ -51,6 +59,20 @@ export function useTutor(lesson: Lesson) {
         history.current.push({ role: "assistant", content: reply.text });
         history.current = history.current.slice(-6);
       };
+
+      // Offline or data saver: answer at once from the lesson (no waiting for a timeout).
+      const local = localReason(navigator.onLine, currentSettings().dataSaver);
+      if (local) {
+        const a = offlineAnswer(lesson, { mode, ...opts });
+        onText(`${local} ${a.text}`);
+        const reply: TutorReply = { text: a.text, kind: a.kind, source: "offline", notice: local };
+        remember(reply);
+        if (controller.current === ac) {
+          controller.current = null;
+          setBusy(false);
+        }
+        return reply;
+      }
 
       try {
         const res = await fetch("/api/tutor", {

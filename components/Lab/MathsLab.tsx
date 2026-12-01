@@ -48,6 +48,7 @@ export function MathsLab() {
     rate: settings.rate,
     volume: settings.volume,
     earcons: settings.earcons,
+    speechOnDevice: settings.speechOnDevice,
   });
 
   const [activity, setActivity] = useState<ActivityId>("line");

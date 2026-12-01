@@ -148,6 +148,7 @@ export function useLearningSession(
     rate: settings.rate,
     volume: settings.volume,
     earcons: settings.earcons,
+    speechOnDevice: settings.speechOnDevice,
   });
   const tutor = useTutor(lesson);
 
