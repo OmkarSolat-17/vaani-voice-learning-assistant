@@ -12,7 +12,12 @@ the student stopped.
 Everything works **by keyboard and screen reader alone**, even with no microphone, no
 speech recognition and no AI provider.
 
-![status](https://img.shields.io/badge/status-prototype-orange) ![tests](https://img.shields.io/badge/unit%20tests-1592%20passing-brightgreen) ![wcag](https://img.shields.io/badge/axe%20WCAG%202.2%20AA-0%20violations-brightgreen) ![license](https://img.shields.io/badge/license-MIT-blue)
+![status](https://img.shields.io/badge/status-prototype-orange) ![tests](https://img.shields.io/badge/unit%20tests-1821%20passing-brightgreen) ![wcag](https://img.shields.io/badge/axe%20WCAG%202.2%20AA-0%20violations-brightgreen) ![license](https://img.shields.io/badge/license-MIT-blue)
+
+**Judges and teachers:** press **Try it now** on the home page, or follow the 3-step
+guide at `/guide`. No account needed. One-page pitch: [docs/PITCH.md](docs/PITCH.md).
+Demo video script: [docs/DEMO_SCRIPT.md](docs/DEMO_SCRIPT.md). Tester kit:
+[docs/TESTERS.md](docs/TESTERS.md). How children's data is handled: `/privacy`.
 
 ---
 
@@ -123,7 +128,7 @@ student. Keys are only ever read on the server.
 | `npm run dev` / `build` / `start` | Next.js dev server / production build / serve |
 | `npm run check` | typecheck + lint (0 warnings) + unit tests |
 | `npm test` | 1592 Vitest unit, content, property and API tests |
-| `npm run e2e` | Keyboard-only acceptance walk-through, 36 checks (needs a running app + Playwright) |
+| `npm run e2e` | Keyboard-only acceptance walk-through, 37 checks (needs a running app + Playwright) |
 | `npm run a11y` | axe-core WCAG 2.2 AA scan of every page in all three themes (108 scans) |
 | `npm run budget` | Fails if any page loads more than 260 KB of gzipped JavaScript |
 | `npm run lowend` | Lesson load time with a 6× slower CPU and slow 3G (a ~₹8,000 phone) |
@@ -226,6 +231,8 @@ What was tested automatically and what still needs human testing is listed hones
 - **Streaks, badges and certificates** are kept in this browser only (localStorage),
   like progress. The optional name for certificates never leaves the device; a downloaded
   certificate is a file the student chooses to share.
+- The full plain-language privacy page for students, parents and schools is at `/privacy`
+  (what stays on the device, what leaves it and when, and what VaaNi never does).
 - **Camera reader** (`/read`) is off unless the site has an AI key. When on, the photo
   (shrunk to at most 1600 pixels) is sent to that AI provider to be read; VaaNi does not
   store it. The page says this before the student takes a photo. The model is told not to

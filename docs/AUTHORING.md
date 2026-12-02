@@ -136,7 +136,7 @@ npm run lesson:selfcheck -- content/lessons/math/mensuration.json \
 # add --hindi only if you also read the Hindi explanation line by line
 ```
 
-This adds an `authorCheck` record. The home page then says "Checked by the VaaNi team ·
+This adds an `authorCheck` record. The home page still says "Draft ·
 teacher review pending", and the lesson page gives the date. The lesson **stays a draft**
 and `verified` stays false: a self-check is not a review, and the schema will not accept
 "reviewed" without a teacher's record.

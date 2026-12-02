@@ -2,7 +2,7 @@
 
 > **Status: DRAFT — not yet reviewed by a teacher.** Every lesson is marked
 > `"status": "draft"` and `"mappingVerified": false`. All 13 have been checked by the VaaNi
-> team (`authorCheck`), and the app says "Checked by the VaaNi team · teacher review pending".
+> team (`authorCheck`), and the app says "Draft · teacher review pending".
 
 ## Source
 

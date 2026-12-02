@@ -85,7 +85,7 @@ Open the address on a phone **and** on a computer, in Chrome.
 | Voice | Press the **Speak** button and allow the microphone. Say "next". (Needs Chrome or Edge.) |
 | Screen reader | Turn on TalkBack (Android) or VoiceOver (iPhone) and move through the home page. |
 | Offline | Open a lesson once, switch on airplane mode, reload. The lesson still works. |
-| Label | Each lesson card says "Checked by the VaaNi team · teacher review pending". |
+| Label | Each lesson card says "Draft · teacher review pending". |
 
 The microphone works only on `https://` addresses. Vercel addresses are always https, so
 this is already fine.

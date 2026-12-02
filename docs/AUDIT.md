@@ -443,3 +443,38 @@ Not done, and why:
   exam practice, the camera reader, the phone line and WhatsApp do not count yet.
 - The weekly challenge is the same for every student; it does not adapt to the student.
 
+
+## 18. Fixes from an outside review, and material for judges (Phase 10)
+
+An outside review (an AI assistant reading the live site) listed problems. Each was
+checked against the running app before changing anything.
+
+| Reported | What we found | What changed | How it was checked |
+| --- | --- | --- | --- |
+| Pages stuck on "Loading…" and "Checking…" | True for anyone reading the page before JavaScript runs (crawlers, AI reviewers, slow phones). In a browser they resolved | Home shows the first-lesson suggestion from the start; Progress shows an empty-state link and gives up after 4 s; on-device speech says what it needs and gives up after 3 s; a `<noscript>` notice on every page | e2e with JavaScript off (no "Loading" or "Checking" on Home, Progress, Settings) |
+| Raw meta tags shown on Progress | **Not a page bug.** No `<meta>` in the page body. The reviewer's tool read Next.js data inside `<script>` tags as text; browsers and screen readers never show it | A note for automated reviewers on `/guide` | raw HTML inspected |
+| "Checked by the VaaNi team" overstates review | It was accurate, but led with "checked" | Cards say "Draft · teacher review pending"; lesson pages start "Draft: not yet reviewed by a teacher." then say who checked it | unit test, e2e |
+| Two shortcut schemes | A chooser already existed | Kept **Alt + Shift as the default**: single letters clash with NVDA/JAWS quick-navigation keys. The choice is explained in ACCESSIBILITY.md | – |
+| Sound "Play" buttons read twice | True: the name held the meaning and the meaning sat next to it | One button per sound, "Play: Correct answer." | e2e, axe |
+| Selected states not clear | States were exposed to screen readers but changes were not announced | ✓ on the selected theme and text size; "(on)"/"(off)" next to switches; a "Right now" line; announcements for language, theme, text size and switches; switches inside their labels | e2e, axe |
+| "Tell VaaNi Go" unclear | – | "Send", and a placeholder that says "Type a command" | – |
+| Asterisk on "Speech language" | Not found in the current code | – | – |
+| No privacy page for minors | Privacy was in Settings only | `/privacy`: what stays, what leaves and when, what VaaNi never does, a note for parents and schools on consent | axe |
+| No quick start | – | "Try it now" on Home starts a lesson at once; `/guide` gives judges 3 steps, with what has and has not been tested | e2e follows the guide (wrong answer, hint, Lab phrases) |
+
+Found while checking the guide: typing "60 percent" in the Maths Lab opened the
+Percentages lesson unless the percentage bar was already chosen. It now switches to the
+bar from any activity (after the calculator, so "20 percent of 50" is still worked out).
+
+Also added: [PITCH.md](PITCH.md) (one page), [DEMO_SCRIPT.md](DEMO_SCRIPT.md) (a 90-second
+video with real screen-reader audio) and [TESTERS.md](TESTERS.md) (a 30-minute session
+and a report template).
+
+Not done, and why:
+
+- **No blind testers and no video yet.** These need real people and consent; the kit and
+  the script are ready.
+- No braille display was available. Screen-reader mode sends all speech as text to a live
+  region, which screen readers also show on a braille display, but this is untested.
+- The privacy page describes the software; it is not legal advice, and India's rules for
+  children's data should be checked by the school.

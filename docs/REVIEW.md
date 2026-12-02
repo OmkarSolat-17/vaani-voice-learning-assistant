@@ -85,7 +85,7 @@ The lesson page (under the title), the home page and `/author` show one of three
 | State | Record | Wording |
 | --- | --- | --- |
 | Draft | none | "Draft lesson: not yet reviewed by a teacher." |
-| Checked by the authors | `authorCheck`, from `lesson:selfcheck` ([AUTHORING.md](AUTHORING.md) section 7) | "Checked by the VaaNi team on <date> … Not yet reviewed by a teacher." |
+| Checked by the authors | `authorCheck`, from `lesson:selfcheck` ([AUTHORING.md](AUTHORING.md) section 7) | "Draft: not yet reviewed by a teacher. Checked by the VaaNi team on <date> …" |
 | Reviewed | `review`, from `lesson:review` | "Reviewed by <name> (<role>) on <date>." |
 
 The status is never set automatically: the scripts that wrote the draft lessons cannot
