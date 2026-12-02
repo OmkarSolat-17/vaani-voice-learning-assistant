@@ -47,6 +47,21 @@ students actually use.
   science and three AI lessons anyway, for depth rather than breadth (see below). They are
   drafts like the maths lessons.
 
+### Class 9 and 10 mathematics (Phase 12)
+
+| Lesson | File | NCERT reference (rationalised textbooks) | Builds on | Hear it / solve it |
+| --- | --- | --- | --- | --- |
+| Linear Equations in Two Variables and Their Graphs | `linear-two-variables.json` | Class 9 "Linear Equations in Two Variables", Class 10 "Pair of Linear Equations in Two Variables" | Linear Equations in One Variable | 4 Audio Graphs (a line, steep or gentle, meeting the axes, two lines); solve out loud for the intercepts and by substitution. Whole lesson in Hindi and Gujarati; the demo lesson |
+| Coordinate Geometry | `coordinate-geometry.json` | Class 9 and 10 "Coordinate Geometry" (distance and midpoint) | Rational Numbers | plane, quadrants and points described in words |
+| Polynomials | `polynomials.json` | Class 9 and 10 "Polynomials" | Linear Equations in One Variable | 2 Audio Graphs (hear the zeroes, how many zeroes); solve out loud for the zeroes |
+| Quadratic Equations | `quadratic-equations.json` | Class 10 "Quadratic Equations" | Polynomials | 2 Audio Graphs (zero product, the discriminant) |
+| Introduction to Trigonometry | `trigonometry.json` | Class 10 "Introduction to Trigonometry", "Some Applications of Trigonometry" | Coordinate Geometry | triangles described in words; heights and distances without a figure |
+
+Each has 5 concepts and is longer than the Class 8 lessons (about 8.5 to 11 minutes of
+teaching audio along the lesson path). These lessons were written last: the team's
+self-check (`lesson:selfcheck`) is **still to be recorded**, and like every lesson they
+need a teacher's review. `mappingVerified` is `false`.
+
 ## Science (Class 8, Phase 9)
 
 From the 2025-26 NCERT Class 8 science book *Curiosity* (Hindi edition *Jigyasa*). Lesson
@@ -102,7 +117,16 @@ Validated at build time and in tests by the zod schema in
   prerequisite lesson and name a real concept (checked at build time); VaaNi uses them
   for the prerequisite refresher.
 - **sections** with narration, a simpler explanation, examples and a worked example,
-  each linked to a concept
+  each linked to a concept. A worked example is spoken inside its section, step by step,
+  before the check. Maths sections can also carry an Audio Graph (`graph`) or an
+  equation to solve out loud with VaaNi checking each step (`solve`)
+- **the recap step**: after the last section and before practice, VaaNi says "Recap and
+  common mistakes.", then the simpler line of each section and up to 5 common mistakes
+  (a misconception's short `recap` wording, or its remediation: the same words VaaNi uses
+  when a student actually makes that mistake). Nothing new has to be written or
+  translated for it; in Hindi and Gujarati it uses the translation. It is also shown as two lists
+  the student can review at their own pace. Lessons with nothing to recap skip it
+  (`lib/learning/review.ts`)
 - **misconceptions** with a remediation script
 - **FAQ** — the grounded answers to likely "why" questions
 - **checks** — short verification questions per concept (asked after sections and after
