@@ -576,7 +576,7 @@ def main():
         # 10n. Authoring kit: check a lesson and a broken draft in the browser
         exp_.goto(BASE + "/author")
         expect(exp_.get_by_test_id("author-report")).to_contain_text("Checks: 0 errors, 0 warnings")
-        # The page carries all 13 full lessons; let it hydrate before choosing one.
+        # The page carries every full lesson; let it hydrate before choosing one.
         exp_.wait_for_load_state("networkidle")
         exp_.get_by_test_id("author-pick").select_option("math-mensuration")
         expect(exp_.get_by_test_id("author-listen")).to_contain_text("Perimeter and area")
@@ -610,9 +610,28 @@ def main():
         expect(sp.get_by_role("heading", level=1)).to_have_text("Evaluating an AI Model")
         sp.get_by_role("button", name="Start lesson").click()
         say(sp, "where am I")
-        expect(transcript(sp)).to_contain_text("Evaluating an AI Model, Artificial Intelligence lesson 3 of 3.")
+        expect(transcript(sp)).to_contain_text("Evaluating an AI Model, Artificial Intelligence lesson 3 of 4.")
         sp.close()
         print("ok  science and AI: lessons grouped by subject; word answers marked with the right hint; AI lesson opened by voice")
+
+        # 10p. New lessons and Gujarati: open Electricity in Gujarati by voice, switch the
+        #      explanation to Gujarati, and answer an electromagnet question.
+        gp = ex.new_page()
+        gp.on("pageerror", lambda e: errors.append(str(e)))
+        gp.goto(BASE + "/")
+        tell(gp, "વીજળી ખોલો")
+        expect(gp.get_by_role("heading", level=1)).to_have_text("Electricity: Heating and Magnetic Effects")
+        gp.get_by_role("button", name="Start lesson").click()
+        gp.get_by_role("button", name="ગુજરાતી").click()
+        expect(transcript(gp)).to_contain_text("સારું, હવેથી ગુજરાતીમાં સમજાવીશ")
+        say(gp, "next")
+        expect(transcript(gp)).to_contain_text("ભાગ 1, 3 માંથી: બંધ અને ખુલ્લો પરિપથ.")
+        expect(gp.locator('[lang="gu"]').first).to_be_visible()
+        gp.goto(BASE + "/")
+        tell(gp, "open chatbots")
+        expect(gp.get_by_role("heading", level=1)).to_have_text("Natural Language Processing")
+        gp.close()
+        print("ok  new lessons: Electricity opened in Gujarati and explained in Gujarati; NLP opened by voice")
         ex.close()
 
         # 10o. Pilot study log: off by default, participant code (never a name), no words kept
