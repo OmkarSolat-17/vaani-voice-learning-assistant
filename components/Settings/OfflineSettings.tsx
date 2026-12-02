@@ -26,9 +26,12 @@ export function SpeechRecognitionSettings({ s, set }: { s: Settings; set: Set })
   const [status, setStatus] = useState<OnDeviceStatus | null>(null);
   useEffect(() => {
     let alive = true;
+    // A browser that never answers counts as "not available" after 3 seconds.
+    const timer = window.setTimeout(() => alive && setStatus((v) => v ?? "unavailable"), 3000);
     void onDeviceStatus(s.lang).then((x) => alive && setStatus(x));
     return () => {
       alive = false;
+      window.clearTimeout(timer);
     };
   }, [s.lang]);
 
@@ -46,7 +49,7 @@ export function SpeechRecognitionSettings({ s, set }: { s: Settings; set: Set })
       <h2 id="stt-heading" className="text-xl font-semibold">
         Speech recognition
       </h2>
-      <p data-testid="on-device-status">{status ? describeOnDevice(status) : "Checking…"}</p>
+      <p data-testid="on-device-status">{status ? describeOnDevice(status) : "On-device speech recognition works in Chrome 139 or newer. Finding out about this browser."}</p>
       {status === "downloadable" ? (
         <p>
           <button type="button" className="btn btn-primary" onClick={download}>

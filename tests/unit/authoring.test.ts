@@ -243,11 +243,12 @@ describe("authors' self-check (not a teacher review)", () => {
   it("labels the three states honestly", () => {
     const draft = { status: "draft" };
     expect(reviewLabel(draft).state).toBe("draft");
-    expect(reviewLabel(draft).long).toBe("Draft lesson: not yet reviewed by a teacher.");
+    expect(reviewLabel(draft).long).toBe("Draft: not yet reviewed by a teacher.");
     const team = { status: "draft", authorCheck: { by: "VaaNi team", date: "2026-11-30", checked: { answers: true as const, listening: true as const, hindi: true } } };
     expect(reviewLabel(team).state).toBe("team-checked");
-    expect(reviewLabel(team).long).toMatch(/^Checked by VaaNi team on 2026-11-30: .*Not yet reviewed by a teacher\.$/);
-    expect(reviewLabel(team).short).toContain("teacher review pending");
+    expect(reviewLabel(team).long).toMatch(/^Draft: not yet reviewed by a teacher\. Checked by VaaNi team on 2026-11-30: /);
+    // A team check is still a draft: the card leads with that, not with "checked".
+    expect(reviewLabel(team).short).toBe("Draft · teacher review pending");
     expect(reviewLabel(team).long).not.toMatch(/^Reviewed/);
     const reviewed = {
       status: "reviewed",

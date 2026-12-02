@@ -54,6 +54,11 @@ export function ProgressDashboard({ catalog }: { catalog: LessonMeta[] }) {
   }, [catalog]);
 
   useEffect(load, [load]);
+  // Never stay on the placeholder: if storage does not answer in 4 seconds, show the empty state.
+  useEffect(() => {
+    const t = window.setTimeout(() => setItems((v) => v ?? []), 4000);
+    return () => window.clearTimeout(t);
+  }, []);
 
   const clearAll = async () => {
     await getProgressRepository().clear(getStudentId());
@@ -98,7 +103,16 @@ export function ProgressDashboard({ catalog }: { catalog: LessonMeta[] }) {
       ) : null}
 
       {items === null ? (
-        <p className="text-muted">Loading…</p>
+        <div className="card flex flex-col gap-3" data-testid="progress-loading">
+          <p>Your progress is kept only in this browser, so it appears here once the page has loaded.</p>
+          <p>
+            No progress yet?{" "}
+            <Link href="/" className="link">
+              Start your first lesson
+            </Link>
+            .
+          </p>
+        </div>
       ) : rows.length === 0 ? (
         <div className="card flex flex-col gap-3">
           <p>You haven&apos;t started any lessons yet.</p>

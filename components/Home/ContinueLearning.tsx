@@ -20,7 +20,9 @@ const ACTION: Record<Recommendation["kind"], "continueAction" | "startAction" | 
 export function ContinueLearning({ catalog }: { catalog: LessonMeta[] }) {
   const [settings] = useSettings();
   const lang = uiLangFrom(settings.lang);
-  const [rec, setRec] = useState<Recommendation | null | undefined>(undefined);
+  // Starts with the first-visit suggestion (also what is shown before JavaScript
+  // runs), then updates from progress saved on this device.
+  const [rec, setRec] = useState<Recommendation | null>(() => recommendNext(catalog, []));
 
   useEffect(() => {
     let alive = true;
@@ -40,9 +42,7 @@ export function ContinueLearning({ catalog }: { catalog: LessonMeta[] }) {
       <h2 id="continue-heading" className="text-2xl font-bold" lang={lang}>
         {t("continueHeading", lang)}
       </h2>
-      {rec === undefined ? (
-        <p className="text-muted" lang={lang}>{t("loading", lang)}</p>
-      ) : !rec || !lesson ? (
+      {!rec || !lesson ? (
         <p lang={lang}>{t("noLessons", lang)}</p>
       ) : (
         <>

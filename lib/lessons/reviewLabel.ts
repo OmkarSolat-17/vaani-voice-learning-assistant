@@ -26,8 +26,8 @@ export function reviewLabel(l: { status: string; review?: Review; authorCheck?: 
   if (l.authorCheck)
     return {
       state: "team-checked",
-      short: `Checked by ${l.authorCheck.by} · teacher review pending`,
-      long: `Checked by ${l.authorCheck.by} on ${l.authorCheck.date}: every answer worked out again and every line read for sense. Not yet reviewed by a teacher.`,
+      short: "Draft · teacher review pending",
+      long: `Draft: not yet reviewed by a teacher. Checked by ${l.authorCheck.by} on ${l.authorCheck.date}: every answer worked out again and every line read for sense.`,
     };
-  return { state: "draft", short: "Draft — awaiting teacher review", long: "Draft lesson: not yet reviewed by a teacher." };
+  return { state: "draft", short: "Draft · teacher review pending", long: "Draft: not yet reviewed by a teacher." };
 }

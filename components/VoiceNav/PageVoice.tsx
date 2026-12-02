@@ -238,14 +238,14 @@ export function PageVoice({ catalog }: { catalog: LessonMeta[] }) {
           className="field min-w-0 flex-1"
           value={text}
           onChange={(e) => setText(e.target.value)}
-          placeholder="continue, open percentages, how am I doing"
+          placeholder="Type a command: continue, open percentages, how am I doing"
           aria-describedby="page-command-hint"
           autoComplete="off"
           enterKeyHint="go"
           data-testid="page-command"
         />
         <button type="submit" className="btn" disabled={!text.trim()}>
-          Go
+          Send
         </button>
         {voice.sttSupported ? (
           <button

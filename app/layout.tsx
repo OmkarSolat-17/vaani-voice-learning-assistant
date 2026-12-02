@@ -50,6 +50,12 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           <PageVoice catalog={listLessons().map(toLessonMeta)} />
           <RouteFocus />
           <main id="main" tabIndex={-1} className="mx-auto max-w-4xl px-4 py-10">
+            <noscript>
+              <p className="card mb-6 border-warn bg-warn-soft">
+                VaaNi needs JavaScript to speak, listen and keep your progress. Please turn JavaScript on, or open
+                VaaNi in Chrome, Edge, Firefox or Safari.
+              </p>
+            </noscript>
             {children}
           </main>
           <footer className="mt-6 border-t border-line">
@@ -57,10 +63,10 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
               <p>
                 <span className="mb-1 block font-bold text-ink">Privacy</span>
                 {PRIVACY_SHORT}{" "}
-                <a href="/settings#privacy" className="link">
-                  Details
+                <a href="/privacy" className="link">
+                  Privacy and children&apos;s data
                 </a>
-                . Lessons are checked by the VaaNi team; teacher review is still pending.
+                . All lessons are drafts: checked by the VaaNi team, teacher review pending.
               </p>
               <p>
                 <span className="mb-1 block font-bold text-ink">No smartphone?</span>
@@ -70,7 +76,11 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
                 .
               </p>
               <p>
-                <span className="mb-1 block font-bold text-ink">For teachers</span>
+                <span className="mb-1 block font-bold text-ink">For teachers and judges</span>
+                <a href="/guide" className="link">
+                  Try VaaNi in 3 steps
+                </a>
+                .{" "}
                 <a href="/teacher" className="link">
                   Teacher view
                 </a>{" "}

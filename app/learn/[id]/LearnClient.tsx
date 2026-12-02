@@ -53,6 +53,21 @@ export function LearnClient({
   const mastery = lessonMastery(lesson, session.concepts);
   const micAvailable = voice.sttSupported === true;
   const keys = settings.shortcuts ? settings.shortcutKeys : null;
+  // "Try it now" on the home page links here with ?try=1: start (or continue)
+  // at once. The click that brought the student here counts as the gesture
+  // browsers need before speaking; without one, the Start button gets focus.
+  const tried = useRef(false);
+  const { loaded, startFresh, resume } = session;
+  const hasSaved = !!session.saved && !session.saved.completed;
+  useEffect(() => {
+    if (tried.current || !loaded || started) return;
+    if (new URLSearchParams(window.location.search).get("try") !== "1") return;
+    tried.current = true;
+    window.history.replaceState(null, "", window.location.pathname);
+    if (navigator.userActivation && !navigator.userActivation.hasBeenActive) return;
+    if (hasSaved) resume();
+    else startFresh();
+  }, [loaded, started, hasSaved, resume, startFresh]);
   // Deterministic seed: only the count is needed here (render must stay pure).
   const warmupCount = useMemo(() => warmupQuestions(lesson, 1).length, [lesson]);
 

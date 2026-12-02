@@ -30,25 +30,30 @@ function Toggle({
   onChange: (v: boolean) => void;
 }) {
   const id = useId();
+  const announce = useAnnouncer();
+  // The switch sits inside its label, so a screen reader meets one item, not a
+  // switch followed by the same words again.
   return (
-    <div className="flex items-start gap-3">
-      <input
-        id={id}
-        type="checkbox"
-        role="switch"
-        checked={checked}
-        onChange={(e) => onChange(e.target.checked)}
-        aria-describedby={`${id}-d`}
-        className="mt-1 h-6 w-6 shrink-0 accent-[var(--accent)]"
-      />
-      <div>
-        <label htmlFor={id} className="font-semibold">
-          {label}
-        </label>
-        <p id={`${id}-d`} className="text-sm text-muted">
-          {description}
-        </p>
-      </div>
+    <div className="flex flex-col gap-1">
+      <label className="flex cursor-pointer items-start gap-3 font-semibold">
+        <input
+          type="checkbox"
+          role="switch"
+          checked={checked}
+          onChange={(e) => {
+            onChange(e.target.checked);
+            announce(`${label}: ${e.target.checked ? "on" : "off"}.`);
+          }}
+          aria-describedby={`${id}-d`}
+          className="mt-1 h-6 w-6 shrink-0 accent-[var(--accent)]"
+        />
+        <span>
+          {label} <span aria-hidden="true" className="text-sm font-normal text-muted">({checked ? "on" : "off"})</span>
+        </span>
+      </label>
+      <p id={`${id}-d`} className="ml-9 text-sm text-muted">
+        {description}
+      </p>
     </div>
   );
 }
@@ -84,6 +89,7 @@ function Choice<T extends string>({
               onChange={() => onChange(o.value)}
               className="sr-only"
             />
+            {value === o.value ? <span aria-hidden="true">✓ </span> : null}
             {o.label}
           </label>
         ))}
@@ -119,6 +125,12 @@ export function SettingsForm() {
     <div className="flex flex-col gap-6">
       <h1 className="text-3xl font-bold">Settings</h1>
       <p className="text-muted">Changes are saved automatically on this device.</p>
+      <p className="card" data-testid="settings-now">
+        <strong>Right now:</strong> speech in {SUPPORTED_LANGS.find((l) => l.code === s.lang)?.label ?? s.lang} ·{" "}
+        {s.theme === "dark" ? "night" : s.theme === "contrast" ? "high contrast" : "light"} theme ·{" "}
+        {s.textSize === "xlarge" ? "extra large" : s.textSize} text · screen-reader mode {s.screenReaderMode ? "on" : "off"} ·
+        keyboard shortcuts {!s.shortcuts ? "off" : s.shortcutKeys === "single" ? "single letters" : "Alt + Shift + letter"}.
+      </p>
 
       <section aria-labelledby="voice-heading" className="card flex flex-col gap-4">
         <h2 id="voice-heading" className="text-xl font-semibold">
@@ -173,7 +185,9 @@ export function SettingsForm() {
           <label htmlFor="lang" className="font-semibold">
             Speech language
           </label>
-          <select id="lang" className="field max-w-md" value={s.lang} onChange={(e) => set({ lang: e.target.value })}>
+          <select id="lang" className="field max-w-md" value={s.lang} onChange={(e) =>
+              set({ lang: e.target.value }, `Speech language: ${SUPPORTED_LANGS.find((l) => l.code === e.target.value)?.label ?? e.target.value}.`)
+            }>
             {SUPPORTED_LANGS.map((l) => (
               <option key={l.code} value={l.code} lang={l.code}>
                 {l.label}
@@ -217,19 +231,10 @@ export function SettingsForm() {
             <summary className="cursor-pointer font-semibold">Learn the sounds</summary>
             <ul className="mt-2 flex flex-col gap-2">
               {EARCON_GUIDE.map((e) => (
-                <li key={e.name} className="flex flex-wrap items-center gap-2">
-                  <button
-                    type="button"
-                    className="btn"
-                    onClick={() => {
-                      playEarcon(e.name);
-                      announce(e.meaning);
-                    }}
-                  >
-                    Play
-                    <span className="sr-only">: {e.meaning}</span>
+                <li key={e.name}>
+                  <button type="button" className="btn text-left" onClick={() => playEarcon(e.name)}>
+                    <span aria-hidden="true">▶ </span>Play: {e.meaning}
                   </button>
-                  <span aria-hidden="true">{e.meaning}</span>
                 </li>
               ))}
             </ul>

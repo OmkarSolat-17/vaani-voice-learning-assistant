@@ -37,7 +37,7 @@ const FEATURES = [
   { title: "Explains out loud", text: "Every idea is told like a teacher would, with Indian examples: rupees, marks, cricket, monsoon winds." },
   { title: "Answers your questions", text: "Ask “why do we divide by 100?” by voice or keyboard. Answers come from the lesson." },
   { title: "Never stuck", text: "Say repeat, simpler, example, hint, go back or where am I, at any moment." },
-  { title: "Works with screen readers", text: "NVDA, JAWS, VoiceOver and TalkBack, keyboard only, offline, in English and Hindi." },
+  { title: "Works with screen readers", text: "Built for NVDA, JAWS, VoiceOver and TalkBack, keyboard only and offline. Explanations in English, Hindi and Gujarati." },
 ];
 
 export default function Home() {
@@ -55,13 +55,21 @@ export default function Home() {
           <h1 className="text-5xl font-extrabold sm:text-6xl">{strings.appName}</h1>
           <p className="gradient-text text-2xl font-bold sm:text-3xl">{strings.tagline}</p>
           <p className="max-w-2xl text-lg text-muted">{strings.intro}</p>
+          <p className="flex flex-wrap items-center gap-3">
+            <Link href="/learn/math-percentages?try=1" className="btn btn-primary btn-lg" data-testid="try-now">
+              Try it now: start a lesson
+            </Link>
+            <Link href="/guide" className="link">
+              Judges and teachers: try VaaNi in 3 steps
+            </Link>
+          </p>
           <ul className="flex flex-wrap gap-2 text-sm" aria-label="At a glance">
             <li className="chip chip-teal">{groups.length} subjects</li>
             <li className="chip chip-teal">{lessons.length} lessons</li>
             <li className="chip chip-teal">{ideas} ideas</li>
             <li className="chip chip-teal">Voice or keyboard</li>
             <li className="chip chip-teal">Works offline</li>
-            <li className="chip chip-teal">English · हिन्दी</li>
+            <li className="chip chip-teal">English · हिन्दी · ગુજરાતી</li>
           </ul>
         </div>
         <div className="hidden md:block" aria-hidden="true">

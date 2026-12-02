@@ -384,6 +384,17 @@ export function MathsLab() {
         return calcDo(t, input);
       }
     }
+    // "60 percent" from any activity opens the percentage bar (after the calculator,
+    // so "20 percent of 50" is still worked out step by step).
+    if (cur !== "percent" && /\b(?:percent|per cent|%)/.test(c + input)) {
+      const p = parsePercent(t);
+      if (p !== null) {
+        setActivity("percent");
+        st.current = { ...st.current, activity: "percent" };
+        percentDo(p);
+        return true;
+      }
+    }
     if (fromBar) return false;
     say(`I heard: ${input}. I didn't understand that here. ${activityById(cur).help} To leave the lab, say home.`, { tone: "notice" });
     return false;

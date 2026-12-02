@@ -546,9 +546,9 @@ def main():
 
         # 10m. Share with a teacher (opt-in file), and the teacher view (nothing uploaded)
         exp_.goto(BASE + "/learn/math-rational-numbers")
-        # Honest label: checked by the authors, but never "reviewed" without a teacher.
+        # Honest label: a draft until a teacher signs it off, even though the authors checked it.
         expect(exp_.get_by_test_id("review-status")).to_have_text(
-            re.compile(r"^Checked by the VaaNi team on \d{4}-\d{2}-\d{2}: .*Not yet reviewed by a teacher\.$")
+            re.compile(r"^Draft: not yet reviewed by a teacher\. Checked by the VaaNi team on \d{4}-\d{2}-\d{2}: ")
         )
         exp_.get_by_role("button", name="Start lesson").click()
         expect(transcript(exp_)).to_contain_text("Welcome to Rational Numbers")
@@ -595,7 +595,7 @@ def main():
             expect(sp.get_by_role("heading", level=3, name=subject)).to_be_visible()
         sp.get_by_role("link", name="Exploring Forces").click()
         expect(sp.get_by_role("heading", level=1)).to_have_text("Exploring Forces")
-        expect(sp.get_by_test_id("review-status")).to_contain_text("Checked by the VaaNi team")
+        expect(sp.get_by_test_id("review-status")).to_contain_text("Draft: not yet reviewed by a teacher.")
         sp.get_by_role("button", name="Start lesson").click()
         say(sp, "next")
         expect(sp.get_by_role("heading", name="Section 1 of 3: Pushes and pulls")).to_be_visible()
@@ -678,6 +678,53 @@ def main():
         expect(mp.get_by_test_id("page-reply")).to_contain_text("This week's challenge")
         mc.close()
         print("ok  motivation: streak and badges by voice (English and Hindi), badge spoken in a lesson, Progress panel, certificate download")
+
+        # 10r. A judge's first minute: no stuck "Loading" without JavaScript, "Try it now"
+        #      starts a lesson at once, the guide and privacy pages, clear settings states.
+        nj = browser.new_context(java_script_enabled=False)
+        njp = nj.new_page()
+        for path in ("/", "/progress", "/settings"):
+            njp.goto(BASE + path)
+            body = njp.inner_text("body")
+            assert "Loading" not in body and "Checking" not in body, (path, body[:300])
+            assert "VaaNi needs JavaScript" in body, path
+        njp.goto(BASE + "/")
+        assert "Start: Fractions and Decimals" in njp.inner_text("body")
+        njp.goto(BASE + "/progress")
+        assert "Start your first lesson" in njp.inner_text("body")
+        nj.close()
+        jc = browser.new_context()
+        jc.add_init_script("localStorage.setItem('vaani-settings', JSON.stringify({onboarded: true}))")
+        jp = jc.new_page()
+        jp.on("pageerror", lambda e: errors.append(str(e)))
+        jp.goto(BASE + "/")
+        jp.get_by_test_id("try-now").click()
+        expect(jp.get_by_role("heading", level=1)).to_have_text("Understanding Percentages")
+        expect(transcript(jp)).to_contain_text("Welcome to Understanding Percentages")
+        expect(jp).to_have_url(BASE + "/learn/math-percentages")
+        # the guide's lab examples work as typed, from the number line
+        jp.goto(BASE + "/lab")
+        lab_reply = jp.get_by_test_id("lab-reply")
+        for text, want in (("go to minus 5", "minus 5"), ("compare 3/4 and 2/3", "3 quarters is bigger"), ("60 percent", "60 percent")):
+            jp.get_by_test_id("lab-input").fill(text)
+            jp.get_by_test_id("lab-input").press("Enter")
+            expect(lab_reply).to_contain_text(want)
+        expect(jp).to_have_url(BASE + "/lab")
+        jp.goto(BASE + "/guide")
+        expect(jp.get_by_role("heading", level=1)).to_have_text("Try VaaNi in 3 steps")
+        jp.get_by_role("link", name="Privacy", exact=True).click()
+        expect(jp.get_by_role("heading", level=1)).to_have_text("Privacy and children's data")
+        jp.goto(BASE + "/settings")
+        expect(jp.get_by_test_id("settings-now")).to_contain_text("night theme")
+        jp.get_by_text("Learn the sounds").click()
+        expect(jp.get_by_role("button", name="Play: Correct answer.", exact=True)).to_be_visible()
+        jp.get_by_role("radio", name="Light").check(force=True)
+        expect(jp.get_by_test_id("settings-now")).to_contain_text("light theme")
+        expect(jp.get_by_test_id("announcer-polite")).to_contain_text("Theme: light.")
+        jp.get_by_role("switch", name="Vibration").uncheck()
+        expect(jp.get_by_test_id("announcer-polite")).to_contain_text("Vibration: off.")
+        jc.close()
+        print("ok  judges: no stuck Loading without JavaScript, Try it now starts a lesson, guide and privacy pages, settings states shown and announced")
 
         # 10o. Pilot study log: off by default, participant code (never a name), no words kept
         pc = browser.new_context(accept_downloads=True)
