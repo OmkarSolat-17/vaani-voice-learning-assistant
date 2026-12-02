@@ -25,12 +25,13 @@ export default async function LearnPage({
   if (!lesson) notFound();
   const all = listLessons();
   const hi = getTranslation(id, "hi-IN");
+  const gu = getTranslation(id, "gu-IN");
   return (
     <LearnClient
       lesson={lesson}
       catalog={all.map(toLessonMeta)}
       refreshers={refreshersFor(lesson, all)}
-      translations={hi ? { "hi-IN": hi } : {}}
+      translations={{ ...(hi ? { "hi-IN": hi } : {}), ...(gu ? { "gu-IN": gu } : {}) }}
     />
   );
 }

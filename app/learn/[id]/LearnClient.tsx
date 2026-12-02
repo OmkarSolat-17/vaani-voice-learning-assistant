@@ -348,8 +348,9 @@ export function LearnClient({
             <fieldset className="card">
               <legend className="float-left mb-1 w-full text-lg font-semibold">Explain in</legend>
               <p className="clear-left text-sm text-muted">
-                Or say &ldquo;Hindi mein samjhao&rdquo; or &ldquo;English mein&rdquo;. Questions stay in English; you can
-                answer in either language. Hindi text is a draft awaiting review by a native speaker.
+                Or say &ldquo;Hindi mein samjhao&rdquo;, &ldquo;Gujarati ma samjavo&rdquo; or &ldquo;English mein&rdquo;.
+                Questions stay in English; you can answer in any of these languages. Hindi and Gujarati text are drafts
+                awaiting review by native speakers.
               </p>
               <div className="mt-2 flex flex-wrap gap-2">
                 {session.explainLangs.map((l) => (

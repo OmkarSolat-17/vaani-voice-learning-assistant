@@ -84,3 +84,23 @@ describe("Hindi questions and numbers elsewhere", () => {
     expect(parsePercent(labText("पचास प्रतिशत"))).toBe(50); // MathsLab runs labText first
   });
 });
+
+describe("Gujarati phrases around translated text", () => {
+  it("uses Gujarati for the part number, the tip and examples", () => {
+    const base = getTranslation("math-percentages", "hi-IN")!;
+    const lesson = getLesson("math-percentages")!;
+    const gu = { ...base, language: "gu-IN" as const };
+    expect(sectionTextLocal(lesson, 0, gu)).toMatch(/^ભાગ 1, 4 માંથી: /);
+    expect(sectionTextLocal(lesson, 0, gu)).toContain("આગળ વધવા માટે");
+    expect(sectionTextLocal(lesson, 0, gu)).not.toMatch(/^भाग/);
+    expect(exampleLocal("intro", gu, 0)).toMatch(/^ઉદાહરણ: /);
+  });
+  it("switches to Gujarati in Gujarati, and warns about a missing Gujarati voice in English", () => {
+    const base = getTranslation("math-percentages", "hi-IN")!;
+    const tr = { "gu-IN": { ...base, language: "gu-IN" as const } };
+    const m = switchMessage("gu-IN", tr, { hasVoice: true });
+    expect(m.switched).toBe(true);
+    expect(m.text).toMatch(/^સારું, હવેથી ગુજરાતીમાં/);
+    expect(switchMessage("gu-IN", tr, { hasVoice: false }).text).toMatch(/no Gujarati voice/);
+  });
+});

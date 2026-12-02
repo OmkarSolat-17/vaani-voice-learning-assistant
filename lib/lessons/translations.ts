@@ -14,6 +14,19 @@ import hiMatter from "@/content/lessons/science/hi/elements-compounds-mixtures.j
 import hiWhatIsAi from "@/content/lessons/ai/hi/what-is-ai.json";
 import hiProjectCycle from "@/content/lessons/ai/hi/project-cycle.json";
 import hiEvaluation from "@/content/lessons/ai/hi/evaluating-models.json";
+import guFractions from "@/content/lessons/math/gu/fractions-decimals.json";
+import guPercentages from "@/content/lessons/math/gu/percentages.json";
+import guProfit from "@/content/lessons/math/gu/profit-loss-discount.json";
+import guRatio from "@/content/lessons/math/gu/ratio-proportion.json";
+import guRational from "@/content/lessons/math/gu/rational-numbers.json";
+import guEquations from "@/content/lessons/math/gu/linear-equations.json";
+import guMensuration from "@/content/lessons/math/gu/mensuration.json";
+import guForces from "@/content/lessons/science/gu/exploring-forces.json";
+import guPressure from "@/content/lessons/science/gu/pressure-winds.json";
+import guMatter from "@/content/lessons/science/gu/elements-compounds-mixtures.json";
+import guWhatIsAi from "@/content/lessons/ai/gu/what-is-ai.json";
+import guProjectCycle from "@/content/lessons/ai/gu/project-cycle.json";
+import guEvaluation from "@/content/lessons/ai/gu/evaluating-models.json";
 
 // Explanations in Indian languages, keyed by lesson. Validated when this
 // module loads, so a missing section or a changed number fails the build.
@@ -34,6 +47,19 @@ const sources: [string, unknown][] = [
   ["content/lessons/ai/hi/what-is-ai.json", hiWhatIsAi],
   ["content/lessons/ai/hi/project-cycle.json", hiProjectCycle],
   ["content/lessons/ai/hi/evaluating-models.json", hiEvaluation],
+  ["content/lessons/math/gu/fractions-decimals.json", guFractions],
+  ["content/lessons/math/gu/percentages.json", guPercentages],
+  ["content/lessons/math/gu/profit-loss-discount.json", guProfit],
+  ["content/lessons/math/gu/ratio-proportion.json", guRatio],
+  ["content/lessons/math/gu/rational-numbers.json", guRational],
+  ["content/lessons/math/gu/linear-equations.json", guEquations],
+  ["content/lessons/math/gu/mensuration.json", guMensuration],
+  ["content/lessons/science/gu/exploring-forces.json", guForces],
+  ["content/lessons/science/gu/pressure-winds.json", guPressure],
+  ["content/lessons/science/gu/elements-compounds-mixtures.json", guMatter],
+  ["content/lessons/ai/gu/what-is-ai.json", guWhatIsAi],
+  ["content/lessons/ai/gu/project-cycle.json", guProjectCycle],
+  ["content/lessons/ai/gu/evaluating-models.json", guEvaluation],
 ];
 
 const all: LessonTranslation[] = sources.map(([file, raw]) => {

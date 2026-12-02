@@ -14,12 +14,27 @@ export function effectiveExplain(choice: Explain | null, speechLang: string, tr:
   return want !== "en" && tr[want] ? want : "en";
 }
 
+// The few fixed phrases VaaNi adds around translated lesson text.
+const PHRASES: Record<ExplainLang, { part: (n: number, of: number) => string; tip: string; example: string }> = {
+  "hi-IN": {
+    part: (n, of) => `भाग ${n}, ${of} में से`,
+    tip: " आगे बढ़ने के लिए आगे बोलो, या कुछ भी पूछो।",
+    example: "उदाहरण",
+  },
+  "gu-IN": {
+    part: (n, of) => `ભાગ ${n}, ${of} માંથી`,
+    tip: " આગળ વધવા માટે આગળ બોલો, અથવા કંઈ પણ પૂછો.",
+    example: "ઉદાહરણ",
+  },
+};
+
 export function sectionTextLocal(lesson: Lesson, index: number, t: LessonTranslation): string {
   const sec = lesson.sections[index];
   const tr = t.sections[sec.id];
-  const tip = index === 0 ? " आगे बढ़ने के लिए आगे बोलो, या कुछ भी पूछो।" : "";
-  const title = /[?!।.]$/.test(tr.title) ? tr.title : `${tr.title}।`;
-  return `भाग ${index + 1}, ${lesson.sections.length} में से: ${title} ${tr.narration}${tip}`;
+  const p = PHRASES[t.language];
+  const tip = index === 0 ? p.tip : "";
+  const title = /[?!।.]$/.test(tr.title) ? tr.title : `${tr.title}${t.language === "gu-IN" ? "." : "।"}`;
+  return `${p.part(index + 1, lesson.sections.length)}: ${title} ${tr.narration}${tip}`;
 }
 
 export function simplerLocal(lesson: Lesson, sectionId: string, t: LessonTranslation): string | undefined {
@@ -32,7 +47,7 @@ export function simplerLocal(lesson: Lesson, sectionId: string, t: LessonTransla
 export function exampleLocal(sectionId: string, t: LessonTranslation, n: number): string | undefined {
   const ex = t.sections[sectionId]?.examples ?? [];
   if (!ex.length) return undefined;
-  return `उदाहरण: ${ex[n % ex.length]}`;
+  return `${PHRASES[t.language].example}: ${ex[n % ex.length]}`;
 }
 
 /** What VaaNi says when the student asks for another language. */
@@ -52,11 +67,13 @@ export function switchMessage(
       switched: false,
     };
   }
+  const name = want === "gu-IN" ? "Gujarati" : "Hindi";
   const warn = opts.hasVoice
     ? ""
-    : " This device has no Hindi voice, so it may sound wrong. You can add Hindi in your phone's text-to-speech settings, or say English mein to switch back.";
-  return {
-    text: `ठीक है, अब से हिंदी में समझाया जाएगा। सवाल अंग्रेज़ी में रहेंगे, पर जवाब हिंदी में भी बोल सकते हो। अंग्रेज़ी के लिए बोलो English mein.${warn}`,
-    switched: true,
-  };
+    : ` This device has no ${name} voice, so it may sound wrong. You can add ${name} in your phone's text-to-speech settings, or say English mein to switch back.`;
+  const text =
+    want === "gu-IN"
+      ? "સારું, હવેથી ગુજરાતીમાં સમજાવીશ. પ્રશ્નો અંગ્રેજીમાં રહેશે, પણ જવાબ ગુજરાતીમાં પણ બોલી શકો છો. અંગ્રેજી માટે બોલો English mein."
+      : "ठीक है, अब से हिंदी में समझाया जाएगा। सवाल अंग्रेज़ी में रहेंगे, पर जवाब हिंदी में भी बोल सकते हो। अंग्रेज़ी के लिए बोलो English mein.";
+  return { text: `${text}${warn}`, switched: true };
 }
