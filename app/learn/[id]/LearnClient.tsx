@@ -11,6 +11,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import type { Lesson } from "@/lib/lessons/types";
 import { useLearningSession } from "@/lib/learning/useLearningSession";
 import { currentQuestion, isAnswering, phaseLabel } from "@/lib/learning/flow";
+import { reviewView } from "@/lib/learning/review";
 import { describeMastery, emptyMastery, lessonMastery, type MasteryStatus } from "@/lib/learning/mastery";
 import type { LessonMeta } from "@/lib/learning/recommend";
 import { useShortcuts } from "@/lib/a11y/useShortcuts";
@@ -145,7 +146,9 @@ export function LearnClient({
               ? lesson.sections.length + lesson.practice.length + step.index
               : step.kind === "summary"
                 ? total
-                : step.returnTo.kind === "section"
+                : step.kind === "review"
+                  ? lesson.sections.length
+                  : step.returnTo.kind === "section"
                   ? step.returnTo.index + 1
                   : lesson.sections.length;
     return Math.round((done / Math.max(total, 1)) * 100);
@@ -272,6 +275,7 @@ export function LearnClient({
             {section ? (
               <SectionTools section={section} onHearGraph={session.hearGraph} onWorkedExample={session.workedExample} />
             ) : null}
+            {!repair && !warm && step.kind === "review" ? <ReviewCard view={reviewView(lesson)} /> : null}
             {repair && repairQ ? (
               <div className="flex flex-col gap-3" data-testid="refresher">
                 <p className="text-sm text-muted">
@@ -689,5 +693,34 @@ function MasteryIcon({ status }: { status: MasteryStatus }) {
     <svg {...common}>
       <circle cx="12" cy="12" r="9.5" fill="none" stroke="var(--muted)" strokeWidth="2" />
     </svg>
+  );
+}
+
+// Recap and common mistakes, as lists the student can review at their own pace.
+function ReviewCard({ view }: { view: { recap: string[]; mistakes: string[] } }) {
+  return (
+    <div className="flex flex-col gap-4" data-testid="review">
+      {view.recap.length ? (
+        <div>
+          <h3 className="text-lg font-semibold">What you learned</h3>
+          <ol className="ml-5 flex list-decimal flex-col gap-1">
+            {view.recap.map((r) => (
+              <li key={r}>{r}</li>
+            ))}
+          </ol>
+        </div>
+      ) : null}
+      {view.mistakes.length ? (
+        <div className="rounded-2xl border-2 border-warn bg-warn-soft p-4">
+          <h3 className="text-lg font-semibold">Common mistakes to watch out for</h3>
+          <ol className="ml-5 flex list-decimal flex-col gap-1">
+            {view.mistakes.map((m) => (
+              <li key={m}>{m}</li>
+            ))}
+          </ol>
+        </div>
+      ) : null}
+      <p className="text-sm text-muted">Say next for the practice questions, or repeat to hear this again.</p>
+    </div>
   );
 }

@@ -22,6 +22,7 @@ import { isGeneratedId } from "@/lib/practice/generators";
 import { contextHelp, orientationText, spellOut } from "./orientation";
 import { scriptLang } from "@/lib/i18n/indic";
 import { workedExampleSpeech } from "@/lib/lab/lessonLinks";
+import { reviewText } from "./review";
 import { hasVoiceFor } from "@/lib/speech/adapters/browserTts";
 import {
   effectiveExplain,
@@ -296,12 +297,16 @@ export function useLearningSession(
           if (local) return sectionTextLocal(lesson, step.index, local);
           const sec = lesson.sections[step.index];
           const tip = step.index === 0 ? " Say next to continue, or ask me anything." : "";
-          return `Section ${step.index + 1} of ${lesson.sections.length}: ${withStop(sec.title)} ${sec.narration}${tip}`;
+          // The worked example follows the explanation (say next to skip it).
+          const worked = sec.workedExample ? ` ${workedExampleSpeech(sec.workedExample)}` : "";
+          return `Section ${step.index + 1} of ${lesson.sections.length}: ${withStop(sec.title)} ${sec.narration}${worked}${tip}`;
         }
         case "check": {
           const q = currentQuestion(step, lesson);
           return `Quick check. ${q?.prompt ?? ""}`;
         }
+        case "review":
+          return reviewText(lesson, translations[explainNow() as keyof Translations]);
         case "practice": {
           const q = lesson.practice[step.index];
           return `Practice ${step.index + 1} of ${lesson.practice.length}. ${q?.prompt ?? ""}`;

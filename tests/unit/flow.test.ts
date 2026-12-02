@@ -103,10 +103,8 @@ describe("previousStep (go back)", () => {
     expect(previousStep({ kind: "welcome" }, lesson)).toEqual({ kind: "welcome" });
     expect(previousStep({ kind: "section", index: 0 }, lesson)).toEqual({ kind: "welcome" });
     expect(previousStep({ kind: "section", index: 2 }, lesson)).toEqual({ kind: "section", index: 1 });
-    expect(previousStep({ kind: "practice", index: 0, attempt: 1 }, lesson)).toEqual({
-      kind: "section",
-      index: lesson.sections.length - 1,
-    });
+    expect(previousStep({ kind: "practice", index: 0, attempt: 1 }, lesson)).toEqual({ kind: "review" });
+    expect(previousStep({ kind: "review" }, lesson)).toEqual({ kind: "section", index: lesson.sections.length - 1 });
     expect(previousStep({ kind: "quiz", index: 0 }, lesson).kind).toBe("practice");
     expect(previousStep({ kind: "summary" }, lesson)).toEqual({ kind: "quiz", index: lesson.quiz.length - 1 });
   });

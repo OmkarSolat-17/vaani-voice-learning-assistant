@@ -28,12 +28,28 @@ Every English lesson must have a Hindi translation; the tests fail without one.
   `npm run lesson:review` changes them, after a teacher signs off.
 - `curriculum` with `mappingVerified: false` until a teacher checks the NCERT chapter.
 - `concepts`: the small ideas the lesson teaches. Mastery and revision work per concept.
-- `sections`: each has `title`, `narration`, a `simpler` re-telling, `examples`, and
-  optionally a `workedExample` (problem, steps, answer).
+- `sections`: each has `title`, `narration`, a `simpler` re-telling, `examples`, and a
+  `workedExample` (problem, steps, answer). Every section in our lessons has one; it is
+  spoken straight after the narration (in English), and a unit test checks none is missing.
 - `checks` (one or more per concept), `practice` and `quiz` questions. Each question has
   `prompt`, `expected`, `accept` (other ways to say the answer), `hints`, and
   `misconceptionAnswers` (wrong answers that show a known mistake).
-- `misconceptions` (id, description, what to say) and `faq`.
+- `misconceptions` (id, description, what to say) and `faq`. If the `remediation` answers
+  a particular reply ("Your division was right…"), add a `recap` line that works as
+  general advice.
+
+**Recap and common mistakes.** After the last section, VaaNi reads a recap and the
+lesson's common mistakes before the practice questions. Nothing extra to write: the
+recap is each section's `simpler` line, in order, and the mistakes are the first five
+`misconceptions` (their `recap` line, else their `remediation`). So write `simpler`
+lines that still make sense on their own, out of context. In Hindi or Gujarati the recap
+uses the translated `simpler` lines; a translation can also give
+`misconceptions: { "<id>": { "remediation": "…" } }`, otherwise the mistakes are read in
+English and VaaNi says so.
+
+**How long is it?** `npm run lesson:stats` prints the minutes of teaching audio per
+lesson (at 150 words a minute): along the lesson path (welcome, sections, worked
+examples, recap and mistakes), and with the on-request `simpler` and `examples` added.
 
 Our current lessons use 8 checks, 3 practice and 5 quiz questions. Copying an existing
 lesson such as `content/lessons/math/mensuration.json` is the easiest start.

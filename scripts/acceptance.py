@@ -911,6 +911,30 @@ def main():
         dc.close()
         print("ok  demo mode: 'judges demo' opens Asha's 3 moments; graph, solve slip and Gujarati all play; try-it link opens the solver")
 
+        # 15. Deeper lessons: worked example spoken in the section, then recap and common mistakes before practice
+        rv = browser.new_context()
+        rv.add_init_script("localStorage.setItem('vaani-settings', JSON.stringify({onboarded: true}))")
+        rvp = rv.new_page()
+        rvp.on("pageerror", lambda e: errors.append(str(e)))
+        rvp.goto(BASE + "/learn/sci-forces")
+        rvp.get_by_role("button", name="Start lesson").click()
+        say(rvp, "next")
+        expect(transcript(rvp)).to_contain_text("Worked example. Is each of these a push or a pull?")
+        for _ in range(12):
+            if rvp.get_by_test_id("review").count():
+                break
+            say(rvp, "skip" if rvp.get_by_test_id("question-prompt").count() else "next")
+            rvp.wait_for_timeout(250)
+        expect(rvp.get_by_role("heading", name="Recap and common mistakes")).to_be_visible()
+        expect(rvp.get_by_test_id("review")).to_contain_text("Common mistakes to watch out for")
+        expect(transcript(rvp)).to_contain_text("Mistake 1.")
+        say(rvp, "where am I")
+        expect(transcript(rvp)).to_contain_text("Recap and common mistakes, before the practice questions")
+        say(rvp, "next")
+        expect(rvp.get_by_role("heading", name="Practice 1 of", exact=False)).to_be_visible()
+        rv.close()
+        print("ok  deeper lessons: worked example spoken in the section; recap and common mistakes come before practice")
+
         if errors:
             raise SystemExit("page errors: " + "; ".join(errors))
         browser.close()

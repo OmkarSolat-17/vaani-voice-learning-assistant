@@ -1,9 +1,13 @@
 import type { Lesson, Question } from "@/lib/lessons/types";
+import { hasReview } from "./review";
 import { generateForMisconception, generateQuestion, isGeneratedId, resolveGenerated } from "@/lib/practice/generators";
 
 // Pure lesson-flow state machine (v2). Drives the adaptive learning loop:
 //
-//   welcome -> section -> [verification check] -> section -> ... -> practice -> quiz -> summary
+//   welcome -> section -> [verification check] -> section -> ... -> review -> practice -> quiz -> summary
+//
+// "review" is the recap and common mistakes (see review.ts); lessons with
+// nothing to recap go straight to practice.
 //
 // A verification check is also inserted *ad hoc* after the tutor explains
 // something (question / simplify / example): the student answers a short
@@ -14,6 +18,7 @@ import { generateForMisconception, generateQuestion, isGeneratedId, resolveGener
 export type BaseStep =
   | { kind: "welcome" }
   | { kind: "section"; index: number }
+  | { kind: "review" }
   | { kind: "practice"; index: number; attempt: number }
   | { kind: "quiz"; index: number }
   | { kind: "summary" };
@@ -48,7 +53,7 @@ function firstQuiz(lesson: Lesson): BaseStep {
 
 export function afterSection(lesson: Lesson, index: number): BaseStep {
   if (index + 1 < lesson.sections.length) return { kind: "section", index: index + 1 };
-  return firstPractice(lesson);
+  return hasReview(lesson) ? { kind: "review" } : firstPractice(lesson);
 }
 
 /** First verification check for a concept that hasn't been asked yet. */
@@ -91,6 +96,8 @@ export function nextStep(
     }
     case "check":
       return step.returnTo;
+    case "review":
+      return firstPractice(lesson);
     case "practice":
       if (step.index + 1 < lesson.practice.length) return { kind: "practice", index: step.index + 1, attempt: 0 };
       return firstQuiz(lesson);
@@ -106,8 +113,13 @@ function lastSection(lesson: Lesson): BaseStep {
   return lesson.sections.length ? { kind: "section", index: lesson.sections.length - 1 } : { kind: "welcome" };
 }
 
+/** Just before practice: the review, or the last section when there is none. */
+function beforePractice(lesson: Lesson): BaseStep {
+  return hasReview(lesson) ? { kind: "review" } : lastSection(lesson);
+}
+
 function lastPractice(lesson: Lesson): BaseStep {
-  return lesson.practice.length ? { kind: "practice", index: lesson.practice.length - 1, attempt: 0 } : lastSection(lesson);
+  return lesson.practice.length ? { kind: "practice", index: lesson.practice.length - 1, attempt: 0 } : beforePractice(lesson);
 }
 
 /**
@@ -129,8 +141,10 @@ export function previousStep(step: LessonStep, lesson: Lesson): LessonStep {
         const sec = lesson.sections.findLastIndex((s) => s.conceptId === conceptId);
         return sec >= 0 ? { kind: "section", index: sec } : step.returnTo;
       }
+    case "review":
+      return lastSection(lesson);
     case "practice":
-      return step.index > 0 ? { kind: "practice", index: step.index - 1, attempt: 0 } : lastSection(lesson);
+      return step.index > 0 ? { kind: "practice", index: step.index - 1, attempt: 0 } : beforePractice(lesson);
     case "quiz":
       return step.index > 0 ? { kind: "quiz", index: step.index - 1 } : lastPractice(lesson);
     case "summary":
@@ -262,6 +276,8 @@ export function phaseLabel(step: LessonStep, lesson: Lesson): string {
       return `Practice ${step.index + 1} of ${lesson.practice.length}`;
     case "quiz":
       return `Quiz question ${step.index + 1} of ${lesson.quiz.length}`;
+    case "review":
+      return "Recap and common mistakes";
     case "summary":
       return "Summary";
   }
@@ -276,6 +292,8 @@ function sanitizeBase(raw: unknown, lesson: Lesson): BaseStep | null {
     case "welcome":
     case "summary":
       return { kind: s.kind };
+    case "review":
+      return hasReview(lesson) ? { kind: "review" } : null;
     case "section":
       return isInt(s.index, lesson.sections.length) ? { kind: "section", index: s.index } : null;
     case "practice":

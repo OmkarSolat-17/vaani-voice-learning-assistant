@@ -2,6 +2,7 @@
 //
 //   npm run lesson:check [files...]      check lessons (all by default)
 //   npm run lesson:sheet <lesson-id>     write a printable review sheet
+//   npm run lesson:stats                 minutes of teaching audio per lesson
 //   npm run lesson:review <file> --reviewer "Name" --role "Maths teacher"
 //        [--school "..."] [--mapping] [--notes "..."] --i-have-reviewed
 //
@@ -14,6 +15,8 @@ import { checkTranslation } from "@/lib/authoring/checkTranslation";
 import { reviewSheetHtml } from "@/lib/authoring/sheet";
 import { applyAuthorCheck } from "@/lib/authoring/selfcheck";
 import { applyReview } from "@/lib/authoring/review";
+import { listLessons } from "@/lib/lessons/loader";
+import { lessonStats, WORDS_PER_MINUTE } from "@/lib/lessons/stats";
 
 const ROOT = process.cwd();
 const CONTENT = join(ROOT, "content/lessons");
@@ -133,6 +136,17 @@ if (cmd === "check") {
   }
   writeFileSync(join(ROOT, file), JSON.stringify(result.raw, null, 2) + "\n");
   console.log(`${file}: checked by ${result.lesson.authorCheck!.by}. Still a draft until a teacher reviews it.`);
+} else if (cmd === "stats") {
+  const rows = listLessons().map(lessonStats);
+  console.table(rows.map((r) => ({ lesson: r.id, "path min": r.pathMinutes, "with extras min": r.totalMinutes, questions: r.questions })));
+  const sum = (k: "pathWords" | "requestWords") => rows.reduce((t, r) => t + r[k], 0);
+  const path = sum("pathWords");
+  const all = path + sum("requestWords");
+  console.log(
+    `${rows.length} lessons. Teaching audio along the lesson path: ${(path / WORDS_PER_MINUTE).toFixed(0)} minutes; ` +
+      `with simpler retellings and extra examples: ${(all / WORDS_PER_MINUTE).toFixed(0)} minutes (at ${WORDS_PER_MINUTE} words a minute). ` +
+      `Questions: ${rows.reduce((t, r) => t + r.questions, 0)}.`,
+  );
 } else {
   console.log("Usage: npm run lesson:check [files...] | lesson:sheet <lesson-id> | lesson:review <file> --reviewer ... --role ... --i-have-reviewed | lesson:selfcheck <file> --by ... --i-have-checked");
   process.exit(cmd ? 1 : 0);

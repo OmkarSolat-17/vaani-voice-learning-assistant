@@ -105,6 +105,17 @@ def main():
                 box.press("Enter")
                 page.wait_for_timeout(200)
             failures += scan(page, f"{theme:8} lesson section with graph and solve tools")
+            page.goto(BASE + "/learn/sci-forces")
+            page.get_by_role("button", name="Start lesson").click()
+            for _ in range(12):
+                if page.get_by_test_id("review").count():
+                    break
+                box = page.get_by_test_id("answer-input")
+                box.fill("skip" if page.get_by_test_id("question-prompt").count() else "next")
+                box.press("Enter")
+                page.wait_for_timeout(200)
+            page.get_by_test_id("review").wait_for()
+            failures += scan(page, f"{theme:8} lesson recap and common mistakes")
             # a finished lesson in the rewards log, so certificates are shown too
             page.evaluate("""localStorage.setItem('vaani-rewards', JSON.stringify({v: 1, answers: {}, correct: {},
               best: 0, badges: [{id: 'first-lesson', day: '2026-11-30'}], challenges: [], name: '',

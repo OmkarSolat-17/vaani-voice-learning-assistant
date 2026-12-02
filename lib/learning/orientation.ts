@@ -41,6 +41,9 @@ export function orientationText(step: LessonStep, lesson: Lesson, catalog: Catal
     case "quiz":
       where = `Quiz question ${step.index + 1} of ${lesson.quiz.length}: ${stop(lesson.quiz[step.index]?.prompt ?? "")}`;
       break;
+    case "review":
+      where = "Recap and common mistakes, before the practice questions.";
+      break;
     case "summary":
       where = "End of lesson summary.";
       break;
@@ -55,6 +58,8 @@ export function contextHelp(step: LessonStep): string {
       return "Say next to begin, or ask me a question.";
     case "section":
       return "Say next, go back, repeat, simplify, or example. Or ask a question.";
+    case "review":
+      return "Say next for practice questions, repeat to hear the recap again, or go back. Or ask a question.";
     case "check":
     case "practice":
     case "quiz":
