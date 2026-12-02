@@ -113,3 +113,18 @@ describe("Hindi and Gujarati answer words", () => {
     expect(indicToLatin("माइनस 3")).toBe("minus 3");
   });
 });
+
+describe("whole lesson in Hindi", () => {
+  const hi = getTranslation(lesson.id, "hi-IN")!;
+  it("covers the whole lesson path and marks Hindi answers", () => {
+    expect(coverage(lesson, hi).complete).toBe(true);
+    expect(translationProblems(lesson, hi)).toEqual([]);
+    expect(localQuestion(lesson.checks[0], hi).prompt).toMatch(/[\u0900-\u097F]/);
+    const say = (id: string, a: string) => evaluateAnswer(allQ.find((q) => q.id === id)!, a, lesson.misconceptions).correct;
+    expect(say("lt-c-many", "बहुत सारे")).toBe(true);
+    expect(say("lt-c-check", "हाँ")).toBe(true);
+    expect(say("lt-c-parallel", "नहीं")).toBe(true);
+    expect(say("lt-c-falling", "नीचे")).toBe(true);
+    expect(say("lt-c-yaxis", "ऋण 6")).toBe(true);
+  });
+});
