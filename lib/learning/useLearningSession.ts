@@ -21,6 +21,8 @@ import { confirmPrompt, shouldConfirmAnswer } from "@/lib/speech/confirm";
 import { isGeneratedId } from "@/lib/practice/generators";
 import { contextHelp, orientationText, spellOut } from "./orientation";
 import { scriptLang } from "@/lib/i18n/indic";
+import { lessonGraph, workedExampleSpeech } from "@/lib/lab/lessonGraph";
+import { playSounds, stopSounds } from "@/lib/lab/player";
 import { hasVoiceFor } from "@/lib/speech/adapters/browserTts";
 import {
   effectiveExplain,
@@ -1123,6 +1125,52 @@ export function useLearningSession(
     present(snap.step, { prefix: "Undone. Your last answer doesn't count. " });
   }, [cue, keepUndo, present, say, setOffer, tutor, update]);
 
+  /** The section the student is on, or the one teaching the current question's idea. */
+  const sectionNow = useCallback(
+    (want?: "graph" | "workedExample") => {
+      const st = sRef.current;
+      if (st.step.kind === "section") return lesson.sections[st.step.index];
+      const cid = conceptOf(st.step, lesson);
+      return lesson.sections.find((x) => x.conceptId === cid && (!want || x[want])) ?? undefined;
+    },
+    [lesson],
+  );
+
+  // "hear the graph": the sound first, then the words (see lib/lab/lessonGraph.ts).
+  const graphTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  useEffect(
+    () => () => {
+      if (graphTimer.current) clearTimeout(graphTimer.current);
+      stopSounds();
+    },
+    [],
+  );
+  const hearGraph = useCallback(() => {
+    const sec = sectionNow("graph");
+    if (!sec?.graph) {
+      const any = lesson.sections.find((x) => x.graph);
+      return say(
+        any
+          ? `This part has no graph. Section ${lesson.sections.indexOf(any) + 1}, ${any.title}, has one.`
+          : "This lesson has no graphs. In the Maths Lab you can plot any line: say plot y equals 2 x plus 1.",
+      );
+    }
+    const g = lessonGraph(sec.graph.plots);
+    if (!g) return say("Sorry, I couldn't draw this graph.");
+    voice.cancelSpeech();
+    if (graphTimer.current) clearTimeout(graphTimer.current);
+    playSounds(g.sounds, settingsRef.current.volume);
+    announce("Playing the graph: left to right, low to high.");
+    graphTimer.current = setTimeout(() => say(g.speech), g.ms + 200);
+  }, [announce, lesson, say, sectionNow, voice]);
+
+  const workedExample = useCallback(() => {
+    const sec = sectionNow("workedExample");
+    if (!sec?.workedExample) return say("There's no worked example here. Say give me an example instead.");
+    voice.cancelSpeech();
+    say(workedExampleSpeech(sec.workedExample));
+  }, [say, sectionNow, voice]);
+
   const repeat = useCallback(() => {
     const text = lastSpoken.current || stepText(sRef.current.step, sRef.current);
     say(text, { log: false });
@@ -1204,6 +1252,10 @@ export function useLearningSession(
           return switchExplain("gu-IN");
         case "inEnglish":
           return switchExplain("en");
+        case "graph":
+          return hearGraph();
+        case "worked":
+          return workedExample();
         case "hint":
           return hint();
         case "skip":
@@ -1269,6 +1321,7 @@ export function useLearningSession(
       explainLocal,
       explainNow,
       goTo,
+      hearGraph,
       hint,
       keepUndo,
       lesson,
@@ -1292,6 +1345,7 @@ export function useLearningSession(
       voice,
       warmAnswer,
       whereAmI,
+      workedExample,
     ],
   );
 
@@ -1427,5 +1481,7 @@ export function useLearningSession(
     },
     louder: () => setVolume(0.2),
     quieter: () => setVolume(-0.2),
+    hearGraph,
+    workedExample,
   };
 }

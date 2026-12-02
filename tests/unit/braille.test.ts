@@ -64,3 +64,35 @@ describe("tactile graph", () => {
     expect(svg).not.toMatch(/fill="(?!#000|#fff|none)/);
   });
 });
+
+describe("lesson braille notes", async () => {
+  const { lessonNotes, lessonBraille } = await import("@/lib/braille/notes");
+  const { getLesson } = await import("@/lib/lessons/loader");
+  const { getTranslation } = await import("@/lib/lessons/translations");
+  const lesson = getLesson("math-linear-two-variables")!;
+
+  it("covers every section, example and worked example", () => {
+    const notes = lessonNotes(lesson);
+    expect(notes[0]).toBe(lesson.topic);
+    for (const s of lesson.sections) expect(notes).toContain(s.narration);
+    expect(notes.some((n) => n.startsWith("Worked example:"))).toBe(true);
+    expect(notes.join(" ")).toMatch(/teacher review pending/);
+  });
+
+  it("makes a BRF file of plain ASCII braille, 40 cells by 25 lines", () => {
+    const doc = lessonBraille(lesson, "en");
+    expect(doc.pages).toBeGreaterThan(2);
+    const lines = doc.brf.split(/\r\n\f?|\f/);
+    for (const line of lines) expect(line.length).toBeLessThanOrEqual(40);
+    expect(doc.brf).toMatch(/^[\x20-\x7e\r\n\f]+$/);
+  });
+
+  it("uses the Gujarati explanation for Bharati braille", () => {
+    const gu = getTranslation(lesson.id, "gu-IN")!;
+    const notes = lessonNotes(lesson, gu);
+    expect(notes[0]).toBe(gu.topic);
+    const doc = lessonBraille(lesson, "gu", gu);
+    expect(doc.brf).toMatch(/^[\x20-\x7e\r\n\f]+$/);
+    expect(doc.pages).toBeGreaterThan(1);
+  });
+});

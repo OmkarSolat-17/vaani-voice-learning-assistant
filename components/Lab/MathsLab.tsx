@@ -493,15 +493,19 @@ export function MathsLab() {
     handleRef.current = handle;
   });
 
-  // Links from lessons and the demo: /lab?graph=y=2x+1, /lab?solve=2x+3=11, /lab?a=graph.
+  // Links from lessons and the demo: /lab?graph=y=2x+1 (&graph2=y=-x+4), /lab?solve=2x+3=11, /lab?a=graph.
   useEffect(() => {
     const q = new URLSearchParams(window.location.search);
     const g = q.get("graph");
+    const g2 = q.get("graph2");
     const so = q.get("solve");
     const a = q.get("a");
     const id = setTimeout(() => {
-      if (g) handleRef.current(/^y\s*=/.test(g) ? g : `y = ${g}`);
-      else if (so) handleRef.current(`solve ${so}`);
+      if (g) {
+        handleRef.current(/^y\s*=/.test(g) ? g : `y = ${g}`);
+        // a lesson's second line: "compare with" adds it and describes both
+        if (g2) handleRef.current(`compare with ${/^y\s*=/.test(g2) ? g2 : `y = ${g2}`}`);
+      } else if (so) handleRef.current(`solve ${so}`);
       else if (a) {
         const act = parseActivity(a);
         if (act) handleRef.current(act === "graph" ? "audio graphs" : act === "solve" ? "solve with me" : a);

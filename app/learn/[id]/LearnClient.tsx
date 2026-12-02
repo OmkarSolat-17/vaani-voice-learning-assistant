@@ -19,6 +19,8 @@ import { VoiceStatus, type VoiceState } from "@/components/Learn/VoiceStatus";
 import { TranscriptLog } from "@/components/Learn/TranscriptLog";
 import { AnswerInput } from "@/components/Learn/AnswerInput";
 import { VoiceControls } from "@/components/VoiceControls/VoiceControls";
+import { SectionTools } from "@/components/Learn/SectionTools";
+import { lessonBraille } from "@/lib/braille/notes";
 import type { Translations } from "@/lib/learning/explainLang";
 
 const EXPLAIN_NAMES: Record<string, { label: string; lang: string }> = {
@@ -268,6 +270,9 @@ export function LearnClient({
               </div>
             ) : null}
             {section ? <p className="text-lg leading-relaxed sm:text-xl">{section.narration}</p> : null}
+            {section ? (
+              <SectionTools section={section} onHearGraph={session.hearGraph} onWorkedExample={session.workedExample} />
+            ) : null}
             {repair && repairQ ? (
               <div className="flex flex-col gap-3" data-testid="refresher">
                 <p className="text-sm text-muted">
@@ -388,6 +393,34 @@ export function LearnClient({
               </div>
             </fieldset>
           ) : null}
+
+          <section aria-labelledby="braille-heading" className="card flex flex-col gap-2">
+            <h2 id="braille-heading" className="text-lg font-semibold">
+              Braille notes
+            </h2>
+            <p className="text-sm text-muted">
+              The whole lesson as a braille file (.brf) for an embosser or a braille display: 40 cells a line, 25 lines a
+              page. English in UEB grade 1, Hindi and Gujarati in Bharati Braille. Not yet checked by a braille
+              transcriber.
+            </p>
+            <div className="flex flex-wrap gap-2">
+              {session.explainLangs.map((l) => (
+                <button
+                  key={l}
+                  type="button"
+                  className="btn"
+                  data-testid={`braille-${l}`}
+                  onClick={() => {
+                    const code = l === "en" ? "en" : l === "hi-IN" ? "hi" : "gu";
+                    const doc = lessonBraille(lesson, code, l === "en" ? undefined : translations?.[l]);
+                    downloadText(`vaani-${lesson.id}-${code}.brf`, doc.brf, "text/plain");
+                  }}
+                >
+                  Download braille notes, {EXPLAIN_NAMES[l].label}
+                </button>
+              ))}
+            </div>
+          </section>
 
           </div>
 

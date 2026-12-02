@@ -31,7 +31,9 @@ export type CommandKind =
   | "undo"
   | "inHindi"
   | "inGujarati"
-  | "inEnglish";
+  | "inEnglish"
+  | "graph"
+  | "worked";
 
 export type Command = { kind: CommandKind } | { kind: "question"; text: string } | { kind: "answer"; text: string };
 
@@ -43,6 +45,8 @@ const LEADING = /^(?:(?:hey|ok|okay|vaani|vani|please|so|um+|uh+|can you|could y
 const TRAILING = /(?:\s+(?:please|vaani|vani|now|for me))+$/;
 
 const PHRASES: [CommandKind, RegExp][] = [
+  ["graph", /^(?:hear (?:the |this |that )?(?:graph|line|curve|lines|curves)(?: again)?|play (?:the |this )?(?:graph|line|curve)(?: again)?|listen to (?:the |this )?(?:graph|line|curve)|graph sunao|graph sunaao|graph sambhlavo)$/],
+  ["worked", /^(?:(?:give |show |tell |read )?(?:me )?(?:the |a )?worked example(?: again)?|show me how(?: to solve it)?|solve an example(?: for me)?|(?:an |the )?example step by step|step by step example)$/],
   ["readQuestion", /^(?:(?:repeat|read|say) (?:the |that |this )?question(?: again)?|what (?:is|was) the question|question again)$/],
   ["repeat", /^(?:repeat(?: that| it| please)?|say (?:that|it) again|again|one more time|pardon|sorry what|what did you say)$/],
   ["back", /^(?:(?:go )?back|go back(?: one)?|previous(?: one| section| step)?|last section|before that)$/],
@@ -72,7 +76,7 @@ const PHRASES: [CommandKind, RegExp][] = [
 const WHILE_ANSWERING: ReadonlySet<CommandKind> = new Set([
   "repeat", "hint", "skip", "stop", "pause", "resume", "help", "slower", "faster", "example", "simplify",
   "back", "where", "readQuestion", "spell", "louder", "quieter", "basics", "warmup", "undo",
-  "inHindi", "inGujarati", "inEnglish",
+  "inHindi", "inGujarati", "inEnglish", "graph", "worked",
 ]);
 
 export function cleanUtterance(transcript: string): string {
@@ -124,7 +128,7 @@ export function parseCommand(transcript: string, ctx: { answering?: boolean } = 
 }
 
 export const COMMAND_HELP =
-  "You can say: next, go back, repeat, read the question, where am I, simplify, give me an example, hint, spell it, more practice, undo, back to basics, quiz me, pause, resume, stop, slower, faster, louder or quieter. You can also ask any question about the lesson. For Hindi explanations say Hindi mein samjhao, and English mein to switch back. Commands also work in Hindi and Gujarati, like aage, phir se bolo or samajh nahi aaya.";
+  "You can say: next, go back, repeat, read the question, where am I, simplify, give me an example, worked example, hint, spell it, more practice, undo, back to basics, quiz me, pause, resume, stop, slower, faster, louder or quieter. In maths lessons with a graph, say hear the graph. You can also ask any question about the lesson. For Hindi explanations say Hindi mein samjhao, and English mein to switch back. Commands also work in Hindi and Gujarati, like aage, phir se bolo or samajh nahi aaya.";
 
 const YES =
   /^(?:yes|yeah|yep|yup|correct|right|that's right|that is right|haan|ha|han|haa|ji|ji haan|sahi|theek hai|ok|okay|sure|confirm|हां|जी|जी हां|सही|सही है|ठीक है|हा|હા|હાં|બરાબર|સાચું|haa barabar)$/;

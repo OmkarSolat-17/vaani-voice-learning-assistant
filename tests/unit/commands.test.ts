@@ -141,3 +141,17 @@ describe("more practice", () => {
     expect(parseCommand("one more time", { answering: false }).kind).toBe("repeat");
   });
 });
+
+describe("lesson maths commands", () => {
+  it("hears the graph, but plain play still resumes speech", () => {
+    for (const t of ["hear the graph", "hear the line again", "play the graph", "listen to the curve", "graph sunao", "VaaNi, hear the graph please"])
+      expect(parseCommand(t).kind, t).toBe("graph");
+    expect(parseCommand("play").kind).toBe("resume");
+    expect(parseCommand("hear the graph", { answering: true }).kind).toBe("graph");
+  });
+  it("reads the worked example", () => {
+    for (const t of ["worked example", "show me the worked example", "show me how", "example step by step"])
+      expect(parseCommand(t).kind, t).toBe("worked");
+    expect(parseCommand("give me an example").kind).toBe("example");
+  });
+});
