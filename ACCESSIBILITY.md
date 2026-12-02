@@ -9,7 +9,7 @@ the problems; VaaNi is not "accessible" until blind students have used it.
 | Check | Tool | Result | How to re-run |
 | --- | --- | --- | --- |
 | WCAG 2.0/2.1/2.2 A + AA and best-practice rules on `/` (also with revision due), `/learn/…` (before and during a lesson, explaining in Hindi, refresher offered, refresher, warm-up, undo available, restart confirmation), `/progress` (empty and with data), `/revise` (empty, question, done), `/settings`, `/lab` (fresh, and after using each of the five activities), `/phone` (fresh and mid-call), `/progress` with the Hindi weekly report and the share-with-teacher form, `/exam` (set-up, a question, the marked result), `/teacher` (empty and with a class opened), `/author` (report and listen buttons), `/pilot` (empty, and with a study log and the delete confirmation) | axe-core 4 in headless Chromium | **0 violations** in light, dark and high-contrast themes | `npm run a11y` |
-| Full lesson by keyboard only, no microphone, no AI key: audio tour (focus moves per step), Tell VaaNi bar ("how am I doing", "go home", "continue", "open ratios"), start, next, ask "why", simplify, wrong answer → hint → correct, Alt+Shift+N (bare N is just typing), "where am I", "more practice", reload, resume, progress page; daily revision by voice; prerequisite refresher (offer, yes, where am I, skip, back with a new question, "back to basics", "go back"); warm-up (no hints, known idea skipped, before/after comparison); focus moves to the new page's heading on navigation; "undo" a wrong and a right answer; restart asks first; Maths Lab by voice bar, typing and keyboard (slider arrows, Enter "At 2.", pizza, percent bar, calculator steps and "why", a trick streak); the same loop in Hindi ("प्रतिशत खोलो", "Hindi mein samjhao", "आगे", "समझ नहीं आया", answer "सौ में से चालीस"); offline: save every page, then a lesson with no internet (banner, tutor answer from the lesson, grading, lab); phone simulator from the footer link by keyboard and on-screen keypad; weekly report in Hindi, Gujarati and English with the right `lang`; exam practice (5-question paper with extra time, focus on "Question 1 of 5", hints refused, read again counted, question list by button, hand in after confirmation, focus on the result); share file from Progress (empty name moves focus to the field), teacher view opens it, focus on the class needs, CSV; lesson page shows "Checked by the VaaNi team … Not yet reviewed by a teacher"; lessons grouped by subject, a science lesson with word answers and the right hint, an AI lesson opened by voice with "Artificial Intelligence lesson 3 of 3"; `/author` checks a lesson and a broken draft; pilot study log (code not name, empty name rejected with focus, no words in the saved log, combine, delete); screen-reader mode sends speech to the live region | Playwright | **Passes** (33 checks) | `npm run e2e` |
+| Full lesson by keyboard only, no microphone, no AI key: audio tour (focus moves per step), Tell VaaNi bar ("how am I doing", "go home", "continue", "open ratios"), start, next, ask "why", simplify, wrong answer → hint → correct, Alt+Shift+N (bare N is just typing), "where am I", "more practice", reload, resume, progress page; daily revision by voice; prerequisite refresher (offer, yes, where am I, skip, back with a new question, "back to basics", "go back"); warm-up (no hints, known idea skipped, before/after comparison); focus moves to the new page's heading on navigation; "undo" a wrong and a right answer; restart asks first; Maths Lab by voice bar, typing and keyboard (slider arrows, Enter "At 2.", pizza, percent bar, calculator steps and "why", a trick streak); the same loop in Hindi ("प्रतिशत खोलो", "Hindi mein samjhao", "आगे", "समझ नहीं आया", answer "सौ में से चालीस"); offline: save every page, then a lesson with no internet (banner, tutor answer from the lesson, grading, lab); phone simulator from the footer link by keyboard and on-screen keypad; weekly report in Hindi, Gujarati and English with the right `lang`; exam practice (5-question paper with extra time, focus on "Question 1 of 5", hints refused, read again counted, question list by button, hand in after confirmation, focus on the result); share file from Progress (empty name moves focus to the field), teacher view opens it, focus on the class needs, CSV; lesson page shows "Checked by the VaaNi team … Not yet reviewed by a teacher"; lessons grouped by subject, a science lesson with word answers and the right hint, an AI lesson opened by voice with "Artificial Intelligence lesson 3 of 4"; Electricity opened by saying વીજળી ખોલો and explained in Gujarati; streak and badges asked by voice (English and Hindi), a badge announced after a right answer, the Streaks and badges panel and a certificate download; `/author` checks a lesson and a broken draft; pilot study log (code not name, empty name rejected with focus, no words in the saved log, combine, delete); screen-reader mode sends speech to the live region | Playwright | **Passes** (36 checks, 3 runs in a row) | `npm run e2e` |
 | Lesson usable on a slow phone (6× CPU, slow 3G, 360×740) | Playwright + Chrome DevTools emulation | 6.2 s first visit, 0.6 s repeat | `npm run lowend` |
 | Shortcut rules: Alt+Shift chords by physical key (macOS Option safe), bare letters ignored by default, single-letter scheme never fires while typing, Esc always stops, no duplicates | Vitest | Passes | `npm test` |
 | Misheard-answer confirmation, orientation text, digit-by-digit numbers, mic-permission steps per platform | Vitest | Passes | `npm test` |
@@ -122,6 +122,24 @@ not be reached by keyboard — which was fixed (`scrollable-region-focusable`).
 - Without internet or without a key the page says so plainly and points to what still
   works.
 
+### Streaks, badges and certificates
+
+- Every reward is in words first. Badge tunes are an extra: each badge has its own short
+  tune (under one second, different shapes: rising, falling, repeated, leaping), played
+  after the "correct" or "complete" sound has finished, never at the same time.
+- A badge earned on a wrong answer is held back and announced at the next right answer
+  or the lesson summary, so "not quite" is never followed by a celebration.
+- On Progress, "Streaks and badges" has real headings, a "Read my rewards aloud" button,
+  each badge in words (earned or not, and how to earn it) with a "Play sound: <name>"
+  button, and certificates with "Hear" and "Download" buttons whose names include the
+  lesson.
+- Downloaded certificates are plain HTML with `lang` set, one heading, large high-contrast
+  text and no images, so a screen reader reads them in the right voice.
+- Settings → "Streaks and badges" turns the announcements off for students who find them
+  distracting; nothing is deleted.
+- Missing a day is said gently ("Your streak starts again when you practise today") and
+  never with a sad sound.
+
 ## Needs human testing (not done yet)
 
 - A real ~₹8,000 Android phone with TalkBack: install, offline lesson, on-device speech
@@ -162,6 +180,8 @@ Things to watch for in those tests:
   helpful, or too frequent with real accents?
 - Is the hands-free (auto-listen) mode usable, or does it pick up the speakers?
 - Are spoken numbers ("three by four", "twenty-five percent") recognised reliably?
+- Are the ten badge tunes easy to tell apart and remember? Do streaks motivate, or add
+  pressure (for example during illness or exams)?
 - Can a blind student frame a page with the camera using only the spoken tips? Would
   continuous audio guidance (edge detection) be needed? How often are pages misread?
 

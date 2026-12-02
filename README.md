@@ -123,7 +123,7 @@ student. Keys are only ever read on the server.
 | `npm run dev` / `build` / `start` | Next.js dev server / production build / serve |
 | `npm run check` | typecheck + lint (0 warnings) + unit tests |
 | `npm test` | 1592 Vitest unit, content, property and API tests |
-| `npm run e2e` | Keyboard-only acceptance walk-through, 33 checks (needs a running app + Playwright) |
+| `npm run e2e` | Keyboard-only acceptance walk-through, 36 checks (needs a running app + Playwright) |
 | `npm run a11y` | axe-core WCAG 2.2 AA scan of every page in all three themes (108 scans) |
 | `npm run budget` | Fails if any page loads more than 260 KB of gzipped JavaScript |
 | `npm run lowend` | Lesson load time with a 6× slower CPU and slow 3G (a ~₹8,000 phone) |
@@ -145,7 +145,7 @@ Verified by running it — not by the presence of files. Details in
 | Build & CI | typecheck, lint (0 warnings), unit tests, build, e2e + axe job | | | `npm run check && npm run build` locally; CI config |
 | Lesson player | welcome → sections → checks → practice → quiz → summary, resume | | | e2e acceptance |
 | Voice | STT/TTS adapters, sentence streaming, pause/resume, stop, speed, volume, earcons incl. "your turn", recogniser alternatives + misheard-answer confirmation | hands-free mode (experimental) | server-side STT/TTS | unit tests; manual in Chrome |
-| Commands | lesson: next, go back, where am I, repeat, read the question, spell it, simplify, example, hint, skip, more practice, back to basics, warm up, quiz me, pause, resume, stop, slower, faster, louder, quieter, help; undo; every other page: continue, revision, maths lab, open <topic>, list lessons, how am I doing, settings, home; lab: move 3 right, where am I, cut into 4 take 3, compare 3/4 and 2/3, 60 percent, next step, why, trick 2, hint, skip; the same in Hinglish, Hindi and Gujarati (*aage*, *phir se bolo*, *samajh nahi aaya*, *pharithi*, प्रतिशत खोलो) | Indian-language phrase lists await native-speaker review | | parser tests, e2e |
+| Commands | lesson: next, go back, where am I, repeat, read the question, spell it, simplify, example, hint, skip, more practice, back to basics, warm up, quiz me, pause, resume, stop, slower, faster, louder, quieter, help; undo; every other page: continue, revision, maths lab, open <topic>, list lessons, how am I doing, settings, home; anywhere: my streak, my badges, weekly challenge, certificate, my rewards; lab: move 3 right, where am I, cut into 4 take 3, compare 3/4 and 2/3, 60 percent, next step, why, trick 2, hint, skip; the same in Hinglish, Hindi and Gujarati (*aage*, *phir se bolo*, *samajh nahi aaya*, *pharithi*, प्रतिशत खोलो) | Indian-language phrase lists await native-speaker review | | parser tests, e2e |
 | Onboarding | one-minute audio tour with mic test, blocked-microphone coach per platform, replay from Settings | | | unit tests, e2e |
 | Tutor | grounded prompts, NDJSON streaming, abort, timeout, rate limit, zod validation, prompt-injection defences, offline fallback | | moderation API | API tests with mocks, curl |
 | Grading | numeric + spoken numbers incl. lakh/crore and 1,50,000, Hindi/Gujarati numbers (सौ में से चालीस, ૧૫૦), fractions, tolerance, accepted phrasings, misconceptions | free-text conceptual answers (keyword-based) | | evaluator + number tests; generators property-tested over 150+ seeds each |
@@ -162,6 +162,7 @@ Verified by running it — not by the presence of files. Details in
 | Offline & low-end phones | installable PWA, every page and lesson saved, offline tutor and grading, clear offline banner, data saver, on-device speech recognition (Chrome 139+), JS budget and low-end check in CI | | test on a real ₹8,000 phone with TalkBack | e2e (offline lesson), budget, lowend; see [docs/OFFLINE.md](docs/OFFLINE.md) |
 | Phone & WhatsApp | missed-call practice line (Twilio, keypad and voice, Hindi instructions), `/phone` simulator, WhatsApp tutor (practice + lesson-grounded answers, opt-in voice-note transcription); off without keys, signed requests only | | real network test; Exotel adapter; spoken WhatsApp replies | unit tests with mock Twilio, e2e (simulator), axe; see [docs/PHONE.md](docs/PHONE.md) |
 | Camera reader | `/read`: photograph a page, worksheet or diagram (phone camera or a file); shrunk on the device and read by a vision model; spoken in the printed language with symbols said in words and diagrams and tables described; "Explain this page" and questions by voice or typing in English, Hindi or Gujarati; tells the student how to retake a blurred, dark or cut-off photo; text in the photo is treated as data, not instructions; off without a key, with a plain message | reading quality depends on the model and the photo | offline reading; testing with blind students (framing a page without sight is hard) | 19 unit and API tests with a mock model, 11 voice-command tests, e2e with a stubbed reply, axe |
+| Motivation | daily streak (days with at least one answer, in the student's own time zone), 10 badges each with its own short tune ("Play sound" to learn them by ear), a weekly challenge that changes every Monday, a certificate for each finished lesson to hear or download (English, Hindi, Gujarati; optional name); new badges are spoken after a right answer or the lesson summary, never on top of "not quite"; voice: *my streak*, *my badges*, *weekly challenge*, *certificate*, *my rewards*, मेरी स्ट्रीक, મારા બેજ; can be turned off in Settings | badge tunes are untested with blind students (are they distinct enough? motivating or distracting?) | sync across devices; a teacher or school signing certificates | 49 unit tests, e2e (seeded streak, voice in English and Hindi, badge spoken in a lesson, Progress panel, certificate file), axe |
 | Weekly report | English / Hindi / Gujarati summary for a parent or teacher, read aloud, share, copy, download; made on the device | Hindi/Gujarati wording awaiting native-speaker review | | unit tests, e2e, axe |
 | Indian languages | Hindi and Gujarati explanations for all 15 lessons, "Hindi mein samjhao" / "Gujarati ma samjavo" mid-lesson switch, voice chosen by script, `lang` on translated text, build fails if a translated number differs | Hindi/Gujarati UI strings (home page), all drafts awaiting native-speaker review | Indian neural voices (evaluated in [docs/LANGUAGES.md](docs/LANGUAGES.md)) | unit tests, e2e |
 
@@ -192,6 +193,11 @@ Verified by running it — not by the presence of files. Details in
   chat-style transcript and a mastery panel. Light and high-contrast (black/yellow) themes
   are one setting away; three text sizes; animations stop under reduced motion. The look is
   pure CSS and SVG, so no extra JavaScript: every page stays under the 260 KB budget.
+- **Streaks and badges you can hear**: a daily streak, a weekly challenge and ten
+  badges, each with its own short tune. VaaNi announces a new badge after a right answer
+  or at the end of a lesson; ask *my streak*, *my badges* or *certificate* at any time.
+  Each finished lesson gets a certificate to hear or download as a simple, accessible web
+  page. Announcements can be turned off; everything is also shown in words on Progress.
 - **Indian languages** (experimental): say commands and answers in Hindi, Hinglish or
   Gujarati, and *Hindi mein samjhao* to hear the lesson explained in Hindi, with the
   English term kept: "प्रतिशत (percent)". Numbers work the Indian way: *two lakh fifty
@@ -217,6 +223,9 @@ What was tested automatically and what still needs human testing is listed hones
 - The phone line and WhatsApp tutor are **off unless a school sets keys**. Phone numbers
   are only used as hashed rate-limit keys and are never stored or logged. WhatsApp voice
   notes are transcribed only if the school opts in, and are never stored.
+- **Streaks, badges and certificates** are kept in this browser only (localStorage),
+  like progress. The optional name for certificates never leaves the device; a downloaded
+  certificate is a file the student chooses to share.
 - **Camera reader** (`/read`) is off unless the site has an AI key. When on, the photo
   (shrunk to at most 1600 pixels) is sent to that AI provider to be read; VaaNi does not
   store it. The page says this before the student takes a photo. The model is told not to
@@ -274,14 +283,16 @@ docs/                    AUDIT, MASTERY, CURRICULUM, AUTHORING, REVIEW, PILOT (+
 
 1. Run the pilot in [docs/PILOT.md](docs/PILOT.md) with a partner such as Blind People's
    Association, Ahmedabad: real-user testing with NVDA, JAWS, VoiceOver and TalkBack users,
-   and a teacher review of all thirteen lessons with `lesson:review` (a maths teacher, a
+   and a teacher review of all fifteen lessons with `lesson:review` (a maths teacher, a
    science teacher and a teacher of CBSE AI, subject 417).
-2. Native-speaker review of the Hindi/Gujarati content; Gujarati lessons; a Bhashini TTS
+2. Native-speaker review of the Hindi/Gujarati content; a Bhashini TTS
    pilot behind the existing speech interface (see [docs/LANGUAGES.md](docs/LANGUAGES.md)).
 3. Test on a real ₹8,000 Android phone with TalkBack, and a first real call on the phone
    line and WhatsApp with a school's Twilio (or Exotel) account.
-4. More science and AI chapters, after the first three of each pass teacher review; phone
+4. More science and AI chapters, after the first four of each pass teacher review; phone
    and WhatsApp practice for science and AI.
+5. Ask pilot students whether streaks and badge sounds help or distract; count revision,
+   the Maths Lab and exam practice towards the streak.
 
 ## Licence
 

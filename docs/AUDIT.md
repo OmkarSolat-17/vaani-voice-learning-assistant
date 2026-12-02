@@ -415,3 +415,31 @@ Not done, and why:
 - No teacher has reviewed the two new lessons; the chapter mapping is unverified.
 - Electroplating (chapter 4) is not covered. The NLP lesson counts word tokens only.
 - Phone and WhatsApp practice stay maths only.
+
+## 17. Streaks, badges, a weekly challenge and certificates (Phase 10)
+
+| Part | What was built | How it was checked |
+| --- | --- | --- |
+| Rules | Pure functions with the date passed in (`lib/motivation/rewards.ts`). A **streak** counts days in a row with at least one graded answer, in the student's own time zone; it stays alive until the end of today. **Ten badges** (first right answer, first lesson, full marks, every idea mastered, 3 and 7 days in a row, 100 answers, all three subjects, 1 and 4 weekly challenges). A **weekly challenge** picked from six by the week number, so it is the same all week and changes every Monday | 49 unit tests: weeks across months, years and leap days; broken streaks keep the best; many answers on one day are one day; every challenge comes round; each badge once; a corrupted stored log becomes an empty one |
+| Sounds | Each badge has its own tune (Web Audio, no files, works offline), played after the correct or complete sound. Ten tunes, all different, all under one second | unit test (distinct, length) |
+| In lessons | A right answer or the lesson summary says "New badge: Three in a Row!" and "That's 3 days in a row."; a badge earned on a wrong answer waits for the next good moment. The summary offers the certificate | e2e (seeded 2-day streak, then a right answer in Exploring Forces) |
+| Voice | *my streak*, *my badges*, *weekly challenge*, *certificate*, *my rewards*, in English, Hindi and Gujarati, in lessons and on every other page. Plain answers and other commands are not taken over | 21 parser tests; e2e (English and Hindi) |
+| Progress page | Streak, challenge with progress and days left, badges in words with "Play sound", certificates to hear or download in English, Hindi or Gujarati, an optional name | e2e; axe in three themes with badges and certificates shown; JS budget (Progress 253.3 KB of 260 KB) |
+| Certificates | Spoken text and a small HTML file: one heading, `lang`, the lesson, the date, the quiz score, and "not an official qualification; the lessons are not yet reviewed by a teacher". The name is escaped | unit tests |
+| Settings | "Streaks and badges" turns announcements off (on by default); badges are kept | unit test |
+
+Not done, and why:
+
+- **Not tried with students.** Ten tunes may be too many to tell apart by ear; streaks
+  can add pressure for a student who is ill or busy with exams. The pilot should ask.
+- It all lives in one browser. Clearing site data, changing phone or another student
+  using the same browser loses or mixes rewards. There is no account or sync, on purpose.
+- The streak trusts the device clock; changing the date can change it. It is for
+  encouragement, not for marks.
+- Certificates are made by the app, not signed by a teacher or a school, and say so. The
+  date words come from the browser, so older phones may show the Hindi or Gujarati month
+  in English.
+- Only graded answers in lessons count (checks, practice, quiz). Revision, the Maths Lab,
+  exam practice, the camera reader, the phone line and WhatsApp do not count yet.
+- The weekly challenge is the same for every student; it does not adapt to the student.
+
