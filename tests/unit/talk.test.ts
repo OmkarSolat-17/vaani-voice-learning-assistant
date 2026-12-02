@@ -60,3 +60,12 @@ describe("talk freely: the tutor", () => {
     expect(offlineAnswer(lesson, { mode: "talk", text: "cricket score of yesterday" }).kind).toBe("unsupported");
   });
 });
+
+describe("help mentions Talk freely", () => {
+  it("tells the student how to start and stop it", async () => {
+    const { COMMAND_HELP } = await import("@/lib/tutor/commands");
+    expect(COMMAND_HELP).toMatch(/say talk freely/);
+    expect(COMMAND_HELP).toMatch(/back to the lesson/);
+    expect(COMMAND_HELP).toMatch(/Gujarati ma samjavo/);
+  });
+});

@@ -128,7 +128,7 @@ export function parseCommand(transcript: string, ctx: { answering?: boolean } = 
 }
 
 export const COMMAND_HELP =
-  "You can say: next, go back, repeat, read the question, where am I, simplify, give me an example, worked example, hint, spell it, more practice, undo, back to basics, quiz me, pause, resume, stop, slower, faster, louder or quieter. In maths lessons with a graph, say hear the graph. You can also ask any question about the lesson. For Hindi explanations say Hindi mein samjhao, and English mein to switch back. Commands also work in Hindi and Gujarati, like aage, phir se bolo or samajh nahi aaya.";
+  "You can say: next, go back, repeat, read the question, where am I, simplify, give me an example, worked example, hint, spell it, more practice, undo, back to basics, quiz me, pause, resume, stop, slower, faster, louder or quieter. In maths lessons with a graph, say hear the graph. You can also ask any question about the lesson. To just talk about the topic, say talk freely, and back to the lesson when you are done. For Hindi explanations say Hindi mein samjhao, for Gujarati say Gujarati ma samjavo, and English mein to switch back. Commands also work in Hindi and Gujarati, like aage, phir se bolo or samajh nahi aaya.";
 
 const YES =
   /^(?:yes|yeah|yep|yup|correct|right|that's right|that is right|haan|ha|han|haa|ji|ji haan|sahi|theek hai|ok|okay|sure|confirm|हां|जी|जी हां|सही|सही है|ठीक है|हा|હા|હાં|બરાબર|સાચું|haa barabar)$/;

@@ -12,6 +12,10 @@ progress, settings and the phone-call simulator.
 - **Tutor questions**: answered from the lesson text by the on-device tutor
   (`lib/tutor/offline.ts`), with the note "You're offline, so I'm answering from the
   lesson."
+- **Talk freely**: replies come from the lesson text, each followed by a question so the
+  conversation can go on.
+- **Natural recorded voice**: clips are saved with the pages, so recorded lines still
+  play ([VOICE.md](VOICE.md)).
 - **Grading**: deterministic, so it never needed the internet.
 - **Speech recognition**: in Chrome, the browser normally sends audio to Google to
   transcribe it, so voice input offline needs **on-device recognition** (below). Typing
@@ -39,11 +43,19 @@ online."
 | --- | --- | --- |
 | Page navigations | Network first with a **4 s timeout**, then the saved copy, then a small offline page | Fresh when online; doesn't hang on a weak 2G signal |
 | `/_next/static/*` (hashed build files) | Saved copy first | They never change |
+| `/audio/voice/*` (recorded voice clips and their list) | Saved copy first | Saved with *Save for offline*; a missing list just means "use the browser voice" |
 | `/api/*` (AI tutor, phone, WhatsApp) | Never cached | Answers must be live; offline the app answers from the lesson |
 | Next.js router data (RSC) | Network only | When it fails, Next falls back to a normal page load, which the saved pages serve. The console then shows "Failed to fetch RSC payload … falling back"; that is expected |
 
-The service worker is registered only in production builds. No audio, progress or
-personal data passes through its cache.
+*Save for offline* saves the files each page names, then follows the chunk names inside
+those JavaScript files. So the parts that load later also work offline: the on-device
+tutor, the end-of-lesson summary, the certificate, braille notes, the graph player and the
+recorded-voice player. Replies for missing files are read to the end, so no request is
+left open.
+
+The service worker is registered only in production builds. The only audio it saves is
+the site's own recorded voice clips. No recording of the student, progress or personal
+data passes through its cache.
 
 ## On-device speech recognition (privacy)
 
@@ -80,8 +92,8 @@ Data saver is switched on.
 
 | Check | Result | How to re-run |
 | --- | --- | --- |
-| JavaScript per page, gzipped | **209–225 KB** against a **260 KB** budget (about 155 KB of that is the React/Next runtime; lesson code loads only on lesson pages). HTML is 5–11 KB | `npm run budget` (CI fails over budget; `JS_BUDGET_KB` to change it) |
-| Lesson usable (Start responds), 6× slower CPU, slow 3G, 360×740 screen | **6.2 s** first visit (limit 15 s), **0.6 s** repeat visit from the saved copy (limit 6 s) | `npm run lowend` |
+| JavaScript per page, gzipped | **208–260 KB** against a **260 KB** budget: home 213, guide 208, lesson pages 259.8 (about 155 KB of that is the React/Next runtime; lesson code and the question generators load only where they are needed; the summary, certificate, on-device tutor and recorded-voice player load when used). HTML is 7–24 KB, `/author` 74 KB | `npm run budget` (CI fails over budget; `JS_BUDGET_KB` to change it) |
+| Lesson usable (Start responds), 6× slower CPU, slow 3G, 360×740 screen | **7.2 s** first visit (limit 15 s), **0.9 s** repeat visit from the saved copy (limit 6 s); measured 30 Nov 2026, varies by a second between runs | `npm run lowend` |
 | Full offline flow: save, go offline, lesson with tutor answer and grading, then the lab | Passes | `npm run e2e` (step 10i) |
 
 ## Testing on a real ₹8,000 phone with TalkBack (to do)
@@ -103,6 +115,9 @@ Emulation is not a real phone. Before the pilot, test on a real device, for exam
 
 - **Not yet tested on a real low-end phone or with TalkBack.** All numbers above come
   from Chrome emulation.
+- **Lesson pages are at the edge of the budget** (259.8 of 260 KB). New lesson-page code
+  must be loaded on demand or paid for elsewhere. The question generators (about 24 KB)
+  are the largest part; splitting them by subject is the next saving.
 - On-device recognition needs Chrome 139+ and is not available on every device (for
   example, it is off on ChromeOS). Hindi and Gujarati language packs may not exist.
   Headless test browsers always report "unsupported", so this path is checked by unit

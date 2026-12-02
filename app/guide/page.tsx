@@ -25,9 +25,12 @@ export default function GuidePage() {
             answer first, like &quot;40 out of 10&quot;, to hear a gentle hint, then say &quot;40 out of 100&quot;. Listen
             for the sound cues: a soft &quot;your turn&quot; tone, and a bright chime for a right answer.
           </p>
-          <p>
+          <p className="flex flex-wrap gap-2">
             <Link href="/learn/math-percentages?try=1" className="btn btn-primary">
               Try it now
+            </Link>
+            <Link href="/demo" className="btn">
+              Or hear the 3-minute demo first
             </Link>
           </p>
         </li>
@@ -41,7 +44,8 @@ export default function GuidePage() {
             </Link>
             . Press <strong>Alt + Shift + M</strong> to talk. Try saying: <em>where am I</em>, <em>repeat</em>,{" "}
             <em>simpler</em>, <em>give me an example</em>, <em>why do we divide by 100?</em>, <em>Hindi mein samjhao</em>{" "}
-            or <em>Gujarati ma samjavo</em>. Everything also works with the keyboard alone.
+            or <em>Gujarati ma samjavo</em>. Say <em>talk freely</em> to simply chat about the topic, and{" "}
+            <em>back to the lesson</em> to carry on from the same place. Everything also works with the keyboard alone.
           </p>
         </li>
         <li className="card flex flex-col gap-2">
