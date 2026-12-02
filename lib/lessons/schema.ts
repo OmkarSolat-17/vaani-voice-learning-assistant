@@ -253,10 +253,22 @@ export const TranslationSchema = z.object({
   concepts: z.record(id, z.object({ title: text })),
   sections: z.record(
     id,
-    z.object({ title: text, narration: text, simpler: text.optional(), examples: z.array(text).default([]) }),
+    z.object({
+      title: text,
+      narration: text,
+      simpler: text.optional(),
+      examples: z.array(text).default([]),
+      workedExample: WorkedExampleSchema.optional(),
+    }),
   ),
   /** Optional: "common mistakes" fixes in this language, by misconception id. */
   misconceptions: z.record(id, z.object({ remediation: text })).optional(),
+  /** Optional, for a lesson fully in this language: the objectives, in the English order. */
+  objectives: z.array(text).optional(),
+  /** Optional: questions as the student hears them. Answers are still marked against the English key. */
+  questions: z
+    .record(id, z.object({ prompt: text, hints: z.array(text).optional(), explanation: text.optional() }))
+    .optional(),
 });
 
 export type LessonTranslation = z.infer<typeof TranslationSchema>;

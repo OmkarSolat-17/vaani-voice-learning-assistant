@@ -15,16 +15,25 @@ export function effectiveExplain(choice: Explain | null, speechLang: string, tr:
 }
 
 // The few fixed phrases VaaNi adds around translated lesson text.
-const PHRASES: Record<ExplainLang, { part: (n: number, of: number) => string; tip: string; example: string }> = {
+const PHRASES: Record<
+  ExplainLang,
+  { part: (n: number, of: number) => string; tip: string; example: string; worked: string; step: string; answer: string }
+> = {
   "hi-IN": {
     part: (n, of) => `भाग ${n}, ${of} में से`,
     tip: " आगे बढ़ने के लिए आगे बोलो, या कुछ भी पूछो।",
     example: "उदाहरण",
+    worked: "हल किया हुआ उदाहरण",
+    step: "चरण",
+    answer: "उत्तर",
   },
   "gu-IN": {
     part: (n, of) => `ભાગ ${n}, ${of} માંથી`,
     tip: " આગળ વધવા માટે આગળ બોલો, અથવા કંઈ પણ પૂછો.",
     example: "ઉદાહરણ",
+    worked: "ઉકેલેલું ઉદાહરણ",
+    step: "પગલું",
+    answer: "જવાબ",
   },
 };
 
@@ -34,7 +43,9 @@ export function sectionTextLocal(lesson: Lesson, index: number, t: LessonTransla
   const p = PHRASES[t.language];
   const tip = index === 0 ? p.tip : "";
   const title = /[?!।.]$/.test(tr.title) ? tr.title : `${tr.title}${t.language === "gu-IN" ? "." : "।"}`;
-  return `${p.part(index + 1, lesson.sections.length)}: ${title} ${tr.narration}${tip}`;
+  const w = tr.workedExample;
+  const worked = w ? ` ${p.worked}. ${w.problem} ${w.steps.map((st, i) => `${p.step} ${i + 1}. ${st}`).join(" ")} ${p.answer}: ${w.answer}` : "";
+  return `${p.part(index + 1, lesson.sections.length)}: ${title} ${tr.narration}${worked}${tip}`;
 }
 
 export function simplerLocal(lesson: Lesson, sectionId: string, t: LessonTranslation): string | undefined {

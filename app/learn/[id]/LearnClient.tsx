@@ -12,6 +12,7 @@ import type { Lesson } from "@/lib/lessons/types";
 import { useLearningSession } from "@/lib/learning/useLearningSession";
 import { currentQuestion, isAnswering, phaseLabel } from "@/lib/learning/flow";
 import { reviewView } from "@/lib/learning/review";
+import { coverage, localQuestion } from "@/lib/learning/localLesson";
 import { describeMastery, emptyMastery, lessonMastery, type MasteryStatus } from "@/lib/learning/mastery";
 import type { LessonMeta } from "@/lib/learning/recommend";
 import { useShortcuts } from "@/lib/a11y/useShortcuts";
@@ -49,6 +50,10 @@ export function LearnClient({
 
   const answering = repair !== null || warm !== null || isAnswering(step);
   const question = repair || warm ? undefined : currentQuestion(step, lesson);
+  // In Hindi or Gujarati, show the question as it is spoken (when translated).
+  const localTr = session.explainLang !== "en" ? translations?.[session.explainLang] : undefined;
+  const shownPrompt = question && localTr?.questions?.[question.id] ? localQuestion(question, localTr).prompt : question?.prompt;
+  const shownLang = question && localTr?.questions?.[question.id] ? EXPLAIN_NAMES[session.explainLang].lang : undefined;
   const section = !repair && step.kind === "section" ? lesson.sections[step.index] : undefined;
   const warmQ = warm?.items[warm.index];
   const repairQ = repair?.items[repair.index];
@@ -301,8 +306,8 @@ export function LearnClient({
             {question ? (
               <div className="rounded-2xl border-2 border-accent bg-accent-soft p-5">
                 <p className="text-sm font-semibold text-muted">Question</p>
-                <p className="text-xl font-semibold" data-testid="question-prompt">
-                  {question.prompt}
+                <p className="text-xl font-semibold" data-testid="question-prompt" lang={shownLang}>
+                  {shownPrompt}
                 </p>
                 <p className="mt-1 text-sm text-muted">
                   {question.type === "numeric" ? "Answer with a number — words like “twenty five” work too." : "Answer in a few words."}
@@ -375,8 +380,11 @@ export function LearnClient({
               <legend className="float-left mb-1 w-full text-lg font-semibold">Explain in</legend>
               <p className="clear-left text-sm text-muted">
                 Or say &ldquo;Hindi mein samjhao&rdquo;, &ldquo;Gujarati ma samjavo&rdquo; or &ldquo;English mein&rdquo;.
-                Questions stay in English; you can answer in any of these languages. Hindi and Gujarati text are drafts
-                awaiting review by native speakers.
+                {session.explainLangs.some((l) => l !== "en" && translations?.[l] && coverage(lesson, translations[l]!).complete)
+                  ? "Lessons marked whole lesson are fully in that language, questions, hints and feedback too; in the others, questions stay in English. "
+                  : "Questions stay in English. "}
+                You can answer in any of these languages. Hindi and Gujarati text are drafts awaiting review by native
+                speakers.
               </p>
               <div className="mt-2 flex flex-wrap gap-2">
                 {session.explainLangs.map((l) => (
@@ -391,6 +399,7 @@ export function LearnClient({
                     {/* Shape as well as colour shows the choice (WCAG 1.4.1). */}
                     {session.explainLang === l ? <span aria-hidden="true">✓ </span> : null}
                     {EXPLAIN_NAMES[l].label}
+                    {l !== "en" && translations?.[l] && coverage(lesson, translations[l]!).complete ? " (whole lesson)" : ""}
                   </button>
                 ))}
               </div>

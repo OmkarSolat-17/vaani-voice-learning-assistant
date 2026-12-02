@@ -128,6 +128,48 @@ export function translationProblems(lesson: Lesson, t: LessonTranslation): strin
       for (const n of new Set(digitsIn(en))) if (!have.includes(n)) out.push(`section "${s.id}" ${what}: number ${n} is missing`);
     }
   }
+  for (const s of lesson.sections) {
+    const w = t.sections[s.id]?.workedExample;
+    if (!w) continue;
+    if (!s.workedExample) out.push(`section "${s.id}" has a worked example, English has none`);
+    else {
+      const en = [s.workedExample.problem, ...s.workedExample.steps, s.workedExample.answer].join(" ");
+      const have = digitsIn([w.problem, ...w.steps, w.answer].join(" "));
+      for (const n of new Set(digitsIn(en))) if (!have.includes(n)) out.push(`section "${s.id}" worked example: number ${n} is missing`);
+    }
+  }
+  // Questions: same ids as the English lesson, and every number of the prompt kept.
+  const questions = new Map([...lesson.checks, ...lesson.practice, ...lesson.quiz].map((q) => [q.id, q]));
+  for (const [qid, tq] of Object.entries(t.questions ?? {})) {
+    const q = questions.get(qid);
+    if (!q) {
+      out.push(`unknown question "${qid}"`);
+      continue;
+    }
+    const have = digitsIn(tq.prompt);
+    for (const n of new Set(digitsIn(q.prompt))) if (!have.includes(n)) out.push(`question "${qid}" prompt: number ${n} is missing`);
+    if (tq.hints && tq.hints.length !== q.hints.length) out.push(`question "${qid}" has ${tq.hints.length} hints, English has ${q.hints.length}`);
+    if (tq.explanation) {
+      const got = digitsIn(tq.explanation);
+      for (const n of new Set(digitsIn(q.explanation))) if (!got.includes(n)) out.push(`question "${qid}" explanation: number ${n} is missing`);
+    }
+    (tq.hints ?? []).forEach((h, i) => {
+      const got = digitsIn(h);
+      for (const n of new Set(digitsIn(q.hints[i] ?? ""))) if (!got.includes(n)) out.push(`question "${qid}" hint ${i + 1}: number ${n} is missing`);
+    });
+  }
+  for (const [k, tm] of Object.entries(t.misconceptions ?? {})) {
+    const m = lesson.misconceptions.find((x) => x.id === k);
+    if (!m) {
+      out.push(`unknown misconception "${k}"`);
+      continue;
+    }
+    const got = digitsIn(tm.remediation);
+    for (const n of new Set(digitsIn(m.remediation))) if (!got.includes(n)) out.push(`mistake "${k}": number ${n} is missing`);
+  }
+
+  if (t.objectives && t.objectives.length !== lesson.objectives.length)
+    out.push(`${t.objectives.length} objectives, English has ${lesson.objectives.length}`);
   for (const k of Object.keys(t.sections)) if (!sectionIds.has(k)) out.push(`unknown section "${k}"`);
   for (const c of conceptIds) if (!t.concepts[c]) out.push(`concept "${c}" has no title`);
   for (const k of Object.keys(t.concepts)) if (!conceptIds.has(k)) out.push(`unknown concept "${k}"`);

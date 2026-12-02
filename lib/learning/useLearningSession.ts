@@ -23,6 +23,7 @@ import { contextHelp, orientationText, spellOut } from "./orientation";
 import { scriptLang } from "@/lib/i18n/indic";
 import { workedExampleSpeech } from "@/lib/lab/lessonLinks";
 import { reviewText } from "./review";
+import { LOCAL_UI, localQuestion, localRemediation, localWelcome } from "./localLesson";
 import { hasVoiceFor } from "@/lib/speech/adapters/browserTts";
 import {
   effectiveExplain,
@@ -219,6 +220,8 @@ export function useLearningSession(
     () => effectiveExplain(explainRef.current, settingsRef.current.lang, translations),
     [translations],
   );
+  /** The translation in use, when explaining in Hindi or Gujarati. */
+  const localT = useCallback(() => translations[explainNow() as keyof Translations], [explainNow, translations]);
   const exampleCount = useRef(0);
 
   // ---------- output ----------
@@ -285,6 +288,9 @@ export function useLearningSession(
     (step: LessonStep, st: SessionState): string => {
       switch (step.kind) {
         case "welcome": {
+          const lw = localT();
+          const welcomeLocal = lw ? localWelcome(lesson, lw) : undefined;
+          if (welcomeLocal) return welcomeLocal;
           const n = warmupQuestions(lesson, 1).length;
           const pos = catalog.findIndex((l) => l.id === lesson.id);
           const where = pos >= 0 ? `, lesson ${pos + 1} of ${catalog.length}` : "";
@@ -303,25 +309,35 @@ export function useLearningSession(
         }
         case "check": {
           const q = currentQuestion(step, lesson);
+          const lc = localT();
+          if (lc && q && lc.questions?.[q.id]) return `${LOCAL_UI[lc.language].quickCheck} ${localQuestion(q, lc).prompt}`;
           return `Quick check. ${q?.prompt ?? ""}`;
         }
         case "review":
           return reviewText(lesson, translations[explainNow() as keyof Translations]);
         case "practice": {
           const q = lesson.practice[step.index];
+          const lp = localT();
+          if (lp && q && lp.questions?.[q.id])
+            return `${LOCAL_UI[lp.language].practice(step.index + 1, lesson.practice.length)} ${localQuestion(q, lp).prompt}`;
           return `Practice ${step.index + 1} of ${lesson.practice.length}. ${q?.prompt ?? ""}`;
         }
         case "quiz": {
           const q = lesson.quiz[step.index];
+          const lq = localT();
+          if (lq && q && lq.questions?.[q.id])
+            return `${LOCAL_UI[lq.language].question(step.index + 1, lesson.quiz.length)} ${localQuestion(q, lq).prompt}`;
           return `Question ${step.index + 1} of ${lesson.quiz.length}. ${q?.prompt ?? ""}`;
         }
         case "summary": {
           const correct = st.quizScores.filter((x) => x.correct).length;
+          const ls = localT();
+          if (ls?.objectives?.length) return LOCAL_UI[ls.language].end(ls.topic, correct, lesson.quiz.length);
           return `That's the end of ${lesson.topic}. You answered ${correct} of ${lesson.quiz.length} quiz questions correctly.`;
         }
       }
     },
-    [catalog, explainNow, lesson, translations],
+    [catalog, explainNow, lesson, localT, translations],
   );
 
   // "Your turn" cue: played once VaaNi has finished asking a question (or at
@@ -923,8 +939,13 @@ export function useLearningSession(
       const q = currentQuestion(st.step, lesson);
       if (!q) return;
       const r = evaluateAnswer(q, text, lesson.misconceptions);
+      // In Hindi or Gujarati, everything the student hears is in that language
+      // (where translated); marking is unchanged.
+      const lt = localT();
+      const ui = lt && lt.questions?.[q.id] ? LOCAL_UI[lt.language] : null;
+      const lq = localQuestion(q, ui ? lt : undefined);
       if (r.empty) {
-        say(r.feedback);
+        say(ui ? ui.noAnswer : r.feedback);
         return;
       }
       keepUndo(st);
@@ -957,29 +978,32 @@ export function useLearningSession(
 
       if (r.correct) {
         cue("correct");
-        say(r.feedback, { tone: "correct" });
+        say(ui ? `${ui.correct} ${lq.explanation}`.trim() : r.feedback, { tone: "correct" });
         const won = celebrate(reward, true);
-        if (won) say(won, { tone: "correct", queue: true });
+        // Reward lines are English only; in a Hindi or Gujarati lesson they show on the Progress page instead.
+        if (won && !ui) say(won, { tone: "correct", queue: true });
         advance({ queue: true });
         return;
       }
 
       celebrate(reward, false);
       cue("incorrect");
-      const remediation = lesson.misconceptions.find((m) => m.id === r.misconceptionId)?.remediation;
+      const remediation = localRemediation(lesson, r.misconceptionId, ui ? lt : undefined);
       if (canRetry(st.step)) {
         const hintIdx = st.hints[q.id] ?? 0;
-        const help = remediation ?? q.hints[hintIdx] ?? "Think about the explanation again.";
+        const help = remediation ?? lq.hints[hintIdx] ?? (ui ? ui.thinkAgain : "Think about the explanation again.");
         update((p) => ({ ...p, step: retry(p.step), hints: remediation ? p.hints : { ...p.hints, [q.id]: hintIdx + 1 } }));
-        say(`Not quite. ${help} Try again: ${q.prompt}`, { tone: "incorrect" });
+        say(ui ? `${ui.notQuite} ${help} ${ui.tryAgain} ${lq.prompt}` : `Not quite. ${help} Try again: ${q.prompt}`, { tone: "incorrect" });
         if (appVoiceOn()) turnPending.current = true;
         return;
       }
 
-      const explanation = remediation ? `${remediation} ${q.explanation}` : q.explanation;
-      say(`Not quite. ${explanation}`, { tone: "incorrect" });
+      const explanation = remediation ? `${remediation} ${lq.explanation}` : lq.explanation;
+      say(`${ui ? ui.notQuite : "Not quite."} ${explanation}`, { tone: "incorrect" });
       // Stuck on an idea that builds on an earlier one: offer a refresher.
-      if (st.step.kind !== "quiz" && concepts[q.conceptId]?.status === "needs-revision") {
+      // (Refreshers and generated follow-ups are English, so a Hindi or
+      // Gujarati lesson keeps to its own language and moves on instead.)
+      if (!ui && st.step.kind !== "quiz" && concepts[q.conceptId]?.status === "needs-revision") {
         const r = pickRefresher(refreshers, q.conceptId, repairedRef.current);
         if (r) {
           repairedRef.current.add(refresherKey(r));
@@ -990,7 +1014,7 @@ export function useLearningSession(
         }
       }
       // Same mistake, new numbers: one more question that can reveal it again.
-      if (r.misconceptionId) {
+      if (r.misconceptionId && !ui) {
         const then = nextStep(st.step, lesson, new Set(sRef.current.asked), new Set(knownRef.current));
         const follow = targetedFollowUp(st.step, lesson, q.id, r.misconceptionId, then, newSeed());
         if (follow) {
@@ -1000,12 +1024,17 @@ export function useLearningSession(
       }
       // Targeted follow-up when the concept now needs revision.
       if (st.step.kind === "check" && concepts[q.conceptId]?.status === "needs-revision") {
-        const simple = offlineAnswer(lesson, { mode: "simplify", conceptId: q.conceptId }).text;
-        say(`Let's look at it another way. ${simple}`, { tone: "notice", queue: true });
+        const sec = lesson.sections.find((x) => x.conceptId === q.conceptId);
+        const localSimple = ui && lt && sec ? simplerLocal(lesson, sec.id, lt) : undefined;
+        if (localSimple) say(localSimple, { tone: "notice", queue: true });
+        else if (!ui) {
+          const simple = offlineAnswer(lesson, { mode: "simplify", conceptId: q.conceptId }).text;
+          say(`Let's look at it another way. ${simple}`, { tone: "notice", queue: true });
+        }
       }
       advance({ queue: true });
     },
-    [advance, appVoiceOn, celebrate, conceptTitle, cue, goTo, keepUndo, lesson, refreshers, say, setOffer, update],
+    [advance, appVoiceOn, celebrate, conceptTitle, cue, goTo, keepUndo, lesson, localT, refreshers, say, setOffer, update],
   );
 
   const skip = useCallback(() => {
@@ -1020,9 +1049,11 @@ export function useLearningSession(
       asked: p.asked.includes(q.id) ? p.asked : [...p.asked, q.id],
       quizScores: p.step.kind === "quiz" ? [...p.quizScores, { questionId: q.id, correct: false }] : p.quizScores,
     }));
-    say(`No problem. ${q.explanation}`, { tone: "notice" });
+    const ls = localT();
+    if (ls && ls.questions?.[q.id]) say(`${LOCAL_UI[ls.language].noProblem} ${localQuestion(q, ls).explanation}`, { tone: "notice" });
+    else say(`No problem. ${q.explanation}`, { tone: "notice" });
     advance({ queue: true });
-  }, [advance, keepUndo, lesson, repairCommand, say, update]);
+  }, [advance, keepUndo, lesson, localT, repairCommand, say, update]);
 
   const hint = useCallback(() => {
     if (repairCommand("hint")) return;
@@ -1033,10 +1064,13 @@ export function useLearningSession(
       return;
     }
     const idx = st.hints[q.id] ?? 0;
-    const h = q.hints[idx] ?? q.hints.at(-1) ?? "Think about the explanation we just heard.";
+    const lh = localT();
+    const local = lh && lh.questions?.[q.id] ? lh : undefined;
+    const hq = localQuestion(q, local);
+    const h = hq.hints[idx] ?? hq.hints.at(-1) ?? (local ? LOCAL_UI[local.language].thinkAgain : "Think about the explanation we just heard.");
     update((p) => ({ ...p, hints: { ...p.hints, [q.id]: idx + 1 } }));
-    say(`Hint: ${h}`, { tone: "notice" });
-  }, [lesson, repairCommand, runTutor, say, update]);
+    say(`${local ? LOCAL_UI[local.language].hint : "Hint:"} ${h}`, { tone: "notice" });
+  }, [lesson, localT, repairCommand, runTutor, say, update]);
 
   // ---------- commands ----------
 
@@ -1087,8 +1121,8 @@ export function useLearningSession(
     if (repairCommand("readQuestion")) return;
     const st = sRef.current;
     const q = currentQuestion(st.step, lesson);
-    say(q ? q.prompt : stepText(st.step, st), { log: false });
-  }, [lesson, repairCommand, say, stepText]);
+    say(q ? localQuestion(q, localT()).prompt : stepText(st.step, st), { log: false });
+  }, [lesson, localT, repairCommand, say, stepText]);
 
   const spell = useCallback(() => {
     if (repairCommand("spell")) return;
