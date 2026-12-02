@@ -99,8 +99,9 @@ export default function GuidePage() {
             visually impaired is the next step.
           </li>
           <li>
-            Lessons are drafts: checked by the VaaNi team, not yet reviewed by a teacher. Hindi and Gujarati explanations
-            are drafts awaiting native-speaker review; questions and feedback are in English.
+            Lessons are drafts written by the VaaNi team, not yet reviewed by a teacher. Every lesson is explained in Hindi
+            and Gujarati, and one (linear equations in two variables) can be done completely in either language, with
+            questions and feedback too. All translations are drafts awaiting native-speaker review.
           </li>
         </ul>
         <p className="text-sm text-muted">

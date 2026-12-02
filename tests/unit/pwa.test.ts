@@ -21,7 +21,7 @@ describe("installable app", () => {
   it("saves every page and every lesson for offline use", () => {
     const pages = offlinePages();
     for (const id of listLessonIds()) expect(pages).toContain(`/learn/${id}`);
-    expect(pages).toEqual(expect.arrayContaining(["/", "/lab", "/progress", "/revise", "/settings"]));
+    expect(pages).toEqual(expect.arrayContaining(["/", "/lab", "/progress", "/revise", "/settings", "/teachers"]));
   });
   it("service worker never caches the tutor API or Next.js router data", () => {
     const sw = readFileSync("public/sw.js", "utf8");

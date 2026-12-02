@@ -23,6 +23,7 @@ export type PageCommand =
   | { kind: "exam" }
   | { kind: "read" }
   | { kind: "demo" }
+  | { kind: "teachers" }
   | { kind: "rewards"; which: RewardsCommand }
   | { kind: "where" }
   | { kind: "help" }
@@ -93,6 +94,7 @@ const INDIC_NAV: [PageCommand["kind"], RegExp][] = [
   ["lessons", /^(?:kaun se paath hain|saare paath|paath suchi|kya padh sakte hain|कौन से पाठ हैं|सारे पाठ|पाठ सूची|कौन कौन से पाठ हैं|કયા પાઠ છે|બધા પાઠ|પાઠ સૂચિ)$/],
   ["exam", /^(?:pariksha|pariksha do|pariksha shuru karo|परीक्षा|परीक्षा दो|परीक्षा शुरू करो|પરીક્ષા|પરીક્ષા આપો)$/],
   ["read", /^(?:page padho|kitab padho|pustak padho|किताब पढ़ो|किताब पढो|पेज पढ़ो|पेज पढो|पन्ना पढ़ो|कैमरा खोलो|પાનું વાંચો|ચોપડી વાંચો|પુસ્તક વાંચો|કેમેરા ખોલો)$/],
+  ["teachers", /^(?:shikshak|shikshakon ke liye|shikshako mate|शिक्षक|शिक्षकों के लिए|शिक्षक पेज|શિક્ષક|શિક્ષકો માટે)$/],
   ["lab", /^(?:ganit lab|maths lab kholo|गणित लैब|मैथ्स लैब|लैब खोलो|ગણિત લેબ|લેબ ખોલો)$/],
 ];
 
@@ -120,6 +122,9 @@ export function parsePageCommand(input: string, catalog: LessonMeta[]): PageComm
     return { kind: "read" };
   if (/^(?:(?:play |open |start |show (?:me )?)?(?:the )?(?:judges? )?demo(?: mode)?|asha(?: s)? (?:demo|story)|(?:play )?asha)$/.test(t))
     return { kind: "demo" };
+
+  if (/^(?:(?:open |go to |show )?(?:the )?(?:for teachers|teachers? (?:page|tools|section)|tools for teachers|for teachers and researchers))$/.test(t))
+    return { kind: "teachers" };
 
   for (const [kind, re] of INDIC_NAV) if (re.test(t)) return { kind } as PageCommand;
 
@@ -243,6 +248,8 @@ export function pageOrientation(pathname: string): string {
   if (pathname.startsWith("/revise")) return "Daily revision page. A few quick questions on ideas that are due. One try each.";
   if (pathname.startsWith("/exam"))
     return "Exam practice page. Choose the lessons, the number of questions and the time, then press Start exam. Questions are read aloud, answers are read back, and there are no hints.";
+  if (pathname.startsWith("/teachers"))
+    return "For teachers and researchers. Asha's demo, the class view, lesson review and the pilot study tools, in one place. Students do not need this page.";
   if (pathname.startsWith("/teacher"))
     return "Teacher view. Open the progress files your students shared with you to see what the class needs to revise. Nothing is uploaded.";
   if (pathname.startsWith("/pilot"))

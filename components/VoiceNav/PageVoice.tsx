@@ -118,6 +118,10 @@ export function PageVoice({ catalog }: { catalog: LessonMeta[] }) {
           if (pathname.startsWith("/read")) return say(pageOrientation("/read"));
           router.push("/read");
           return say(arrivalOn() ? "Opening the page reader." : pageOrientation("/read"));
+        case "teachers":
+          if (pathname.startsWith("/teachers")) return say(pageOrientation("/teachers"));
+          router.push("/teachers");
+          return say(arrivalOn() ? "Opening the page for teachers." : pageOrientation("/teachers"));
         case "demo":
           if (pathname.startsWith("/demo")) return say(pageOrientation("/demo"));
           router.push("/demo");

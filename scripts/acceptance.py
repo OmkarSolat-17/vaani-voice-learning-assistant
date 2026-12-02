@@ -289,11 +289,26 @@ def main():
         npg.goto(BASE + "/")
         npg.get_by_role("navigation").get_by_role("link", name="Progress").click()
         expect(npg.get_by_role("heading", level=1, name="Your progress")).to_be_focused()
-        npg.get_by_role("navigation").get_by_role("link", name="Revise").click()
+        # The menu has 5 student items plus For teachers; revision opens from Learn.
+        menu = npg.get_by_role("navigation", name="Main").get_by_role("link")
+        expect(menu).to_have_text(["Learn", "Maths Lab", "Read a page", "Progress", "Settings", "For teachers"])
+        npg.get_by_role("navigation").get_by_role("link", name="Learn").click()
+        npg.get_by_role("link", name="Daily revision", exact=True).click()
         expect(npg.get_by_role("heading", level=1, name="Daily revision")).to_be_focused()
+        expect(npg.get_by_role("navigation").get_by_role("link", name="Learn")).to_have_attribute("aria-current", "page")
         tell(npg, "where am I")
         expect(npg.get_by_test_id("page-reply")).to_contain_text("Daily revision page. No revision due today")
-        print("ok  navigation: focus moves to the new page heading; 'where am I' says what's next")
+        npg.get_by_role("navigation").get_by_role("link", name="For teachers").click()
+        expect(npg.get_by_role("heading", level=1, name="For teachers and researchers")).to_be_focused()
+        for name in ["Play Asha's demo", "Teacher view", "Lesson authoring and review", "Pilot study tools"]:
+            expect(npg.get_by_role("link", name=name, exact=True)).to_be_visible()
+        npg.get_by_text("Review status of every lesson").click()
+        expect(npg.get_by_text("Linear Equations in Two Variables and Their Graphs: Draft")).to_be_visible()
+        tell(npg, "home")
+        expect(npg.get_by_role("heading", level=1, name="VaaNi")).to_be_visible()
+        tell(npg, "for teachers")
+        expect(npg.get_by_role("heading", level=1, name="For teachers and researchers")).to_be_visible()
+        print("ok  navigation: a 5-item menu plus For teachers; focus moves to the new page heading; 'where am I' says what's next")
         nav.close()
 
         # 10f. undo a graded answer; restarting asks first

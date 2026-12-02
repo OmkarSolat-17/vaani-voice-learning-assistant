@@ -193,3 +193,17 @@ describe("new lessons by voice (electricity, NLP)", () => {
     expect(parsePageCommand(said, catalog)).toEqual({ kind: "open", lessonId: id });
   });
 });
+
+describe("the page for teachers", () => {
+  const cat = listLessons().map(toLessonMeta);
+  it("opens by voice in English, Hindi and Gujarati", () => {
+    for (const t of ["for teachers", "open for teachers", "teachers page", "tools for teachers", "शिक्षकों के लिए", "શિક્ષકો માટે", "shikshakon ke liye"])
+      expect(parsePageCommand(t, cat), t).toEqual({ kind: "teachers" });
+    // The class view keeps its own page and words.
+    expect(parsePageCommand("open percentages", cat).kind).toBe("open");
+  });
+  it("says what the page is, and keeps the teacher view's own description", () => {
+    expect(pageOrientation("/teachers")).toMatch(/^For teachers and researchers\./);
+    expect(pageOrientation("/teacher")).toMatch(/^Teacher view\./);
+  });
+});

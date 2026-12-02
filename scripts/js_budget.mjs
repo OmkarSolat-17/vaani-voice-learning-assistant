@@ -5,7 +5,7 @@ import { gzipSync } from "node:zlib";
 
 const BASE = process.argv[2] ?? "http://localhost:3000";
 const BUDGET_KB = Number(process.env.JS_BUDGET_KB ?? 260);
-const PAGES = ["/", "/learn/math-percentages", "/learn/sci-forces", "/learn/ai-nlp", "/lab", "/progress", "/revise", "/settings", "/phone", "/exam", "/teacher", "/author", "/pilot", "/read", "/guide", "/privacy", "/learn/math-linear-two-variables", "/demo"];
+const PAGES = ["/", "/learn/math-percentages", "/learn/sci-forces", "/learn/ai-nlp", "/lab", "/progress", "/revise", "/settings", "/phone", "/exam", "/teacher", "/author", "/pilot", "/read", "/guide", "/privacy", "/learn/math-linear-two-variables", "/demo", "/teachers"];
 
 const cache = new Map();
 async function gzSize(path) {

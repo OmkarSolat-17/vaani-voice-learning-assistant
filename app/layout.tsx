@@ -77,22 +77,18 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
               </p>
               <p>
                 <span className="mb-1 block font-bold text-ink">For teachers and judges</span>
+                <a href="/demo" className="link">
+                  Asha&apos;s 3-minute demo
+                </a>
+                ,{" "}
                 <a href="/guide" className="link">
-                  Try VaaNi in 3 steps
+                  try VaaNi in 3 steps
                 </a>
-                .{" "}
-                <a href="/teacher" className="link">
-                  Teacher view
+                , and{" "}
+                <a href="/teachers" className="link">
+                  tools for teachers and researchers
                 </a>{" "}
-                (class revision needs, from files students share) and{" "}
-                <a href="/author" className="link">
-                  lesson authoring and review
-                </a>
-                . Researchers:{" "}
-                <a href="/pilot" className="link">
-                  pilot study tools
-                </a>
-                .
+                (class view, lesson review, pilot study).
               </p>
             </div>
           </footer>
