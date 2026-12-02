@@ -1,6 +1,9 @@
 "use client";
 
-import { SOLVE_PROBLEMS, showLine, type SolveState } from "@/lib/lab/stepSolve";
+import type { SolveState } from "@/lib/lab/stepSolve";
+
+/** The solver module, loaded by the lab after the page opens (keeps the page light). */
+export type SolveEngine = Pick<typeof import("@/lib/lab/stepSolve"), "SOLVE_PROBLEMS" | "showLine">;
 
 interface Props {
   solve: SolveState | null;
@@ -10,7 +13,8 @@ interface Props {
 const pretty = (s: string) => s.replace(/\(1\/(\d+)\)x/g, "x/$1").replace(/\((\d+)\/(\d+)\)x/g, "$1x/$2");
 
 // The working so far, like lines in an exercise book, plus quick buttons.
-export function SolvePanel({ solve, run }: Props) {
+export function SolvePanel({ solve, run, engine }: Props & { engine: SolveEngine }) {
+  const { SOLVE_PROBLEMS, showLine } = engine;
   if (!solve) {
     return (
       <div className="flex flex-col gap-3">

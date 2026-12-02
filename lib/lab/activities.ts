@@ -6,7 +6,7 @@ import { PERCENT_HELP } from "./percentBar";
 import { CALC_HELP } from "./calculator";
 import { TRICKS_HELP } from "./tricks";
 import { GRAPH_HELP } from "./graph";
-import { SOLVE_HELP } from "./stepSolve";
+import { SOLVE_HELP } from "./solveExamples";
 
 export type ActivityId = "line" | "pizza" | "percent" | "calc" | "tricks" | "graph" | "solve";
 

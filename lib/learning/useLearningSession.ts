@@ -21,8 +21,7 @@ import { confirmPrompt, shouldConfirmAnswer } from "@/lib/speech/confirm";
 import { isGeneratedId } from "@/lib/practice/generators";
 import { contextHelp, orientationText, spellOut } from "./orientation";
 import { scriptLang } from "@/lib/i18n/indic";
-import { lessonGraph, workedExampleSpeech } from "@/lib/lab/lessonGraph";
-import { playSounds, stopSounds } from "@/lib/lab/player";
+import { workedExampleSpeech } from "@/lib/lab/lessonLinks";
 import { hasVoiceFor } from "@/lib/speech/adapters/browserTts";
 import {
   effectiveExplain,
@@ -1138,10 +1137,12 @@ export function useLearningSession(
 
   // "hear the graph": the sound first, then the words (see lib/lab/lessonGraph.ts).
   const graphTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const graphLoaded = useRef(false);
   useEffect(
     () => () => {
       if (graphTimer.current) clearTimeout(graphTimer.current);
-      stopSounds();
+      // only loaded once a graph has played
+      if (graphLoaded.current) void import("@/lib/lab/player").then((m) => m.stopSounds());
     },
     [],
   );
@@ -1155,13 +1156,18 @@ export function useLearningSession(
           : "This lesson has no graphs. In the Maths Lab you can plot any line: say plot y equals 2 x plus 1.",
       );
     }
-    const g = lessonGraph(sec.graph.plots);
-    if (!g) return say("Sorry, I couldn't draw this graph.");
+    const plots = sec.graph.plots;
     voice.cancelSpeech();
     if (graphTimer.current) clearTimeout(graphTimer.current);
-    playSounds(g.sounds, settingsRef.current.volume);
-    announce("Playing the graph: left to right, low to high.");
-    graphTimer.current = setTimeout(() => say(g.speech), g.ms + 200);
+    // The graph engine and Web Audio player load on first use (keeps lessons light).
+    void Promise.all([import("@/lib/lab/lessonGraph"), import("@/lib/lab/player")]).then(([lg, player]) => {
+      graphLoaded.current = true;
+      const g = lg.lessonGraph(plots);
+      if (!g) return say("Sorry, I couldn't draw this graph.");
+      player.playSounds(g.sounds, settingsRef.current.volume);
+      announce("Playing the graph: left to right, low to high.");
+      graphTimer.current = setTimeout(() => say(g.speech), g.ms + 200);
+    });
   }, [announce, lesson, say, sectionNow, voice]);
 
   const workedExample = useCallback(() => {

@@ -3,7 +3,6 @@
 import type { KeyboardEvent, RefObject } from "react";
 import { evalPoly } from "@/lib/math/expr";
 import { describePlot, sayLabel, yRange, type GraphState } from "@/lib/lab/graph";
-import { tactileSvg } from "@/lib/lab/tactile";
 import { sayNum } from "@/lib/math/rational";
 
 interface Props {
@@ -153,7 +152,7 @@ export function GraphPanel({ graph, run, onKey, walkerRef }: Props) {
             <button
               type="button"
               className="btn"
-              onClick={() => download("vaani-tactile-graph.svg", tactileSvg(graph), "image/svg+xml")}
+              onClick={() => void import("@/lib/lab/tactile").then(({ tactileSvg }) => download("vaani-tactile-graph.svg", tactileSvg(graph), "image/svg+xml"))}
               aria-describedby="tactile-note"
             >
               Download tactile graph

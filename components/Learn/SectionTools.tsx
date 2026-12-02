@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import type { LessonSection } from "@/lib/lessons/types";
-import { labGraphHref, labSolveHref } from "@/lib/lab/lessonGraph";
+import { labGraphHref, labSolveHref } from "@/lib/lab/lessonLinks";
 
 /** Spoken form for link text: "2x - 4 = 0" -> "2x minus 4 equals 0" (screen readers skip some symbols). */
 const sayEq = (e: string) =>

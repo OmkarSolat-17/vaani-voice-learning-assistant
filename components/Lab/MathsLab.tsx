@@ -17,7 +17,8 @@ import { applyPercent, parsePercent } from "@/lib/lab/percentBar";
 import { CALC_EXAMPLES, solve, type Working } from "@/lib/lab/calculator";
 import { STREAK_KEY, TRICKS, drillFor, gradeDrill, parseTrick, type Drill, type Streak, type Trick } from "@/lib/lab/tricks";
 import { GRAPH_EXAMPLES, START_GRAPH, applyGraph, keyToGraph, parseGraph, type GraphState } from "@/lib/lab/graph";
-import { SOLVE_EXAMPLES, applyStep, parseStep, problemFor, sayProblem, startSolve, type SolveState } from "@/lib/lab/stepSolve";
+import type { SolveState } from "@/lib/lab/stepSolve";
+import { SOLVE_EXAMPLES } from "@/lib/lab/solveExamples";
 import { GraphPanel } from "./GraphPanel";
 import { SolvePanel } from "./SolvePanel";
 
@@ -331,12 +332,30 @@ export function MathsLab() {
     return true;
   };
 
+  // Solve with me's engine is loaded just after the page opens, not with it (JS budget).
+  const solver = useRef<typeof import("@/lib/lab/stepSolve") | null>(null);
+  const [engine, setEngine] = useState<typeof import("@/lib/lab/stepSolve") | null>(null);
+  const loadSolver = () =>
+    solver.current
+      ? Promise.resolve(solver.current)
+      : import("@/lib/lab/stepSolve").then((m) => {
+          solver.current = m;
+          setEngine(m);
+          return m;
+        });
+
   const earcon = (ok: boolean) => {
     if (settingsRef.current.earcons) void import("@/lib/audio/earcons").then((m) => m.playEarcon(ok ? "correct" : "incorrect"));
   };
 
   const beginSolve = (text: string): boolean => {
-    const s = startSolve(text);
+    const m = solver.current;
+    if (!m) {
+      // first use before the solver finished loading: try again once it has
+      void loadSolver().then(() => handleRef.current(text, true));
+      return true;
+    }
+    const s = m.startSolve(text);
     if (!s) return false;
     if ("error" in s) {
       say(s.error, { tone: "notice" });
@@ -345,23 +364,28 @@ export function MathsLab() {
     setSolveSt(s);
     st.current = { ...st.current, solveSt: s };
     quiet();
-    say(`Let's solve ${sayProblem(s)}. What's your first step? Say what you do to both sides, or the new line. Say hint if you're stuck.`);
+    say(`Let's solve ${m.sayProblem(s)}. What's your first step? Say what you do to both sides, or the new line. Say hint if you're stuck.`);
     setTimeout(() => inputRef.current?.focus(), 0);
     return true;
   };
 
   const solveDo = (raw: string): boolean => {
     const c = clean(raw);
+    const m = solver.current;
+    if (!m) {
+      void loadSolver().then(() => handleRef.current(raw, true));
+      return true;
+    }
     if (/^(?:new problem|another|another one|next problem|new equation|give me one|give me a problem|give me an equation|next one|different problem)$/.test(c))
-      return beginSolve(problemFor(problemNo.current++));
+      return beginSolve(m.problemFor(problemNo.current++));
     const cur = st.current.solveSt;
     if (/^solve\b/.test(c) || !cur) {
       if (beginSolve(raw)) return true;
       if (!cur) return false;
     }
-    const inp = parseStep(raw);
+    const inp = m.parseStep(raw);
     if (!inp) return false;
-    const r = applyStep(cur, inp);
+    const r = m.applyStep(cur, inp);
     setSolveSt(r.state);
     st.current = { ...st.current, solveSt: r.state };
     quiet();
@@ -398,7 +422,7 @@ export function MathsLab() {
       return true;
     }
     // Never stuck: "solve 2x + 3 = 11" and "plot y = 2x + 1" work from any activity.
-    if (cur !== "solve" && /^solve\b/.test(c) && /x/.test(c) && startSolve(input)) {
+    if (cur !== "solve" && /^solve\b/.test(c) && /x/.test(c) && (!solver.current || solver.current.startSolve(input))) {
       setActivity("solve");
       st.current = { ...st.current, activity: "solve" };
       return beginSolve(input);
@@ -500,12 +524,17 @@ export function MathsLab() {
     const g2 = q.get("graph2");
     const so = q.get("solve");
     const a = q.get("a");
+    // preload the solver; a ?solve= link waits for it
+    const ready = import("@/lib/lab/stepSolve").then((m) => {
+      solver.current = m;
+      setEngine(m);
+    });
     const id = setTimeout(() => {
       if (g) {
         handleRef.current(/^y\s*=/.test(g) ? g : `y = ${g}`);
         // a lesson's second line: "compare with" adds it and describes both
         if (g2) handleRef.current(`compare with ${/^y\s*=/.test(g2) ? g2 : `y = ${g2}`}`);
-      } else if (so) handleRef.current(`solve ${so}`);
+      } else if (so) void ready.then(() => handleRef.current(`solve ${so}`));
       else if (a) {
         const act = parseActivity(a);
         if (act) handleRef.current(act === "graph" ? "audio graphs" : act === "solve" ? "solve with me" : a);
@@ -782,7 +811,7 @@ export function MathsLab() {
 
         {activity === "graph" ? <GraphPanel graph={graph} run={(t) => submit(t)} onKey={onWalkerKey} walkerRef={walkerRef} /> : null}
 
-        {activity === "solve" ? <SolvePanel solve={solveSt} run={(t) => submit(t)} /> : null}
+        {activity === "solve" && engine ? <SolvePanel solve={solveSt} run={(t) => submit(t)} engine={engine} /> : null}
 
         {activity === "tricks" ? (
           trick && drill ? (

@@ -20,7 +20,6 @@ import { TranscriptLog } from "@/components/Learn/TranscriptLog";
 import { AnswerInput } from "@/components/Learn/AnswerInput";
 import { VoiceControls } from "@/components/VoiceControls/VoiceControls";
 import { SectionTools } from "@/components/Learn/SectionTools";
-import { lessonBraille } from "@/lib/braille/notes";
 import type { Translations } from "@/lib/learning/explainLang";
 
 const EXPLAIN_NAMES: Record<string, { label: string; lang: string }> = {
@@ -412,8 +411,11 @@ export function LearnClient({
                   data-testid={`braille-${l}`}
                   onClick={() => {
                     const code = l === "en" ? "en" : l === "hi-IN" ? "hi" : "gu";
-                    const doc = lessonBraille(lesson, code, l === "en" ? undefined : translations?.[l]);
-                    downloadText(`vaani-${lesson.id}-${code}.brf`, doc.brf, "text/plain");
+                    // braille tables load only when asked for
+                    void import("@/lib/braille/notes").then(({ lessonBraille }) => {
+                      const doc = lessonBraille(lesson, code, l === "en" ? undefined : translations?.[l]);
+                      downloadText(`vaani-${lesson.id}-${code}.brf`, doc.brf, "text/plain");
+                    });
                   }}
                 >
                   Download braille notes, {EXPLAIN_NAMES[l].label}
