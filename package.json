@@ -19,7 +19,8 @@
     "lesson:sheet": "vite-node --config vitest.config.mts scripts/lesson.ts sheet",
     "lesson:review": "vite-node --config vitest.config.mts scripts/lesson.ts review",
     "lesson:selfcheck": "vite-node --config vitest.config.mts scripts/lesson.ts selfcheck",
-    "lesson:stats": "vite-node --config vitest.config.mts scripts/lesson.ts stats"
+    "lesson:stats": "vite-node --config vitest.config.mts scripts/lesson.ts stats",
+    "voice:record": "vite-node --config vitest.config.mts scripts/record-voice.ts --"
   },
   "dependencies": {
     "next": "16.4.6",
@@ -28,6 +29,7 @@
     "zod": "^3.25.76"
   },
   "devDependencies": {
+    "@breezystack/lamejs": "^1.2.7",
     "@tailwindcss/turbopack": "4.3.3",
     "@types/node": "^20",
     "@types/react": "^19",

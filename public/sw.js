@@ -7,7 +7,9 @@
  * - /api (the AI tutor): never cached; the app answers from the lesson offline.
  * - Next.js router data (RSC): network only. When it fails, Next.js falls back
  *   to a normal page load, which is served from the saved pages.
- * No audio, progress or personal data passes through this cache.
+ * - Recorded voice clips (/audio/voice, made before deploying): saved copy first
+ *   (names change when a clip is re-recorded), saved with "save for offline".
+ * No recordings of the student, progress or personal data pass through this cache.
  */
 const PAGES = "vaani-pages-";
 const STATIC = "vaani-static-";
@@ -52,6 +54,17 @@ async function precache(client) {
     } catch {
       /* offline part-way: keep what we have */
     }
+  }
+  // The natural recorded voice, if this site has one (see docs/VOICE.md).
+  try {
+    const vr = await fetch("/audio/voice/manifest.json", { cache: "no-store" });
+    if (vr.ok) {
+      await statics.put("/audio/voice/manifest.json", vr.clone());
+      const vm = await vr.json();
+      for (const c of Object.values(vm.clips || {})) if (c && c.f) assets.add("/audio/voice/" + c.f);
+    }
+  } catch {
+    /* no recorded voice: the browser voice is used */
   }
   for (const a of assets) {
     const hit = await caches.match(a);
@@ -107,7 +120,8 @@ async function staticFile(req) {
   const hit = await caches.match(req);
   if (hit) return hit;
   const res = await fetch(req);
-  if (res.ok) {
+  // Only whole files: audio can ask for a byte range (206), which a cache cannot hold.
+  if (res.status === 200) {
     const v = (await currentVersion()) || "runtime";
     caches.open(STATIC + v).then((c) => c.put(req, res.clone()));
   }
@@ -123,6 +137,8 @@ self.addEventListener("fetch", (e) => {
   if (req.headers.get("RSC") || url.searchParams.has("_rsc")) return;
   if (req.mode === "navigate") return e.respondWith(page(req));
   if (url.pathname.startsWith("/_next/static/") || url.pathname.startsWith("/icons/")) return e.respondWith(staticFile(req));
+  if (url.pathname === "/audio/voice/manifest.json") return e.respondWith(fetch(req).catch(() => caches.match(req, { ignoreSearch: true })));
+  if (url.pathname.startsWith("/audio/voice/")) return e.respondWith(staticFile(req));
   if (url.pathname === "/manifest.webmanifest" || url.pathname === "/favicon.ico") {
     e.respondWith(fetch(req).catch(() => caches.match(req)));
   }

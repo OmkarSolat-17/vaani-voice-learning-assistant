@@ -22,6 +22,7 @@ import { isGeneratedId } from "@/lib/practice/generators";
 import { contextHelp, orientationText, spellOut } from "./orientation";
 import { scriptLang } from "@/lib/i18n/indic";
 import { workedExampleSpeech } from "@/lib/lab/lessonLinks";
+import { questionStepText, sectionTextEn } from "./stepSpeech";
 import { reviewText } from "./review";
 import { LOCAL_UI, localQuestion, localRemediation, localWelcome } from "./localLesson";
 import { hasVoiceFor } from "@/lib/speech/adapters/browserTts";
@@ -123,7 +124,6 @@ export interface WarmupState {
 let entryId = 0;
 
 /** "What is a percentage?" stays as is; "Percent of a number" gets a full stop. */
-const withStop = (t: string) => (/[.?!:]$/.test(t.trim()) ? t.trim() : `${t.trim()}.`);
 
 /** Seed for a generated question (read in event handlers, never during render). */
 function newSeed(): number {
@@ -301,33 +301,21 @@ export function useLearningSession(
         case "section": {
           const local = translations[explainNow() as keyof Translations];
           if (local) return sectionTextLocal(lesson, step.index, local);
-          const sec = lesson.sections[step.index];
-          const tip = step.index === 0 ? " Say next to continue, or ask me anything." : "";
-          // The worked example follows the explanation (say next to skip it).
-          const worked = sec.workedExample ? ` ${workedExampleSpeech(sec.workedExample)}` : "";
-          return `Section ${step.index + 1} of ${lesson.sections.length}: ${withStop(sec.title)} ${sec.narration}${worked}${tip}`;
+          return sectionTextEn(lesson, step.index);
         }
         case "check": {
           const q = currentQuestion(step, lesson);
-          const lc = localT();
-          if (lc && q && lc.questions?.[q.id]) return `${LOCAL_UI[lc.language].quickCheck} ${localQuestion(q, lc).prompt}`;
-          return `Quick check. ${q?.prompt ?? ""}`;
+          return q ? questionStepText("check", q, 1, 1, localT()) : "Quick check.";
         }
         case "review":
           return reviewText(lesson, translations[explainNow() as keyof Translations]);
         case "practice": {
           const q = lesson.practice[step.index];
-          const lp = localT();
-          if (lp && q && lp.questions?.[q.id])
-            return `${LOCAL_UI[lp.language].practice(step.index + 1, lesson.practice.length)} ${localQuestion(q, lp).prompt}`;
-          return `Practice ${step.index + 1} of ${lesson.practice.length}. ${q?.prompt ?? ""}`;
+          return q ? questionStepText("practice", q, step.index + 1, lesson.practice.length, localT()) : "";
         }
         case "quiz": {
           const q = lesson.quiz[step.index];
-          const lq = localT();
-          if (lq && q && lq.questions?.[q.id])
-            return `${LOCAL_UI[lq.language].question(step.index + 1, lesson.quiz.length)} ${localQuestion(q, lq).prompt}`;
-          return `Question ${step.index + 1} of ${lesson.quiz.length}. ${q?.prompt ?? ""}`;
+          return q ? questionStepText("quiz", q, step.index + 1, lesson.quiz.length, localT()) : "";
         }
         case "summary": {
           const correct = st.quizScores.filter((x) => x.correct).length;

@@ -48,6 +48,8 @@ export interface Settings {
   speechOnDevice: SpeechOnDevice;
   /** Streaks, badges and weekly challenges: announce them after answers and lessons. */
   rewards: boolean;
+  /** Play the natural recorded voice for lines that were recorded before deploying (browser voice for the rest). */
+  recordedVoice: boolean;
 }
 
 export const DEFAULT_SETTINGS: Settings = {
@@ -68,6 +70,7 @@ export const DEFAULT_SETTINGS: Settings = {
   dataSaver: false,
   speechOnDevice: "prefer",
   rewards: true,
+  recordedVoice: true,
 };
 
 export const SUPPORTED_LANGS: { code: string; label: string; experimental?: boolean }[] = [
@@ -122,5 +125,6 @@ export function sanitizeSettings(raw: unknown): Settings {
     dataSaver: bool(r.dataSaver, d.dataSaver),
     speechOnDevice: oneOf(r.speechOnDevice, ["prefer", "only"] as const, d.speechOnDevice),
     rewards: bool(r.rewards, d.rewards),
+    recordedVoice: bool(r.recordedVoice, d.recordedVoice),
   };
 }

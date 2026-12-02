@@ -15,6 +15,7 @@ import {
 } from "@/lib/settings/settings";
 import { BrowserTtsEngine } from "@/lib/speech/adapters/browserTts";
 import { EARCON_GUIDE, playEarcon } from "@/lib/audio/earcons";
+import { RecordedVoiceStatus } from "./RecordedVoiceStatus";
 import { VOICE_PRIVACY_DETAILS } from "@/lib/privacy/notice";
 import { OfflineSettings, SpeechRecognitionSettings } from "./OfflineSettings";
 
@@ -148,6 +149,13 @@ export function SettingsForm() {
           checked={s.autoSpeak}
           onChange={(v) => set({ autoSpeak: v })}
         />
+        <Toggle
+          label="Natural recorded voice"
+          description="Where a line was recorded in advance with a natural voice, play the recording. Your device's voice reads everything else, and takes over if a recording cannot play."
+          checked={s.recordedVoice}
+          onChange={(v) => set({ recordedVoice: v })}
+        />
+        <RecordedVoiceStatus />
         <div className="flex flex-col gap-2">
           <label htmlFor="rate" className="font-semibold">
             Speaking speed: {s.rate.toFixed(1)}×

@@ -2,15 +2,10 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useSettings } from "@/lib/settings/useSettings";
-import { canSpeak, speakLine, stopSpeaking, wait } from "@/lib/demo/speakLine";
+import { canSpeak, speakLine, stopSpeaking, wait, warmVoice } from "@/lib/demo/speakLine";
+import { SAMPLE } from "@/lib/demo/sample";
 
-// About 15 seconds: who VaaNi is, in all three languages.
-export const SAMPLE: { lang: string; text: string }[] = [
-  { lang: "en-IN", text: "Hello, I am VaaNi. I teach maths, science and A I by voice, for students who learn by listening." },
-  { lang: "hi-IN", text: "मैं हिन्दी में भी समझा सकती हूँ।" },
-  { lang: "gu-IN", text: "અને ગુજરાતીમાં પણ સમજાવી શકું છું." },
-  { lang: "en-IN", text: "Say next to move on, or ask me why, at any time." },
-];
+export { SAMPLE };
 
 // A button on the home page that lets anyone hear VaaNi before starting.
 // It always uses the app's voice: the visitor asked to hear it.
@@ -29,6 +24,7 @@ export function HearVaaNi() {
     setLine(null);
   }, []);
   useEffect(() => () => abort.current?.abort(), []);
+  useEffect(() => warmVoice(), []);
 
   const play = async () => {
     if (!canSpeak()) {

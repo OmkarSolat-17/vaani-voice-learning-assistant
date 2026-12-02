@@ -7,7 +7,7 @@ import { useSettings } from "@/lib/settings/useSettings";
 import { playSounds, stopSounds } from "@/lib/lab/player";
 import { soundsLength } from "@/lib/lab/sonify";
 import { estimateMs, type DemoMoment, type DemoSpeaker } from "@/lib/demo/script";
-import { speakLine, stopSpeaking, wait } from "@/lib/demo/speakLine";
+import { speakLine, stopSpeaking, wait, warmVoice } from "@/lib/demo/speakLine";
 
 const WHO: Record<DemoSpeaker, string> = { asha: "Asha", vaani: "VaaNi", guide: "Demo" };
 
@@ -47,6 +47,7 @@ export function DemoPlayer({ moments, totalSeconds }: { moments: DemoMoment[]; t
   );
 
   useEffect(() => () => stop(false), [stop]);
+  useEffect(() => warmVoice(), []);
 
   const play = useCallback(
     async (which: number | "all") => {
