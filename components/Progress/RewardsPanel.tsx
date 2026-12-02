@@ -103,7 +103,7 @@ export function RewardsPanel() {
                 <span>
                   <strong>{b.name}</strong>: {day ? `earned. ${b.how}` : `not yet. ${b.how}`}
                 </span>
-                <button type="button" className="btn" aria-label={`Play the ${b.name} sound`} onClick={() => playTune(b.tune)}>
+                <button type="button" className="btn" aria-label={`Play sound: ${b.name}`} onClick={() => playTune(b.tune)}>
                   Play sound
                 </button>
               </li>

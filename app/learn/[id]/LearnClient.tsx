@@ -602,11 +602,11 @@ function LessonCertificate({ lessonId }: { lessonId: string }) {
       <button type="button" className="btn" onClick={() => save("en")}>
         Download certificate
       </button>
-      <button type="button" className="btn" lang="hi" onClick={() => save("hi")} aria-label="Download certificate in Hindi">
-        हिन्दी
+      <button type="button" className="btn" onClick={() => save("hi")}>
+        Certificate in Hindi
       </button>
-      <button type="button" className="btn" lang="gu" onClick={() => save("gu")} aria-label="Download certificate in Gujarati">
-        ગુજરાતી
+      <button type="button" className="btn" onClick={() => save("gu")}>
+        Certificate in Gujarati
       </button>
     </div>
   );

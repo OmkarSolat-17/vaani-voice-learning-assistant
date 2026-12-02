@@ -634,6 +634,51 @@ def main():
         print("ok  new lessons: Electricity opened in Gujarati and explained in Gujarati; NLP opened by voice")
         ex.close()
 
+        # 10q. Motivation: a 2-day streak (seeded), asked by voice; a right answer today
+        #      earns badges that are spoken; Progress shows them; a certificate downloads.
+        mc = browser.new_context(accept_downloads=True)
+        mc.add_init_script("""
+          if (!localStorage.getItem('vaani-rewards')) {
+            const day = (n) => { const d = new Date(Date.now() - n * 864e5);
+              return new Date(d.getTime() - d.getTimezoneOffset() * 6e4).toISOString().slice(0, 10); };
+            localStorage.setItem('vaani-settings', JSON.stringify({onboarded: true}));
+            localStorage.setItem('vaani-rewards', JSON.stringify({v: 1, answers: {[day(2)]: 1, [day(1)]: 1}, correct: {},
+              best: 2, badges: [], challenges: [], name: 'Asha', lessons: [{id: 'sci-matter',
+              topic: 'Elements, Compounds and Mixtures', subject: 'Science', day: day(1), correct: 4, total: 5}]}));
+          }""")
+        mp = mc.new_page()
+        mp.on("pageerror", lambda e: errors.append(str(e)))
+        mp.goto(BASE + "/")
+        tell(mp, "my streak")
+        expect(mp.get_by_test_id("page-reply")).to_contain_text("You have a 2 day streak. Practise today to keep it going.")
+        tell(mp, "मेरे बैज")
+        expect(mp.get_by_test_id("page-reply")).to_contain_text("No badges yet.")
+        tell(mp, "open forces")
+        mp.get_by_role("button", name="Start lesson").click()
+        say(mp, "next")
+        say(mp, "next")
+        expect(mp.get_by_test_id("question-prompt")).to_contain_text("push or a pull")
+        say(mp, "push")
+        expect(transcript(mp)).to_contain_text("New badge: Three in a Row!")
+        expect(transcript(mp)).to_contain_text("That's 3 days in a row.")
+        say(mp, "certificate")
+        expect(transcript(mp)).to_contain_text("Finish this lesson to get its certificate.")
+        mp.goto(BASE + "/progress")
+        rw = mp.get_by_test_id("rewards")
+        expect(rw.get_by_test_id("streak")).to_contain_text("You have practised 3 days in a row.")
+        expect(rw.get_by_test_id("badges")).to_contain_text("Three in a Row: earned.")
+        expect(rw.get_by_role("button", name="Play sound: Week Streak")).to_be_visible()
+        expect(rw.get_by_label("Name on the certificate", exact=False)).to_have_value("Asha")
+        with mp.expect_download() as mdl:
+            rw.get_by_role("button", name="Download the certificate for Elements, Compounds and Mixtures").click()
+        assert mdl.value.suggested_filename == "vaani-certificate-sci-matter.html", mdl.value.suggested_filename
+        cert = open(mdl.value.path(), encoding="utf-8").read()
+        assert "This certifies that Asha completed the lesson Elements, Compounds and Mixtures" in cert, cert[:400]
+        tell(mp, "weekly challenge")
+        expect(mp.get_by_test_id("page-reply")).to_contain_text("This week's challenge")
+        mc.close()
+        print("ok  motivation: streak and badges by voice (English and Hindi), badge spoken in a lesson, Progress panel, certificate download")
+
         # 10o. Pilot study log: off by default, participant code (never a name), no words kept
         pc = browser.new_context(accept_downloads=True)
         pc.add_init_script("localStorage.setItem('vaani-settings', JSON.stringify({onboarded: true}))")

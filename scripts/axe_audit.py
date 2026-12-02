@@ -94,9 +94,14 @@ def main():
             box.press("Enter")
             page.locator('[data-testid="transcript"] li[lang="hi-IN"]').first.wait_for()
             failures += scan(page, f"{theme:8} lesson player (explaining in Hindi)")
+            # a finished lesson in the rewards log, so certificates are shown too
+            page.evaluate("""localStorage.setItem('vaani-rewards', JSON.stringify({v: 1, answers: {}, correct: {},
+              best: 0, badges: [{id: 'first-lesson', day: '2026-11-30'}], challenges: [], name: '',
+              lessons: [{id: 'sci-forces', topic: 'Exploring Forces', subject: 'Science', day: '2026-11-30', correct: 4, total: 5}]}))""")
             page.goto(BASE + "/progress")
             page.get_by_test_id("progress-overview").wait_for()
-            failures += scan(page, f"{theme:8} /progress (with data)")
+            page.get_by_test_id("certificates").wait_for()
+            failures += scan(page, f"{theme:8} /progress (with data, badges, certificates)")
             page.get_by_test_id("report-make").click()
             page.get_by_test_id("report-text").wait_for()
             failures += scan(page, f"{theme:8} /progress (weekly report, Hindi)")
