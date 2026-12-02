@@ -14,7 +14,8 @@
       "answers": true,
       "listening": true,
       "hindi": false
-    }
+    },
+    "notes": "Worked examples added later (Phase 12): the numbers were re-worked when written, but the team has not yet listened to them; recheck before classroom use."
   },
   "note": "Written for the VaaNi prototype from the NCERT Curiosity Class 8 chapter outline. Every answer is checked by an automated test; needs review by a science teacher before classroom use.",
   "estimatedMinutes": 12,
@@ -61,7 +62,17 @@
       "examples": [
         "A torch glows when its switch closes the circuit.",
         "A wire is copper inside, which is a conductor, and covered in plastic, which is an insulator."
-      ]
+      ],
+      "workedExample": {
+        "problem": "A torch has a cell, a bulb and a switch joined by wires. The bulb does not glow when the switch is off. Why does it glow when the switch is on?",
+        "steps": [
+          "Current flows only around a complete loop, from one end of the cell, through the bulb, and back to the other end.",
+          "With the switch off, there is a gap in the loop. The circuit is open, so no current flows.",
+          "Turning the switch on closes the gap. The loop is complete.",
+          "Current now flows through the bulb, and it glows."
+        ],
+        "answer": "The switch closes the circuit, so current can flow through the bulb."
+      }
     },
     {
       "id": "heating",
@@ -72,7 +83,17 @@
       "examples": [
         "An immersion rod heats a bucket of water using the heating effect.",
         "A phone charger feels warm because some electricity turns into heat."
-      ]
+      ],
+      "workedExample": {
+        "problem": "Which of these use the heating effect of electric current: an electric kettle, a ceiling fan, a toaster, and an electric fuse?",
+        "steps": [
+          "Ask: is the heat from the current the useful part?",
+          "A kettle and a toaster have elements that get hot to heat water and bread. Yes.",
+          "A fuse wire melts when too much current flows, and breaks the circuit to keep us safe. That melting is the heating effect too.",
+          "A fan uses current to turn a motor. Its heat is wasted, not useful."
+        ],
+        "answer": "The kettle, the toaster and the fuse use the heating effect. The fan does not."
+      }
     },
     {
       "id": "magnetic",
@@ -83,7 +104,17 @@
       "examples": [
         "An electromagnet with 100 turns of wire is stronger than the same one with 50 turns.",
         "An electric bell rings because an electromagnet pulls a small hammer again and again."
-      ]
+      ],
+      "workedExample": {
+        "problem": "An electromagnet made with 20 turns of wire picks up 5 pins. How could you make it pick up more pins?",
+        "steps": [
+          "An electromagnet works only while current flows through the coil.",
+          "More turns of wire around the nail make the magnet stronger. Try 40 turns instead of 20.",
+          "More current also makes it stronger. Use two cells instead of one.",
+          "Turn off the current, and the pins drop, because the nail stops being a magnet."
+        ],
+        "answer": "Wind more turns of wire, or use more cells for more current."
+      }
     }
   ],
   "misconceptions": [

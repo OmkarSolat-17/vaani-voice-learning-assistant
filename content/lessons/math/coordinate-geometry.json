@@ -27,7 +27,9 @@
     "Name the quadrant of a point from the signs of its coordinates.",
     "Find the distance and the midpoint between two points."
   ],
-  "prerequisites": ["math-rational-numbers"],
+  "prerequisites": [
+    "math-rational-numbers"
+  ],
   "concepts": [
     {
       "id": "plane-axes",
@@ -38,7 +40,9 @@
       "id": "reading-points",
       "title": "Coordinates of a point",
       "description": "A point is written x first, then y: walk across by x, then up or down by y; minus means left or down.",
-      "buildsOn": ["math-rational-numbers/number-line"]
+      "buildsOn": [
+        "math-rational-numbers/number-line"
+      ]
     },
     {
       "id": "quadrants",
@@ -66,7 +70,17 @@
       "examples": [
         "Numbers on the x axis grow to the right and go below zero to the left.",
         "Numbers on the y axis grow upwards and go below zero downwards."
-      ]
+      ],
+      "workedExample": {
+        "problem": "Find the point 3 comma 2, and say how it differs from 2 comma 3.",
+        "steps": [
+          "Start at the origin, where the two axes cross.",
+          "The first number is x. Walk 3 steps to the right along the x axis.",
+          "The second number is y. From there, climb 2 steps up.",
+          "For 2 comma 3 you walk only 2 steps across and climb 3, so you reach a different tile."
+        ],
+        "answer": "3 comma 2 is 3 across and 2 up. Order matters, so 2 comma 3 is a different point."
+      }
     },
     {
       "id": "walking-to-a-point",
@@ -97,7 +111,17 @@
       "examples": [
         "The point minus 3 comma 5 has x minus and y plus, so it is in the second quadrant.",
         "The point 0 comma 6 is on the y axis, so it is in no quadrant."
-      ]
+      ],
+      "workedExample": {
+        "problem": "In which quadrant is minus 4 comma 5? And 3 comma minus 2?",
+        "steps": [
+          "For minus 4 comma 5, x is minus, so go left. y is plus, so go up.",
+          "Left and up is the top left, the second quadrant.",
+          "For 3 comma minus 2, x is plus, so go right. y is minus, so go down.",
+          "Right and down is the bottom right, the fourth quadrant."
+        ],
+        "answer": "Minus 4 comma 5 is in the second quadrant. 3 comma minus 2 is in the fourth."
+      }
     },
     {
       "id": "on-the-axes",
@@ -108,7 +132,17 @@
       "examples": [
         "The point 0 comma minus 5 is on the y axis, 5 steps below the origin.",
         "The point 9 comma 0 is on the x axis, 9 steps right of the origin."
-      ]
+      ],
+      "workedExample": {
+        "problem": "Where are the points 5 comma 0 and 0 comma minus 6?",
+        "steps": [
+          "For 5 comma 0, y is 0, so you never climb. Walk 5 to the right and stop.",
+          "That point is on the x axis, to the right of the origin.",
+          "For 0 comma minus 6, x is 0, so you never walk across. Go 6 steps down.",
+          "That point is on the y axis, below the origin."
+        ],
+        "answer": "5 comma 0 is on the x axis. 0 comma minus 6 is on the y axis."
+      }
     },
     {
       "id": "distance-in-a-line",
@@ -119,7 +153,17 @@
       "examples": [
         "From 4 comma 1 to 4 comma 9 is 8 steps up.",
         "From minus 6 comma 2 to minus 1 comma 2 is 5 steps across."
-      ]
+      ],
+      "workedExample": {
+        "problem": "How far is it from 4 comma minus 1 to 4 comma 6?",
+        "steps": [
+          "Both points have x equal to 4, so they are in the same column.",
+          "Subtract the y values, larger minus smaller. 6 minus minus 1.",
+          "Minus minus 1 is plus 1, so this is 6 plus 1, which is 7.",
+          "Check by counting: from minus 1 up to 0 is 1 step, and from 0 up to 6 is 6 more."
+        ],
+        "answer": "The distance is 7 steps."
+      }
     },
     {
       "id": "distance-formula",
@@ -223,28 +267,46 @@
       "id": "why-x-first",
       "conceptId": "reading-points",
       "question": "Why does x always come first?",
-      "keywords": ["first", "order", "why x"],
+      "keywords": [
+        "first",
+        "order",
+        "why x"
+      ],
       "answer": "It is an agreement everyone follows, so that 3 comma 2 means the same point to everyone. Remember: walk before you climb."
     },
     {
       "id": "what-origin",
       "conceptId": "plane-axes",
       "question": "What is the origin?",
-      "keywords": ["origin", "start", "zero point"],
+      "keywords": [
+        "origin",
+        "start",
+        "zero point"
+      ],
       "answer": "The origin is where the two axes cross. Both coordinates are 0 there, so it is the point 0 comma 0. Every walk starts from it."
     },
     {
       "id": "why-root",
       "conceptId": "distance",
       "question": "Why do we take the square root in the distance formula?",
-      "keywords": ["root", "square root", "why", "pythagoras"],
+      "keywords": [
+        "root",
+        "square root",
+        "why",
+        "pythagoras"
+      ],
       "answer": "Pythagoras tells us the square of the slanting side. Adding the squares gives 25 for a 3, 4 triangle, but the side itself is the number whose square is 25. That is 5."
     },
     {
       "id": "fractions",
       "conceptId": "reading-points",
       "question": "Can coordinates be fractions or decimals?",
-      "keywords": ["fraction", "decimal", "half", "point"],
+      "keywords": [
+        "fraction",
+        "decimal",
+        "half",
+        "point"
+      ],
       "answer": "Yes. The point 1.5 comma 2 is one and a half steps right and 2 steps up. Points can be anywhere, not just on whole numbers."
     }
   ],
@@ -254,11 +316,21 @@
       "conceptId": "plane-axes",
       "prompt": "Which axis goes across, from left to right? Say x axis or y axis.",
       "expected": "x axis",
-      "accept": ["x-axis", "the x axis"],
+      "accept": [
+        "x-axis",
+        "the x axis"
+      ],
       "type": "short-answer",
-      "hints": ["One axis is flat like the horizon. It goes with the first number of a point."],
+      "hints": [
+        "One axis is flat like the horizon. It goes with the first number of a point."
+      ],
       "explanation": "The x axis goes across. The y axis goes up and down.",
-      "misconceptionAnswers": [{ "answer": "y axis", "misconceptionId": "m-axes-swap" }]
+      "misconceptionAnswers": [
+        {
+          "answer": "y axis",
+          "misconceptionId": "m-axes-swap"
+        }
+      ]
     },
     {
       "id": "cg-c-walk",
@@ -266,43 +338,85 @@
       "prompt": "Start at the origin. Walk 3 steps right and 5 steps up. What is the y coordinate of where you are?",
       "expected": "5",
       "type": "numeric",
-      "hints": ["y tells you how far up."],
+      "hints": [
+        "y tells you how far up."
+      ],
       "explanation": "You climbed 5, so y is 5. The point is 3 comma 5.",
-      "misconceptionAnswers": [{ "answer": "3", "misconceptionId": "m-xy-order" }]
+      "misconceptionAnswers": [
+        {
+          "answer": "3",
+          "misconceptionId": "m-xy-order"
+        }
+      ]
     },
     {
       "id": "cg-c-left",
       "conceptId": "reading-points",
       "prompt": "To reach the point minus 4 comma 2, do you walk left or right first?",
       "expected": "left",
-      "accept": ["to the left", "go left", "walk left"],
-      "reject": ["right"],
+      "accept": [
+        "to the left",
+        "go left",
+        "walk left"
+      ],
+      "reject": [
+        "right"
+      ],
       "type": "short-answer",
-      "hints": ["The first number is minus 4. What does a minus x mean?"],
+      "hints": [
+        "The first number is minus 4. What does a minus x mean?"
+      ],
       "explanation": "Left. A minus x means walk left, then climb 2 up.",
-      "misconceptionAnswers": [{ "answer": "right", "misconceptionId": "m-minus-direction" }]
+      "misconceptionAnswers": [
+        {
+          "answer": "right",
+          "misconceptionId": "m-minus-direction"
+        }
+      ]
     },
     {
       "id": "cg-c-quadrant",
       "conceptId": "quadrants",
       "prompt": "In which quadrant is the point minus 3 comma minus 5? Say first, second, third or fourth.",
       "expected": "third",
-      "accept": ["3rd", "third quadrant", "quadrant three", "quadrant 3"],
+      "accept": [
+        "3rd",
+        "third quadrant",
+        "quadrant three",
+        "quadrant 3"
+      ],
       "type": "short-answer",
-      "hints": ["Both numbers are minus: left and down."],
+      "hints": [
+        "Both numbers are minus: left and down."
+      ],
       "explanation": "Both minus means bottom left, which is the third quadrant.",
-      "misconceptionAnswers": [{ "answer": "second", "misconceptionId": "m-quadrant-signs" }]
+      "misconceptionAnswers": [
+        {
+          "answer": "second",
+          "misconceptionId": "m-quadrant-signs"
+        }
+      ]
     },
     {
       "id": "cg-c-onaxis",
       "conceptId": "quadrants",
       "prompt": "The point 0 comma 6 lies on which axis? Say x axis or y axis.",
       "expected": "y axis",
-      "accept": ["y-axis", "the y axis"],
+      "accept": [
+        "y-axis",
+        "the y axis"
+      ],
       "type": "short-answer",
-      "hints": ["x is 0, so you never walked across."],
+      "hints": [
+        "x is 0, so you never walked across."
+      ],
       "explanation": "x is 0, so the point is straight up from the origin, on the y axis.",
-      "misconceptionAnswers": [{ "answer": "x axis", "misconceptionId": "m-axes-swap" }]
+      "misconceptionAnswers": [
+        {
+          "answer": "x axis",
+          "misconceptionId": "m-axes-swap"
+        }
+      ]
     },
     {
       "id": "cg-c-row",
@@ -310,9 +424,16 @@
       "prompt": "How far apart are the points 2 comma 3 and 9 comma 3?",
       "expected": "7",
       "type": "numeric",
-      "hints": ["Same y, so they are on one row. Subtract the x values."],
+      "hints": [
+        "Same y, so they are on one row. Subtract the x values."
+      ],
       "explanation": "9 minus 2 is 7.",
-      "misconceptionAnswers": [{ "answer": "11", "misconceptionId": "m-add-coordinates" }]
+      "misconceptionAnswers": [
+        {
+          "answer": "11",
+          "misconceptionId": "m-add-coordinates"
+        }
+      ]
     },
     {
       "id": "cg-c-slant",
@@ -320,9 +441,17 @@
       "prompt": "How far is it in a straight line from 0 comma 0 to 3 comma 4?",
       "expected": "5",
       "type": "numeric",
-      "hints": ["3 across and 4 up. Square both and add.", "9 plus 16 is 25. Take the square root."],
+      "hints": [
+        "3 across and 4 up. Square both and add.",
+        "9 plus 16 is 25. Take the square root."
+      ],
       "explanation": "9 plus 16 is 25, and the square root of 25 is 5.",
-      "misconceptionAnswers": [{ "answer": "7", "misconceptionId": "m-add-not-pythagoras" }]
+      "misconceptionAnswers": [
+        {
+          "answer": "7",
+          "misconceptionId": "m-add-not-pythagoras"
+        }
+      ]
     },
     {
       "id": "cg-c-mid",
@@ -330,11 +459,19 @@
       "prompt": "What is the x value of the midpoint of 2 comma 4 and 8 comma 10?",
       "expected": "5",
       "type": "numeric",
-      "hints": ["Add the x values, 2 and 8, then halve."],
+      "hints": [
+        "Add the x values, 2 and 8, then halve."
+      ],
       "explanation": "2 plus 8 is 10, and half of 10 is 5.",
       "misconceptionAnswers": [
-        { "answer": "10", "misconceptionId": "m-midpoint-sum" },
-        { "answer": "3", "misconceptionId": "m-midpoint-difference" }
+        {
+          "answer": "10",
+          "misconceptionId": "m-midpoint-sum"
+        },
+        {
+          "answer": "3",
+          "misconceptionId": "m-midpoint-difference"
+        }
       ]
     }
   ],
@@ -344,11 +481,23 @@
       "conceptId": "quadrants",
       "prompt": "In which quadrant is the point 5 comma minus 2? Say first, second, third or fourth.",
       "expected": "fourth",
-      "accept": ["4th", "fourth quadrant", "quadrant four", "quadrant 4"],
+      "accept": [
+        "4th",
+        "fourth quadrant",
+        "quadrant four",
+        "quadrant 4"
+      ],
       "type": "short-answer",
-      "hints": ["Right and down."],
+      "hints": [
+        "Right and down."
+      ],
       "explanation": "x plus and y minus is bottom right, the fourth quadrant.",
-      "misconceptionAnswers": [{ "answer": "second", "misconceptionId": "m-quadrant-signs" }]
+      "misconceptionAnswers": [
+        {
+          "answer": "second",
+          "misconceptionId": "m-quadrant-signs"
+        }
+      ]
     },
     {
       "id": "cg-p-column",
@@ -356,9 +505,16 @@
       "prompt": "How far apart are the points 4 comma 1 and 4 comma 9?",
       "expected": "8",
       "type": "numeric",
-      "hints": ["Same x, so subtract the y values."],
+      "hints": [
+        "Same x, so subtract the y values."
+      ],
       "explanation": "9 minus 1 is 8.",
-      "misconceptionAnswers": [{ "answer": "10", "misconceptionId": "m-add-coordinates" }]
+      "misconceptionAnswers": [
+        {
+          "answer": "10",
+          "misconceptionId": "m-add-coordinates"
+        }
+      ]
     },
     {
       "id": "cg-p-slant",
@@ -366,9 +522,17 @@
       "prompt": "How far is it in a straight line from 1 comma 1 to 7 comma 9?",
       "expected": "10",
       "type": "numeric",
-      "hints": ["6 across and 8 up.", "36 plus 64 is 100."],
+      "hints": [
+        "6 across and 8 up.",
+        "36 plus 64 is 100."
+      ],
       "explanation": "The square root of 100 is 10.",
-      "misconceptionAnswers": [{ "answer": "14", "misconceptionId": "m-add-not-pythagoras" }]
+      "misconceptionAnswers": [
+        {
+          "answer": "14",
+          "misconceptionId": "m-add-not-pythagoras"
+        }
+      ]
     },
     {
       "id": "cg-p-mid",
@@ -376,9 +540,16 @@
       "prompt": "What is the y value of the midpoint of 1 comma 3 and 5 comma 11?",
       "expected": "7",
       "type": "numeric",
-      "hints": ["Add 3 and 11, then halve."],
+      "hints": [
+        "Add 3 and 11, then halve."
+      ],
       "explanation": "3 plus 11 is 14, and half of 14 is 7.",
-      "misconceptionAnswers": [{ "answer": "14", "misconceptionId": "m-midpoint-sum" }]
+      "misconceptionAnswers": [
+        {
+          "answer": "14",
+          "misconceptionId": "m-midpoint-sum"
+        }
+      ]
     }
   ],
   "quiz": [
@@ -388,20 +559,39 @@
       "prompt": "For the point 6 comma minus 1, what is the x coordinate?",
       "expected": "6",
       "type": "numeric",
-      "hints": ["x comes first."],
+      "hints": [
+        "x comes first."
+      ],
       "explanation": "The first number, 6, is x.",
-      "misconceptionAnswers": [{ "answer": "-1", "misconceptionId": "m-xy-order" }]
+      "misconceptionAnswers": [
+        {
+          "answer": "-1",
+          "misconceptionId": "m-xy-order"
+        }
+      ]
     },
     {
       "id": "cg-q-quad",
       "conceptId": "quadrants",
       "prompt": "In which quadrant is the point minus 2 comma 7? Say first, second, third or fourth.",
       "expected": "second",
-      "accept": ["2nd", "second quadrant", "quadrant two", "quadrant 2"],
+      "accept": [
+        "2nd",
+        "second quadrant",
+        "quadrant two",
+        "quadrant 2"
+      ],
       "type": "short-answer",
-      "hints": ["Left and up."],
+      "hints": [
+        "Left and up."
+      ],
       "explanation": "x minus and y plus is top left, the second quadrant.",
-      "misconceptionAnswers": [{ "answer": "fourth", "misconceptionId": "m-quadrant-signs" }]
+      "misconceptionAnswers": [
+        {
+          "answer": "fourth",
+          "misconceptionId": "m-quadrant-signs"
+        }
+      ]
     },
     {
       "id": "cg-q-slant",
@@ -409,9 +599,16 @@
       "prompt": "How far is it in a straight line from 0 comma 0 to 6 comma 8?",
       "expected": "10",
       "type": "numeric",
-      "hints": ["36 plus 64."],
+      "hints": [
+        "36 plus 64."
+      ],
       "explanation": "36 plus 64 is 100, and its square root is 10.",
-      "misconceptionAnswers": [{ "answer": "14", "misconceptionId": "m-add-not-pythagoras" }]
+      "misconceptionAnswers": [
+        {
+          "answer": "14",
+          "misconceptionId": "m-add-not-pythagoras"
+        }
+      ]
     },
     {
       "id": "cg-q-minus",
@@ -419,9 +616,16 @@
       "prompt": "How far apart are the points minus 3 comma 2 and 5 comma 2?",
       "expected": "8",
       "type": "numeric",
-      "hints": ["From minus 3 to 0, then from 0 to 5."],
+      "hints": [
+        "From minus 3 to 0, then from 0 to 5."
+      ],
       "explanation": "3 steps to zero and 5 more makes 8.",
-      "misconceptionAnswers": [{ "answer": "2", "misconceptionId": "m-minus-distance" }]
+      "misconceptionAnswers": [
+        {
+          "answer": "2",
+          "misconceptionId": "m-minus-distance"
+        }
+      ]
     },
     {
       "id": "cg-q-mid",
@@ -429,20 +633,37 @@
       "prompt": "What is the x value of the midpoint of minus 4 comma 0 and 6 comma 0?",
       "expected": "1",
       "type": "numeric",
-      "hints": ["Minus 4 plus 6 is 2. Now halve it."],
+      "hints": [
+        "Minus 4 plus 6 is 2. Now halve it."
+      ],
       "explanation": "Minus 4 plus 6 is 2, and half of 2 is 1.",
-      "misconceptionAnswers": [{ "answer": "5", "misconceptionId": "m-midpoint-difference" }]
+      "misconceptionAnswers": [
+        {
+          "answer": "5",
+          "misconceptionId": "m-midpoint-difference"
+        }
+      ]
     },
     {
       "id": "cg-q-axis",
       "conceptId": "quadrants",
       "prompt": "The point 7 comma 0 lies on which axis? Say x axis or y axis.",
       "expected": "x axis",
-      "accept": ["x-axis", "the x axis"],
+      "accept": [
+        "x-axis",
+        "the x axis"
+      ],
       "type": "short-answer",
-      "hints": ["y is 0, so you never climbed."],
+      "hints": [
+        "y is 0, so you never climbed."
+      ],
       "explanation": "y is 0, so the point is on the x axis.",
-      "misconceptionAnswers": [{ "answer": "y axis", "misconceptionId": "m-axes-swap" }]
+      "misconceptionAnswers": [
+        {
+          "answer": "y axis",
+          "misconceptionId": "m-axes-swap"
+        }
+      ]
     }
   ]
 }

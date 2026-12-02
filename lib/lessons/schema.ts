@@ -26,6 +26,8 @@ export const MisconceptionSchema = z.object({
   description: text,
   /** Short, spoken, targeted re-explanation (student-facing). */
   remediation: text,
+  /** How the mistake is told in the lesson recap, when the remediation answers a specific reply ("Your division was right…"). */
+  recap: text.optional(),
 });
 
 export const QuestionSchema = z.object({
@@ -253,6 +255,8 @@ export const TranslationSchema = z.object({
     id,
     z.object({ title: text, narration: text, simpler: text.optional(), examples: z.array(text).default([]) }),
   ),
+  /** Optional: "common mistakes" fixes in this language, by misconception id. */
+  misconceptions: z.record(id, z.object({ remediation: text })).optional(),
 });
 
 export type LessonTranslation = z.infer<typeof TranslationSchema>;

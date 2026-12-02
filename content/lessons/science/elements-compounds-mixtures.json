@@ -14,7 +14,8 @@
       "answers": true,
       "listening": true,
       "hindi": false
-    }
+    },
+    "notes": "Worked examples added later (Phase 12): the numbers were re-worked when written, but the team has not yet listened to them; recheck before classroom use."
   },
   "note": "Written for the VaaNi prototype from the NCERT Curiosity Class 8 chapter outline. Every answer is checked by an automated test; needs review by a science teacher before classroom use.",
   "estimatedMinutes": 14,
@@ -61,7 +62,17 @@
       "examples": [
         "The iron in a nail is an element.",
         "The oxygen we breathe is an element."
-      ]
+      ],
+      "workedExample": {
+        "problem": "Which of these are elements: copper, water, oxygen, and salt?",
+        "steps": [
+          "An element is made of only one kind of atom and cannot be broken down into anything simpler.",
+          "Copper is made only of copper atoms, so it is an element.",
+          "Oxygen is made only of oxygen atoms, so it is an element.",
+          "Water is made of hydrogen and oxygen joined together, and salt is made of sodium and chlorine joined together. They contain two kinds of atom, so they are not elements."
+        ],
+        "answer": "Copper and oxygen are elements. Water and salt are not."
+      }
     },
     {
       "id": "compounds",
@@ -72,7 +83,17 @@
       "examples": [
         "Table salt is a compound of sodium and chlorine.",
         "Carbon dioxide is a compound of carbon and oxygen."
-      ]
+      ],
+      "workedExample": {
+        "problem": "Iron filings and sulphur powder are heated strongly together and form a new black solid called iron sulphide. Is it a compound or a mixture?",
+        "steps": [
+          "Before heating, a magnet could pull the iron filings out. Each substance kept its own properties.",
+          "Heating joins the iron and sulphur chemically into a new substance.",
+          "The black solid is not pulled out by a magnet as the iron filings were. It has new properties of its own.",
+          "Elements joined chemically, with new properties, make a compound."
+        ],
+        "answer": "Iron sulphide is a compound."
+      }
     },
     {
       "id": "mixtures",
@@ -83,7 +104,17 @@
       "examples": [
         "Air is a mixture of nitrogen, oxygen and other gases.",
         "Tea leaves are separated from tea by filtering through a strainer."
-      ]
+      ],
+      "workedExample": {
+        "problem": "You have a mixture of sand, salt and iron filings. How can you separate all three?",
+        "steps": [
+          "First, pass a magnet over the mixture. It pulls out the iron filings.",
+          "Next, stir the rest into water. The salt dissolves, but the sand does not.",
+          "Pour it through a filter paper. The sand stays on the paper, and salt water passes through.",
+          "Finally, heat the salt water until the water evaporates. The salt is left behind."
+        ],
+        "answer": "Magnet for iron, then dissolve and filter for sand, then evaporate the water to get the salt."
+      }
     }
   ],
   "misconceptions": [

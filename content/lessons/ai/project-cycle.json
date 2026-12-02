@@ -14,7 +14,8 @@
       "answers": true,
       "listening": true,
       "hindi": false
-    }
+    },
+    "notes": "Worked examples added later (Phase 12): the numbers were re-worked when written, but the team has not yet listened to them; recheck before classroom use."
   },
   "note": "Written for the VaaNi prototype from the CBSE Artificial Intelligence (subject code 417) curriculum outline. Every answer is checked by an automated test; needs review by an AI teacher before classroom use.",
   "estimatedMinutes": 14,
@@ -66,7 +67,18 @@
       "examples": [
         "A model that warns farmers about pests starts with scoping: which farmers, which crops, which pests?",
         "If testing shows the model is often wrong, you may go back and collect better data."
-      ]
+      ],
+      "workedExample": {
+        "problem": "A school wants an AI that warns when a classroom fan is about to break down. Put the work in the order of the project cycle.",
+        "steps": [
+          "Problem scoping: decide exactly what to predict, a fan likely to fail within a week.",
+          "Data acquisition: collect fan readings such as speed, noise and age.",
+          "Data exploration: study the readings to find patterns, such as noise rising before a breakdown.",
+          "Modelling: train a model on the readings. Evaluation: test it on fans it has not met.",
+          "Deployment: use it in the school and keep checking it."
+        ],
+        "answer": "Problem scoping, data acquisition, data exploration, modelling, evaluation, deployment."
+      }
     },
     {
       "id": "four-ws",
@@ -77,7 +89,17 @@
       "examples": [
         "Who: farmers in a village growing cotton.",
         "Why: fewer crops lost, so more income for each family."
-      ]
+      ],
+      "workedExample": {
+        "problem": "Use the 4Ws to scope this problem: many students in a village miss the school bus.",
+        "steps": [
+          "Who: students who travel from far homes, and the school that runs the bus.",
+          "What: students reach the stop after the bus has gone, and miss lessons. Attendance records show it is real.",
+          "Where: at the village bus stops, on the morning route.",
+          "Why it matters: if we solve it, students miss fewer lessons. A solution could tell each family when the bus will really arrive."
+        ],
+        "answer": "Who, what, where and why are answered, so the problem is clear enough to start collecting data."
+      }
     },
     {
       "id": "data-fair",
@@ -88,7 +110,17 @@
       "examples": [
         "Training a voice model only on city accents is a bias that hurts village speakers.",
         "Recording people's voices without asking breaks their privacy."
-      ]
+      ],
+      "workedExample": {
+        "problem": "A team has 1000 labelled photos for a model that spots ripe mangoes. How should they split them, and what could make the data unfair?",
+        "steps": [
+          "Keep most for training, for example 800 photos, and keep 200 aside for testing.",
+          "Never test on the training photos, or the model will look better than it really is.",
+          "Check what the photos show. If every photo is from one farm, in bright sunlight, the model may fail on cloudy days or other varieties.",
+          "Fair data includes many farms, varieties and kinds of light."
+        ],
+        "answer": "Train on 800, test on 200 unseen photos, and collect photos from many conditions."
+      }
     }
   ],
   "misconceptions": [

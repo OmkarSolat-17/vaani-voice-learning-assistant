@@ -14,7 +14,8 @@
       "answers": true,
       "listening": true,
       "hindi": false
-    }
+    },
+    "notes": "Worked examples added later (Phase 12): the numbers were re-worked when written, but the team has not yet listened to them; recheck before classroom use."
   },
   "note": "Written for the VaaNi prototype from the CBSE Artificial Intelligence (subject code 417) curriculum outline. Every answer is checked by an automated test; needs review by an AI teacher before classroom use.",
   "estimatedMinutes": 15,
@@ -70,7 +71,17 @@
       "examples": [
         "A smoke alarm that rings with no fire is a false positive.",
         "A smoke alarm that stays silent during a fire is a false negative."
-      ]
+      ],
+      "workedExample": {
+        "problem": "A model predicts whether a student will pass. Name the result in each case. It said pass and the student passed. It said pass but the student failed.",
+        "steps": [
+          "Treat pass as the positive prediction.",
+          "Said pass, and really passed: the prediction was positive and true. That is a true positive.",
+          "Said pass, but really failed: the prediction was positive but wrong. That is a false positive.",
+          "If it had said fail and the student passed, that would be a false negative."
+        ],
+        "answer": "The first is a true positive. The second is a false positive."
+      }
     },
     {
       "id": "accuracy-calc",
@@ -81,7 +92,17 @@
       "examples": [
         "18 correct out of 20 predictions is 90 percent accuracy.",
         "45 correct out of 100 predictions is 45 percent accuracy."
-      ]
+      ],
+      "workedExample": {
+        "problem": "A rain model made 50 predictions. It had 20 true positives, 15 true negatives, 10 false positives and 5 false negatives. What is its accuracy?",
+        "steps": [
+          "The correct predictions are the true positives plus the true negatives. 20 plus 15 is 35.",
+          "The total is all four results. 20 plus 15 plus 10 plus 5 is 50.",
+          "Accuracy is correct divided by total. 35 divided by 50 is 0.7.",
+          "Multiply by 100 to get a percentage. 0.7 times 100 is 70."
+        ],
+        "answer": "The accuracy is 70 percent."
+      }
     },
     {
       "id": "costs",
@@ -92,7 +113,17 @@
       "examples": [
         "For a flood warning, a miss is worse than a false alarm.",
         "For face unlock, opening for a stranger is worse than asking the owner to try again."
-      ]
+      ],
+      "workedExample": {
+        "problem": "A model checks bridges for cracks. Which mistake is worse: a false positive, a safe bridge flagged as cracked, or a false negative, a cracked bridge marked safe?",
+        "steps": [
+          "A false positive means engineers inspect a safe bridge. It wastes some time and money.",
+          "A false negative means a cracked bridge stays open. People could be hurt.",
+          "The false negative costs far more.",
+          "So this model should be tuned to miss as few cracks as possible, even if it raises more false alarms."
+        ],
+        "answer": "The false negative is worse, because missing a crack puts lives at risk."
+      }
     }
   ],
   "misconceptions": [
@@ -112,7 +143,8 @@
       "id": "mis-no-100",
       "conceptId": "accuracy",
       "description": "Stops at the decimal and forgets to multiply by 100.",
-      "remediation": "Your division was right. Multiply by 100 to turn it into a percentage: 0.8 becomes 80 percent."
+      "remediation": "Your division was right. Multiply by 100 to turn it into a percentage: 0.8 becomes 80 percent.",
+      "recap": "Do not stop after dividing. Accuracy as a percentage needs one more step: multiply by 100, so 0.8 becomes 80 percent."
     },
     {
       "id": "mis-fn-always",

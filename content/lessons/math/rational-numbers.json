@@ -15,7 +15,7 @@
       "listening": true,
       "hindi": false
     },
-    "notes": "All answers re-worked: correct. Definition now says integer over integer, as in NCERT, in English and Hindi. Added a pause to a spoken question that could be heard two ways. Hindi explanation not yet read line by line; needs a native speaker."
+    "notes": "All answers re-worked: correct. Definition now says integer over integer, as in NCERT, in English and Hindi. Added a pause to a spoken question that could be heard two ways. Hindi explanation not yet read line by line; needs a native speaker. Worked examples added later (Phase 12): the numbers were re-worked when written, but the team has not yet listened to them; recheck before classroom use."
   },
   "note": "Authored for the VaaNi prototype. Every answer is checked by the automated lesson check; needs review by a mathematics teacher before classroom use.",
   "estimatedMinutes": 15,
@@ -80,7 +80,17 @@
       "examples": [
         "Minus 3 over 4 means three quarters below zero.",
         "The integer minus 6 is the rational number minus 6 over 1."
-      ]
+      ],
+      "workedExample": {
+        "problem": "Which of these are rational numbers: 0.5, minus 7, and 3 over 0?",
+        "steps": [
+          "0.5 is 1 half, which is 1 over 2. Both are integers and the bottom is not 0, so it is rational.",
+          "Minus 7 can be written as minus 7 over 1, so it is rational. Every integer is rational.",
+          "3 over 0 has 0 at the bottom. Dividing by 0 has no answer.",
+          "So 3 over 0 is not a rational number. It is not a number at all."
+        ],
+        "answer": "0.5 and minus 7 are rational. 3 over 0 is not."
+      }
     },
     {
       "id": "number-line",

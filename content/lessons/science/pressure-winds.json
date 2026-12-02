@@ -14,7 +14,8 @@
       "answers": true,
       "listening": true,
       "hindi": false
-    }
+    },
+    "notes": "Worked examples added later (Phase 12): the numbers were re-worked when written, but the team has not yet listened to them; recheck before classroom use."
   },
   "note": "Written for the VaaNi prototype from the NCERT Curiosity Class 8 chapter outline. Every answer is checked by an automated test; needs review by a science teacher before classroom use.",
   "estimatedMinutes": 14,
@@ -66,7 +67,17 @@
       "examples": [
         "A force of 100 newtons on 2 square metres gives a pressure of 50 pascals.",
         "Camels have wide feet, so they press less on sand and do not sink."
-      ]
+      ],
+      "workedExample": {
+        "problem": "A box pushes down with a force of 100 newtons. Find the pressure when it stands on an area of 2 square metres, and when it stands on 4 square metres.",
+        "steps": [
+          "Pressure equals force divided by area.",
+          "On 2 square metres, 100 divided by 2 is 50. The pressure is 50 newtons per square metre.",
+          "On 4 square metres, 100 divided by 4 is 25. The pressure is 25 newtons per square metre.",
+          "Twice the area gives half the pressure."
+        ],
+        "answer": "50 newtons per square metre on the smaller area, and 25 on the larger one."
+      }
     },
     {
       "id": "liquids",
@@ -77,7 +88,17 @@
       "examples": [
         "A diver at 10 metres feels more water pressure than a diver at 3 metres.",
         "Your ears feel the push of water at the bottom of a swimming pool."
-      ]
+      ],
+      "workedExample": {
+        "problem": "A plastic bottle full of water has three holes, near the top, in the middle and near the bottom. Which stream of water shoots out the farthest, and why?",
+        "steps": [
+          "Water pressure grows with depth, because more water presses down from above.",
+          "The hole near the top has very little water above it, so its pressure is small.",
+          "The hole near the bottom has the most water above it, so its pressure is the greatest.",
+          "Greater pressure pushes the water out harder, so that stream travels farthest."
+        ],
+        "answer": "The stream from the bottom hole goes farthest, because the pressure there is greatest."
+      }
     },
     {
       "id": "wind",
@@ -88,7 +109,17 @@
       "examples": [
         "On a sunny day, the land heats up and a cool breeze blows in from the sea.",
         "The eye of a cyclone has very low pressure."
-      ]
+      ],
+      "workedExample": {
+        "problem": "It is a sunny afternoon at the seaside. Does the breeze blow from the sea to the land, or from the land to the sea?",
+        "steps": [
+          "In the day, the Sun heats the land faster than the sea.",
+          "Air over the warm land heats up, rises, and leaves lower pressure behind.",
+          "The air over the cooler sea stays at higher pressure.",
+          "Air moves from high pressure to low pressure, so it moves from the sea towards the land."
+        ],
+        "answer": "The breeze blows from the sea to the land. This is called a sea breeze."
+      }
     }
   ],
   "misconceptions": [

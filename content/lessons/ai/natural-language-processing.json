@@ -14,7 +14,8 @@
       "answers": true,
       "listening": true,
       "hindi": false
-    }
+    },
+    "notes": "Worked examples added later (Phase 12): the numbers were re-worked when written, but the team has not yet listened to them; recheck before classroom use."
   },
   "note": "Written for the VaaNi prototype from the CBSE Artificial Intelligence (subject code 417) curriculum outline. Every answer is checked by an automated test; needs review by an AI teacher before classroom use.",
   "estimatedMinutes": 15,
@@ -63,7 +64,17 @@
       "examples": [
         "A review that says the food was tasty and the staff were kind is positive.",
         "A voice assistant that understands your question uses natural language processing."
-      ]
+      ],
+      "workedExample": {
+        "problem": "Three tools: a phone turning speech into a text message, a calculator, and an email app that moves spam to a separate folder. Which of them use natural language processing?",
+        "steps": [
+          "NLP is AI that works with human language, spoken or written.",
+          "Speech to text understands spoken words, so it uses NLP.",
+          "A spam filter reads the words of each email to decide if it is spam, so it uses NLP.",
+          "A calculator works with numbers by fixed rules, not language. No NLP."
+        ],
+        "answer": "Speech to text and the spam filter use NLP. The calculator does not."
+      }
     },
     {
       "id": "text-steps",
@@ -74,7 +85,17 @@
       "examples": [
         "The sentence Raju likes ripe mangoes has 4 word tokens.",
         "Stemming turns jumped into jump, and books into book."
-      ]
+      ],
+      "workedExample": {
+        "problem": "Normalise this text: The Monsoon is here. The rivers are full!",
+        "steps": [
+          "Sentence segmentation: two sentences. The Monsoon is here. The rivers are full.",
+          "Tokenisation: split into words. The, Monsoon, is, here, The, rivers, are, full.",
+          "Remove stop words, the common words that carry little meaning, like the, is and are. That leaves Monsoon, here, rivers, full.",
+          "Change everything to lower case, and reduce words to their root, so rivers becomes river."
+        ],
+        "answer": "monsoon, here, river, full."
+      }
     },
     {
       "id": "chatbots",
@@ -85,7 +106,17 @@
       "examples": [
         "A pizza shop bot that only offers buttons to order or to track is a script bot.",
         "A voice assistant that answers questions asked in many ways is a smart bot."
-      ]
+      ],
+      "workedExample": {
+        "problem": "A railway helpline says: press 1 for PNR status, press 2 for cancellations. Another app lets you type, is my train to Surat late today? Which is a script bot and which is a smart bot?",
+        "steps": [
+          "The helpline offers a few fixed choices written by a person. It cannot answer anything outside them.",
+          "That makes it a script bot.",
+          "The app understands a question typed in your own words, and can handle questions it was not given word for word.",
+          "That makes it a smart bot, which uses NLP and learns from data."
+        ],
+        "answer": "The press 1 or 2 helpline is a script bot. The app that understands your question is a smart bot."
+      }
     }
   ],
   "misconceptions": [

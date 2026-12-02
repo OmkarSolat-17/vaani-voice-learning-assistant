@@ -38,7 +38,9 @@ describe("offline tutor", () => {
   });
 
   it("falls back to listed examples when no worked example exists", () => {
-    const a = offlineAnswer(lesson, { mode: "example", conceptId: "meaning" });
+    // Every lesson section now has a worked example, so remove them from a copy.
+    const bare = { ...lesson, sections: lesson.sections.map((s) => ({ ...s, workedExample: undefined })) };
+    const a = offlineAnswer(bare, { mode: "example", conceptId: "meaning" });
     expect(a.text).toMatch(/^For example:/);
   });
 

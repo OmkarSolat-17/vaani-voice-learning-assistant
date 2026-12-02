@@ -15,7 +15,7 @@
       "listening": true,
       "hindi": false
     },
-    "notes": "All answers re-worked: correct. Fixed a quiz explanation that compared the number of pieces instead of the size of each piece. Hindi explanation not yet read line by line; needs a native speaker."
+    "notes": "All answers re-worked: correct. Fixed a quiz explanation that compared the number of pieces instead of the size of each piece. Hindi explanation not yet read line by line; needs a native speaker. Worked examples added later (Phase 12): the numbers were re-worked when written, but the team has not yet listened to them; recheck before classroom use."
   },
   "note": "Authored for the VaaNi prototype. Every numeric answer is checked by an automated test; needs review by a mathematics teacher before classroom use.",
   "estimatedMinutes": 15,
@@ -69,7 +69,17 @@
       "examples": [
         "In two fifths, the whole has 5 equal parts and we take 2.",
         "One half means 1 of 2 equal parts."
-      ]
+      ],
+      "workedExample": {
+        "problem": "A roti is cut into 8 equal pieces and you eat 3. What fraction did you eat, and what fraction is left?",
+        "steps": [
+          "The whole roti is cut into 8 equal parts, so the denominator, the bottom number, is 8.",
+          "You ate 3 of those parts, so the numerator, the top number, is 3. You ate 3 eighths.",
+          "Parts left: 8 minus 3 is 5.",
+          "So 5 eighths is left."
+        ],
+        "answer": "You ate 3 eighths, and 5 eighths is left."
+      }
     },
     {
       "id": "equivalent",
@@ -123,7 +133,17 @@
         "One third is bigger than one fifth.",
         "0.7 is bigger than 0.65, because 7 tenths is more than 6 tenths.",
         "You can write 0.5 as 0.50 to compare it with 0.25 easily."
-      ]
+      ],
+      "workedExample": {
+        "problem": "Which is bigger, 0.6 or 0.45? And which is bigger, 2 fifths or 2 sevenths?",
+        "steps": [
+          "For decimals, compare place by place from the left. Both have 0 ones.",
+          "In the tenths place, 0.6 has 6 and 0.45 has 4. 6 is more than 4, so 0.6 is bigger, even though 0.45 has more digits.",
+          "2 fifths and 2 sevenths have the same top number.",
+          "Fifths are bigger pieces than sevenths, because the whole is cut into fewer parts. So 2 fifths is bigger."
+        ],
+        "answer": "0.6 is bigger than 0.45, and 2 fifths is bigger than 2 sevenths."
+      }
     }
   ],
   "misconceptions": [

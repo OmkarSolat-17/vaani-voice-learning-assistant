@@ -14,7 +14,8 @@
       "answers": true,
       "listening": true,
       "hindi": false
-    }
+    },
+    "notes": "Worked examples added later (Phase 12): the numbers were re-worked when written, but the team has not yet listened to them; recheck before classroom use."
   },
   "note": "Written for the VaaNi prototype from the CBSE Artificial Intelligence (subject code 417) curriculum outline. Every answer is checked by an automated test; needs review by an AI teacher before classroom use.",
   "estimatedMinutes": 12,
@@ -61,7 +62,17 @@
       "examples": [
         "A spam filter learns from many emails that people marked as spam.",
         "A calculator follows fixed rules, so it is not AI."
-      ]
+      ],
+      "workedExample": {
+        "problem": "A calculator and a voice assistant on a phone. Which one learns, and which only follows fixed rules?",
+        "steps": [
+          "A calculator does the same thing every time. 2 plus 2 always gives 4, by rules a person wrote.",
+          "It never gets better with use, so it follows fixed rules.",
+          "A voice assistant was trained on recordings of many people speaking, and it gets better at understanding new voices and accents.",
+          "Improving from data is learning, which is the mark of AI."
+        ],
+        "answer": "The voice assistant uses AI. The calculator only follows fixed rules."
+      }
     },
     {
       "id": "is-it-ai",
@@ -72,7 +83,17 @@
       "examples": [
         "Face unlock on a phone uses AI.",
         "A doorbell that rings when pressed does not use AI."
-      ]
+      ],
+      "workedExample": {
+        "problem": "Is each of these AI? A street light that switches on at 7 every evening, and an app that recognises a plant from a photo.",
+        "steps": [
+          "Ask the key question: does it learn from data, or follow a fixed rule?",
+          "The street light follows one fixed rule, switch on at 7. It never learns, so it is not AI.",
+          "The plant app was trained on thousands of labelled plant photos, and it can name plants in photos it has never met.",
+          "That is learning from data, so it is AI."
+        ],
+        "answer": "The street light is not AI. The plant app is AI."
+      }
     },
     {
       "id": "domains",
@@ -83,7 +104,16 @@
       "examples": [
         "A voice assistant that understands your question uses natural language processing.",
         "A camera that counts cars on a road uses computer vision."
-      ]
+      ],
+      "workedExample": {
+        "problem": "Name the AI domain for each: predicting crop yield from past rainfall figures, reading a number plate from a camera, and translating Hindi to English.",
+        "steps": [
+          "Crop yield from rainfall figures learns from numbers and records. That is the data domain.",
+          "Reading a number plate learns from images. That is computer vision.",
+          "Translating Hindi to English learns from language. That is natural language processing."
+        ],
+        "answer": "Data, computer vision, and natural language processing."
+      }
     }
   ],
   "misconceptions": [

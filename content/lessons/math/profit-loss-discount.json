@@ -15,7 +15,7 @@
       "listening": true,
       "hindi": false
     },
-    "notes": "All answers re-worked: correct. No changes needed. Hindi explanation not yet read line by line; needs a native speaker."
+    "notes": "All answers re-worked: correct. No changes needed. Hindi explanation not yet read line by line; needs a native speaker. Worked examples added later (Phase 12): the numbers were re-worked when written, but the team has not yet listened to them; recheck before classroom use."
   },
   "note": "Authored for the VaaNi prototype. Every numeric answer is checked by an automated test; needs review by a mathematics teacher before classroom use.",
   "estimatedMinutes": 15,
@@ -70,7 +70,17 @@
       "examples": [
         "Bought for 300 rupees, sold for 360 rupees: profit of 60 rupees.",
         "Bought for 150 rupees, sold for 120 rupees: loss of 30 rupees."
-      ]
+      ],
+      "workedExample": {
+        "problem": "A shopkeeper buys a school bag for 400 rupees and sells it for 460 rupees. Is there a profit or a loss, and how much? What if she had sold it for 350 rupees?",
+        "steps": [
+          "The cost price is 400 rupees and the selling price is 460 rupees.",
+          "The selling price is more, so there is a profit. Profit is 460 minus 400, which is 60 rupees.",
+          "If she sold it for 350 rupees, the selling price would be less than the cost price, so there would be a loss.",
+          "Loss is cost price minus selling price. 400 minus 350 is 50 rupees."
+        ],
+        "answer": "A profit of 60 rupees. Selling for 350 rupees would give a loss of 50 rupees."
+      }
     },
     {
       "id": "percent",
@@ -124,7 +134,8 @@
       "id": "m-discount-as-price",
       "conceptId": "discount",
       "description": "Gives the discount amount as the price to pay.",
-      "remediation": "That number is the discount, the money you save. To find what you pay, subtract the discount from the marked price."
+      "remediation": "That number is the discount, the money you save. To find what you pay, subtract the discount from the marked price.",
+      "recap": "The discount is the money you save, not what you pay. To find what you pay, subtract the discount from the marked price."
     },
     {
       "id": "m-profit-loss-swap",

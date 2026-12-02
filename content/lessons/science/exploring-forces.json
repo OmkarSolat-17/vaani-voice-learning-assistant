@@ -14,7 +14,8 @@
       "answers": true,
       "listening": true,
       "hindi": false
-    }
+    },
+    "notes": "Worked examples added later (Phase 12): the numbers were re-worked when written, but the team has not yet listened to them; recheck before classroom use."
   },
   "note": "Written for the VaaNi prototype from the NCERT Curiosity Class 8 chapter outline. Every answer is checked by an automated test; needs review by a science teacher before classroom use.",
   "estimatedMinutes": 12,
@@ -62,7 +63,16 @@
         "Pressing a doorbell is a push.",
         "Plucking a mango from a branch is a pull.",
         "Lifting a school bag off the floor is a pull."
-      ]
+      ],
+      "workedExample": {
+        "problem": "Is each of these a push or a pull? Opening a drawer, kicking a ball, and lifting a school bag.",
+        "steps": [
+          "Opening a drawer: your hand moves the drawer towards you. A force towards you is a pull.",
+          "Kicking a ball: your foot moves the ball away from you. A force away from you is a push.",
+          "Lifting a bag: your hand holds the strap and moves the bag up towards you, so it is a pull."
+        ],
+        "answer": "Opening a drawer is a pull, kicking a ball is a push, and lifting a bag is a pull."
+      }
     },
     {
       "id": "contact",
@@ -73,7 +83,17 @@
       "examples": [
         "Brakes slowing a cycle use friction, a contact force.",
         "A magnet pulling a steel clip through a thin card is a non-contact force."
-      ]
+      ],
+      "workedExample": {
+        "problem": "Three forces: friction on a rolling ball, a magnet pulling an iron pin from a short distance away, and a mango falling from a tree. Which are contact forces, and which are non-contact?",
+        "steps": [
+          "Ask one question each time: do the two things have to touch?",
+          "Friction acts only where the ball rubs on the ground, so it needs touching. It is a contact force.",
+          "The magnet pulls the pin before they touch, so magnetic force is non-contact.",
+          "Nothing touches the falling mango, yet the Earth pulls it down. Gravity is non-contact."
+        ],
+        "answer": "Friction is a contact force. Magnetic force and gravity are non-contact forces."
+      }
     },
     {
       "id": "effects",
@@ -84,7 +104,17 @@
       "examples": [
         "Stretching a rubber band changes its shape.",
         "A fielder catching a ball changes its speed to zero."
-      ]
+      ],
+      "workedExample": {
+        "problem": "What does the force change in each case? A bowler's ball is hit by the bat, and a lump of dough is pressed flat into a roti.",
+        "steps": [
+          "Before the hit, the ball was coming towards the batter. After it, the ball goes away, and usually faster.",
+          "So the bat's force changes the direction of motion, and the speed too.",
+          "The dough was a round ball. After pressing, it is flat and wide.",
+          "So the force of your hands changes its shape."
+        ],
+        "answer": "The bat changes the ball's direction and speed. Pressing changes the dough's shape."
+      }
     }
   ],
   "misconceptions": [

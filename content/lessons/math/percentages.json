@@ -15,7 +15,7 @@
       "listening": true,
       "hindi": false
     },
-    "notes": "All answers re-worked: correct. Fixed a quiz hint that linked cent to paise. Hindi explanation not yet read line by line; needs a native speaker."
+    "notes": "All answers re-worked: correct. Fixed a quiz hint that linked cent to paise. Hindi explanation not yet read line by line; needs a native speaker. Worked examples added later (Phase 12): the numbers were re-worked when written, but the team has not yet listened to them; recheck before classroom use."
   },
   "note": "Authored for the VaaNi prototype. Every numeric answer is checked by an automated test; needs review by a mathematics teacher before classroom use.",
   "estimatedMinutes": 15,
@@ -85,7 +85,17 @@
         "50 percent means 50 out of 100, which is half.",
         "100 percent means all of it, and 0 percent means none of it.",
         "If 7 out of every 100 people wear glasses, then 7 percent of people wear glasses."
-      ]
+      ],
+      "workedExample": {
+        "problem": "In a school of 100 students, 30 wear glasses. What percent wear glasses, and what percent do not?",
+        "steps": [
+          "Percent means out of 100. Here the whole is exactly 100 students.",
+          "30 out of 100 wear glasses, so that is 30 percent.",
+          "The rest is 100 minus 30, which is 70 students.",
+          "70 out of 100 is 70 percent. The two parts add up to 100 percent."
+        ],
+        "answer": "30 percent wear glasses and 70 percent do not."
+      }
     },
     {
       "id": "fractions",
@@ -97,7 +107,17 @@
         "10 percent is one tenth, or 0.1.",
         "75 percent is three quarters, or 0.75.",
         "8 percent is 8 over 100, or 0.08."
-      ]
+      ],
+      "workedExample": {
+        "problem": "Write 75 percent as a fraction in its simplest form, and as a decimal.",
+        "steps": [
+          "A percentage is a fraction with 100 on the bottom. 75 percent is 75 over 100.",
+          "Both 75 and 100 can be divided by 25. 75 divided by 25 is 3, and 100 divided by 25 is 4.",
+          "So 75 over 100 simplifies to 3 quarters.",
+          "For the decimal, divide 75 by 100. That gives 0.75."
+        ],
+        "answer": "75 percent is 3 quarters, or 0.75."
+      }
     },
     {
       "id": "percent-of",
@@ -165,7 +185,8 @@
       "id": "m-forget-times-100",
       "conceptId": "as-percent",
       "description": "Stops after dividing and gives a decimal, for example 0.9 instead of 90 percent.",
-      "remediation": "Your division was right. There is one more step: multiply by 100 to turn the decimal into a percentage. 0.9 times 100 is 90 percent."
+      "remediation": "Your division was right. There is one more step: multiply by 100 to turn the decimal into a percentage. 0.9 times 100 is 90 percent.",
+      "recap": "Do not stop after dividing. To turn a decimal into a percentage, multiply by 100. 0.9 times 100 is 90 percent."
     },
     {
       "id": "m-whole-over-part",
