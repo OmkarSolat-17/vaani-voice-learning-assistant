@@ -13,6 +13,8 @@ import matter from "@/content/lessons/science/elements-compounds-mixtures.json";
 import whatIsAi from "@/content/lessons/ai/what-is-ai.json";
 import projectCycle from "@/content/lessons/ai/project-cycle.json";
 import evaluatingModels from "@/content/lessons/ai/evaluating-models.json";
+import electricity from "@/content/lessons/science/electricity-effects.json";
+import nlp from "@/content/lessons/ai/natural-language-processing.json";
 
 // Registry of available lessons. Every lesson is validated against the schema
 // when this module loads — during `next build` that means a malformed lesson
@@ -29,9 +31,11 @@ const sources: [file: string, raw: unknown][] = [
   ["content/lessons/science/exploring-forces.json", exploringForces],
   ["content/lessons/science/pressure-winds.json", pressureWinds],
   ["content/lessons/science/elements-compounds-mixtures.json", matter],
+  ["content/lessons/science/electricity-effects.json", electricity],
   ["content/lessons/ai/what-is-ai.json", whatIsAi],
   ["content/lessons/ai/project-cycle.json", projectCycle],
   ["content/lessons/ai/evaluating-models.json", evaluatingModels],
+  ["content/lessons/ai/natural-language-processing.json", nlp],
 ];
 
 const byId: Record<string, Lesson> = {};

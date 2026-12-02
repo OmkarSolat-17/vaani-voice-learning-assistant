@@ -44,13 +44,16 @@ function stem(w: string): string {
   return w.replace(/(?:ages|age|s)$/, "").replace(/(?:ions|ion)$/, "");
 }
 
-const keywords = (l: LessonMeta) =>
+const wordSet = (text: string) =>
   new Set(
-    norm(`${l.topic} ${l.id.replace(/^[a-z]+-/, "").replace(/-/g, " ")}`)
+    norm(text)
       .split(" ")
       .filter((w) => w && !STOP_WORDS.has(w))
       .map(stem),
   );
+const keywords = (l: LessonMeta) => wordSet(`${l.topic} ${l.id.replace(/^[a-z]+-/, "").replace(/-/g, " ")}`);
+/** Words from the lesson's idea titles ("circuits", "chatbots"): a weaker match than the topic. */
+const ideaWords = (l: LessonMeta) => wordSet((l.concepts ?? []).map((c) => c.title).join(" "));
 
 /** Best lesson for a spoken topic ("percentages", "profit and loss", "ratios"), or null. */
 export function matchLesson(text: string, catalog: LessonMeta[]): LessonMeta | null {
@@ -63,7 +66,8 @@ export function matchLesson(text: string, catalog: LessonMeta[]): LessonMeta | n
   let bestScore = 0;
   for (const l of catalog) {
     const k = keywords(l);
-    const score = words.filter((w) => k.has(w)).length;
+    const ideas = ideaWords(l);
+    const score = words.reduce((n, w) => n + (k.has(w) ? 2 : ideas.has(w) ? 1 : 0), 0);
     if (score > bestScore) {
       best = l;
       bestScore = score;

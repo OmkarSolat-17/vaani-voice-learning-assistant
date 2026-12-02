@@ -33,6 +33,8 @@ const TOPIC: Record<string, Record<ReportLang, string>> = {
   "ai-what-is-ai": { en: "What is AI", hi: "AI क्या है", gu: "AI શું છે" },
   "ai-project-cycle": { en: "The AI Project Cycle", hi: "AI प्रोजेक्ट चक्र", gu: "AI પ્રોજેક્ટ ચક્ર" },
   "ai-evaluation": { en: "Evaluating an AI Model", hi: "AI मॉडल का मूल्यांकन", gu: "AI મોડેલનું મૂલ્યાંકન" },
+  "sci-electricity": { en: "Electricity: Heating and Magnetic Effects", hi: "विद्युत: ऊष्मीय और चुंबकीय प्रभाव", gu: "વીજળી: ઉષ્મીય અને ચુંબકીય અસરો" },
+  "ai-nlp": { en: "Natural Language Processing", hi: "प्राकृतिक भाषा प्रसंस्करण", gu: "પ્રાકૃતિક ભાષા પ્રક્રિયા" },
 };
 
 type Words = {

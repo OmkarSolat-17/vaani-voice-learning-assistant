@@ -106,7 +106,7 @@ describe("class summary", () => {
     const pctOf = catalog.find((l) => l.id === "math-percentages")!.concepts.find((c) => c.id === "percent-of")!.title;
     expect(s.students[0].needsRevision).toEqual([pctOf, "Comparing on the number line"]);
     expect(s.students[1]).toMatchObject({ name: "Ravi", mastered: 1 });
-    expect(s.totalConcepts).toBe(45); // 27 maths, 9 science, 9 AI
+    expect(s.totalConcepts).toBe(catalog.reduce((n, l) => n + l.concepts.length, 0));
   });
   it("speaks the top needs in plain words", () => {
     expect(needsText(s)).toMatch(/^2 students\. Revise first: Comparing on the number line, in Rational Numbers: 2 of 2\. Most common mistake: Thinks minus 5/);
@@ -123,7 +123,7 @@ describe("class CSV", () => {
   const lines = csv.trim().split("\n");
   it("has one row per student and idea, with readable mistakes", () => {
     expect(lines[0]).toBe("student,class,shared_on,lesson,idea,status,score,attempts,mistakes");
-    expect(lines).toHaveLength(1 + 2 * 45);
+    expect(lines).toHaveLength(1 + 2 * catalog.reduce((n, l) => n + l.concepts.length, 0));
     expect(csv).toMatch(/Asha,8B,2026-11-30,Understanding Percentages,[^,]+,needs-revision,30,4,"?Divides by 10/);
     expect(csv).toMatch(/Ravi,,2026-11-30,Mensuration: Area and Volume,Perimeter and area,not started,,,/);
   });

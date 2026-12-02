@@ -1,0 +1,462 @@
+{
+  "schemaVersion": 2,
+  "id": "sci-electricity",
+  "subject": "Science",
+  "topic": "Electricity: Heating and Magnetic Effects",
+  "classLevel": "8",
+  "language": "en-IN",
+  "verified": false,
+  "status": "draft",
+  "authorCheck": {
+    "by": "the VaaNi team",
+    "date": "2026-11-30",
+    "checked": {
+      "answers": true,
+      "listening": true,
+      "hindi": false
+    }
+  },
+  "note": "Written for the VaaNi prototype from the NCERT Curiosity Class 8 chapter outline. Every answer is checked by an automated test; needs review by a science teacher before classroom use.",
+  "estimatedMinutes": 12,
+  "curriculum": {
+    "board": "NCERT (CBSE)",
+    "source": "NCERT Science Class 8, Curiosity (2025-26), Chapter 4: Electricity: Magnetic and Heating Effects",
+    "topics": [
+      "Closed and open circuits, conductors and insulators",
+      "The heating effect of electric current, and the fuse",
+      "The magnetic effect of electric current, and electromagnets"
+    ],
+    "mappingVerified": false
+  },
+  "objectives": [
+    "Say whether a circuit is open or closed, and tell conductors from insulators.",
+    "Name devices that use the heating effect of current.",
+    "Explain how an electromagnet works and how to make it stronger."
+  ],
+  "prerequisites": [],
+  "concepts": [
+    {
+      "id": "circuit",
+      "title": "Closed circuits, conductors and insulators",
+      "description": "Current flows only around a complete loop, through conductors; insulators stop it."
+    },
+    {
+      "id": "heating-effect",
+      "title": "The heating effect of current",
+      "description": "Current flowing through a wire heats it; heaters, irons and fuses use this."
+    },
+    {
+      "id": "magnetic-effect",
+      "title": "The magnetic effect and electromagnets",
+      "description": "Current in a coil makes a magnet that can be switched on and off and made stronger."
+    }
+  ],
+  "sections": [
+    {
+      "id": "circuits",
+      "conceptId": "circuit",
+      "title": "Closed and open circuits",
+      "narration": "Electric current flows only around a complete loop, called a closed circuit. A cell pushes current out of one end, through the wires and the bulb, and back into its other end. If there is any gap in the loop, the circuit is open and the bulb does not glow. A switch makes or breaks this gap. Materials that let current pass, like copper and iron, are conductors. Materials that stop it, like plastic, rubber and dry wood, are insulators.",
+      "simpler": "Think of current as water in a ring of pipes. It can only flow if the ring has no break. Switching on closes the ring. Switching off opens it.",
+      "examples": [
+        "A torch glows when its switch closes the circuit.",
+        "A wire is copper inside, which is a conductor, and covered in plastic, which is an insulator."
+      ]
+    },
+    {
+      "id": "heating",
+      "conceptId": "heating-effect",
+      "title": "Current makes heat",
+      "narration": "When current flows through a wire, the wire gets warm. This is the heating effect of electric current. An electric iron, a kettle, a toaster and a room heater all use it. Each has a special coil of wire, called an element, that gets very hot. A fuse uses heat to keep us safe. It is a thin wire that melts if too much current flows, and that breaks the circuit. An old filament bulb glows because its thin wire becomes white hot.",
+      "simpler": "Current flowing through a wire makes it hot. Heaters, irons and kettles use this heat. A fuse melts when the current is too big, and stops it.",
+      "examples": [
+        "An immersion rod heats a bucket of water using the heating effect.",
+        "A phone charger feels warm because some electricity turns into heat."
+      ]
+    },
+    {
+      "id": "magnetic",
+      "conceptId": "magnetic-effect",
+      "title": "Current makes a magnet",
+      "narration": "Current flowing through a wire also makes it act like a magnet. Wind a long insulated wire many times around an iron nail, and join its ends to a cell. The nail now picks up pins. This is an electromagnet. Switch off the current and the pins drop, because the nail stops being a magnet. More turns of wire, or more cells, make it stronger. Cranes in scrap yards lift iron with huge electromagnets, and electric bells and fan motors use them too.",
+      "simpler": "Current in a coil of wire makes a magnet that you can switch on and off. More turns or more cells make it stronger.",
+      "examples": [
+        "An electromagnet with 100 turns of wire is stronger than the same one with 50 turns.",
+        "An electric bell rings because an electromagnet pulls a small hammer again and again."
+      ]
+    }
+  ],
+  "misconceptions": [
+    {
+      "id": "mis-gap-glows",
+      "conceptId": "circuit",
+      "description": "Thinks current can flow and a bulb can glow even when there is a gap in the circuit.",
+      "remediation": "Current needs a complete loop. Any gap, like an open switch or a loose wire, stops the current, so the circuit is open and the bulb stays dark."
+    },
+    {
+      "id": "mis-conductor-insulator",
+      "conceptId": "circuit",
+      "description": "Mixes up conductors and insulators.",
+      "remediation": "Conductors let current pass, like copper and iron. Insulators stop it, like plastic and rubber. Most metals are conductors."
+    },
+    {
+      "id": "mis-heat-magnet",
+      "conceptId": "heating-effect",
+      "description": "Mixes up the heating effect and the magnetic effect.",
+      "remediation": "Ask what the device does. If it makes things hot, it uses the heating effect. If it pulls, moves or rings, it uses the magnetic effect."
+    },
+    {
+      "id": "mis-stays-magnet",
+      "conceptId": "magnetic-effect",
+      "description": "Thinks an electromagnet stays magnetic after the current is switched off.",
+      "remediation": "An electromagnet is a magnet only while current flows through its coil. Switch off the current, and the pins drop."
+    },
+    {
+      "id": "mis-fewer-stronger",
+      "conceptId": "magnetic-effect",
+      "description": "Thinks fewer turns of wire or fewer cells make an electromagnet stronger.",
+      "remediation": "More turns of wire and more cells give a stronger electromagnet. Fewer turns or fewer cells make it weaker."
+    }
+  ],
+  "faq": [
+    {
+      "id": "faq-plastic",
+      "conceptId": "circuit",
+      "question": "Why are wires covered in plastic?",
+      "keywords": [
+        "plastic",
+        "cover",
+        "shock"
+      ],
+      "answer": "Plastic is an insulator. It stops current from reaching your hand, so the cover protects you from an electric shock."
+    },
+    {
+      "id": "faq-fuse",
+      "conceptId": "heating-effect",
+      "question": "What does a fuse do?",
+      "keywords": [
+        "fuse",
+        "melt",
+        "safe"
+      ],
+      "answer": "A fuse is a thin wire that melts when too much current flows. That breaks the circuit before the wires get hot enough to start a fire."
+    },
+    {
+      "id": "faq-led",
+      "conceptId": "heating-effect",
+      "question": "Why do LED bulbs save electricity?",
+      "keywords": [
+        "led",
+        "save",
+        "bill"
+      ],
+      "answer": "An LED bulb makes light without getting very hot, so less electricity is wasted as heat."
+    },
+    {
+      "id": "faq-uses",
+      "conceptId": "magnetic-effect",
+      "question": "Where are electromagnets used?",
+      "keywords": [
+        "where",
+        "crane",
+        "bell",
+        "motor"
+      ],
+      "answer": "In cranes that lift scrap iron, in electric bells, in the motors of fans and mixers, and in loudspeakers."
+    }
+  ],
+  "checks": [
+    {
+      "id": "c1",
+      "conceptId": "circuit",
+      "prompt": "A torch has a fresh cell, but its switch is off. Is the circuit open or closed?",
+      "expected": "open",
+      "type": "short-answer",
+      "hints": [
+        "Is there a gap in the loop when the switch is off?"
+      ],
+      "explanation": "The switch makes a gap, so the circuit is open and the torch stays dark.",
+      "misconceptionAnswers": [
+        {
+          "answer": "closed",
+          "misconceptionId": "mis-gap-glows"
+        }
+      ]
+    },
+    {
+      "id": "c2",
+      "conceptId": "circuit",
+      "prompt": "Is a copper wire a conductor or an insulator?",
+      "expected": "conductor",
+      "reject": [
+        "non conductor",
+        "nonconductor",
+        "not a conductor",
+        "bad conductor",
+        "poor conductor"
+      ],
+      "type": "short-answer",
+      "hints": [
+        "Copper is a metal. Does it let current pass?"
+      ],
+      "explanation": "Copper lets current pass easily, so it is a conductor.",
+      "misconceptionAnswers": [
+        {
+          "answer": "insulator",
+          "misconceptionId": "mis-conductor-insulator"
+        }
+      ]
+    },
+    {
+      "id": "c3",
+      "conceptId": "heating-effect",
+      "prompt": "Does an electric iron use the heating effect or the magnetic effect of current?",
+      "expected": "heating",
+      "accept": [
+        "heating effect",
+        "heat"
+      ],
+      "type": "short-answer",
+      "hints": [
+        "What does an iron do to your clothes?"
+      ],
+      "explanation": "An iron gets hot to press clothes, so it uses the heating effect.",
+      "misconceptionAnswers": [
+        {
+          "answer": "magnetic",
+          "misconceptionId": "mis-heat-magnet"
+        }
+      ]
+    },
+    {
+      "id": "c4",
+      "conceptId": "heating-effect",
+      "prompt": "A thin safety wire melts when too much current flows, and breaks the circuit. What is it called?",
+      "expected": "fuse",
+      "accept": [
+        "a fuse",
+        "fuse wire"
+      ],
+      "type": "short-answer",
+      "hints": [
+        "It is found in the main switch box of a house."
+      ],
+      "explanation": "That safety wire is a fuse. It melts to stop too much current."
+    },
+    {
+      "id": "c5",
+      "conceptId": "magnetic-effect",
+      "prompt": "An electromagnet is holding some pins. You switch off the current. Do the pins stay or drop?",
+      "expected": "drop",
+      "accept": [
+        "they drop",
+        "fall",
+        "they fall",
+        "fall off"
+      ],
+      "type": "short-answer",
+      "hints": [
+        "Is the nail still a magnet when no current flows?"
+      ],
+      "explanation": "With no current, the nail stops being a magnet, so the pins drop.",
+      "misconceptionAnswers": [
+        {
+          "answer": "stay",
+          "misconceptionId": "mis-stays-magnet"
+        }
+      ]
+    },
+    {
+      "id": "c6",
+      "conceptId": "magnetic-effect",
+      "prompt": "You wind more turns of wire around the nail. Does the electromagnet get stronger or weaker?",
+      "expected": "stronger",
+      "reject": [
+        "not stronger",
+        "no stronger"
+      ],
+      "type": "short-answer",
+      "hints": [
+        "More turns means more current going round the nail."
+      ],
+      "explanation": "More turns of wire make a stronger electromagnet.",
+      "misconceptionAnswers": [
+        {
+          "answer": "weaker",
+          "misconceptionId": "mis-fewer-stronger"
+        }
+      ]
+    }
+  ],
+  "practice": [
+    {
+      "id": "p1",
+      "conceptId": "circuit",
+      "prompt": "Is a plastic ruler a conductor or an insulator?",
+      "expected": "insulator",
+      "reject": [
+        "not an insulator",
+        "not insulator"
+      ],
+      "type": "short-answer",
+      "hints": [
+        "Does plastic let current pass?"
+      ],
+      "explanation": "Plastic stops current, so a plastic ruler is an insulator.",
+      "misconceptionAnswers": [
+        {
+          "answer": "conductor",
+          "misconceptionId": "mis-conductor-insulator"
+        }
+      ]
+    },
+    {
+      "id": "p2",
+      "conceptId": "heating-effect",
+      "prompt": "Does an electric kettle use the heating effect or the magnetic effect of current?",
+      "expected": "heating",
+      "accept": [
+        "heating effect",
+        "heat"
+      ],
+      "type": "short-answer",
+      "hints": [
+        "What does a kettle do to the water?"
+      ],
+      "explanation": "A kettle heats water, so it uses the heating effect.",
+      "misconceptionAnswers": [
+        {
+          "answer": "magnetic",
+          "misconceptionId": "mis-heat-magnet"
+        }
+      ]
+    },
+    {
+      "id": "p3",
+      "conceptId": "magnetic-effect",
+      "prompt": "A crane lifts scrap iron with a big coil of wire. Does it use the heating effect or the magnetic effect?",
+      "expected": "magnetic",
+      "accept": [
+        "magnetic effect",
+        "magnet"
+      ],
+      "type": "short-answer",
+      "hints": [
+        "Does it make the iron hot, or pull it up?"
+      ],
+      "explanation": "The crane pulls iron up with an electromagnet, so it uses the magnetic effect.",
+      "misconceptionAnswers": [
+        {
+          "answer": "heating",
+          "misconceptionId": "mis-heat-magnet"
+        }
+      ]
+    }
+  ],
+  "quiz": [
+    {
+      "id": "q1",
+      "conceptId": "circuit",
+      "prompt": "A wire has come loose from a bulb. Is the circuit open or closed?",
+      "expected": "open",
+      "type": "short-answer",
+      "hints": [
+        "A loose wire makes a gap in the loop."
+      ],
+      "explanation": "The loose wire makes a gap, so the circuit is open and the bulb does not glow.",
+      "misconceptionAnswers": [
+        {
+          "answer": "closed",
+          "misconceptionId": "mis-gap-glows"
+        }
+      ]
+    },
+    {
+      "id": "q2",
+      "conceptId": "circuit",
+      "prompt": "Is an iron nail a conductor or an insulator?",
+      "expected": "conductor",
+      "reject": [
+        "non conductor",
+        "nonconductor",
+        "not a conductor",
+        "bad conductor",
+        "poor conductor"
+      ],
+      "type": "short-answer",
+      "hints": [
+        "Iron is a metal."
+      ],
+      "explanation": "Iron is a metal and lets current pass, so it is a conductor.",
+      "misconceptionAnswers": [
+        {
+          "answer": "insulator",
+          "misconceptionId": "mis-conductor-insulator"
+        }
+      ]
+    },
+    {
+      "id": "q3",
+      "conceptId": "heating-effect",
+      "prompt": "Does a room heater use the heating effect or the magnetic effect of current?",
+      "expected": "heating",
+      "accept": [
+        "heating effect",
+        "heat"
+      ],
+      "type": "short-answer",
+      "hints": [
+        "What does a heater do to the room?"
+      ],
+      "explanation": "A heater makes the room warm, so it uses the heating effect.",
+      "misconceptionAnswers": [
+        {
+          "answer": "magnetic",
+          "misconceptionId": "mis-heat-magnet"
+        }
+      ]
+    },
+    {
+      "id": "q4",
+      "conceptId": "magnetic-effect",
+      "prompt": "Does an electric bell use the heating effect or the magnetic effect of current?",
+      "expected": "magnetic",
+      "accept": [
+        "magnetic effect",
+        "magnet"
+      ],
+      "type": "short-answer",
+      "hints": [
+        "Inside the bell, something pulls a small hammer."
+      ],
+      "explanation": "An electromagnet pulls the hammer, so a bell uses the magnetic effect.",
+      "misconceptionAnswers": [
+        {
+          "answer": "heating",
+          "misconceptionId": "mis-heat-magnet"
+        }
+      ]
+    },
+    {
+      "id": "q5",
+      "conceptId": "magnetic-effect",
+      "prompt": "You take one cell away from an electromagnet. Does it get stronger or weaker?",
+      "expected": "weaker",
+      "reject": [
+        "not weaker",
+        "no weaker"
+      ],
+      "type": "short-answer",
+      "hints": [
+        "Fewer cells push less current round the coil."
+      ],
+      "explanation": "Fewer cells mean less current, so the electromagnet gets weaker.",
+      "misconceptionAnswers": [
+        {
+          "answer": "stronger",
+          "misconceptionId": "mis-fewer-stronger"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,433 @@
+{
+  "schemaVersion": 2,
+  "id": "ai-nlp",
+  "subject": "Artificial Intelligence",
+  "topic": "Natural Language Processing",
+  "classLevel": "9-10",
+  "language": "en-IN",
+  "verified": false,
+  "status": "draft",
+  "authorCheck": {
+    "by": "the VaaNi team",
+    "date": "2026-11-30",
+    "checked": {
+      "answers": true,
+      "listening": true,
+      "hindi": false
+    }
+  },
+  "note": "Written for the VaaNi prototype from the CBSE Artificial Intelligence (subject code 417) curriculum outline. Every answer is checked by an automated test; needs review by an AI teacher before classroom use.",
+  "estimatedMinutes": 15,
+  "curriculum": {
+    "board": "CBSE",
+    "source": "CBSE Artificial Intelligence, subject code 417, Class 10 (2025-26), Unit 6: Natural Language Processing",
+    "topics": [
+      "What natural language processing does, and sentiment analysis",
+      "Text normalisation: sentence segmentation, tokens, stopwords and stemming",
+      "Chatbots: script bots and smart bots"
+    ],
+    "mappingVerified": false
+  },
+  "objectives": [
+    "Say what natural language processing does, and judge the feeling of a sentence.",
+    "Describe the steps that clean text: sentences, tokens, stopwords and stems.",
+    "Tell a script bot from a smart bot."
+  ],
+  "prerequisites": [
+    "ai-what-is-ai"
+  ],
+  "concepts": [
+    {
+      "id": "nlp-sentiment",
+      "title": "NLP and sentiment analysis",
+      "description": "NLP is AI that works with human language; sentiment analysis decides if a sentence is positive or negative."
+    },
+    {
+      "id": "text-processing",
+      "title": "Cleaning text: tokens, stopwords and stems",
+      "description": "Text is split into sentences and word tokens, stopwords are removed, and words are cut to their root."
+    },
+    {
+      "id": "chatbots",
+      "title": "Chatbots: script bots and smart bots",
+      "description": "A script bot follows fixed choices written by a person; a smart bot uses AI to understand and learn."
+    }
+  ],
+  "sections": [
+    {
+      "id": "what-nlp",
+      "conceptId": "nlp-sentiment",
+      "title": "Computers and human language",
+      "narration": "Natural language processing, or NLP, is the part of AI that works with human language, spoken or written. Your phone uses it when it turns your voice into text, or suggests the next word as you type. Translation apps use it to change Hindi into English. VaaNi uses it too, to understand what you say. One useful job is sentiment analysis. It reads a sentence and decides whether the feeling is positive or negative. A shop can use it to read thousands of reviews and quickly find unhappy customers.",
+      "simpler": "NLP helps computers understand and use our language. Sentiment analysis is one use. It tells whether words sound happy or unhappy.",
+      "examples": [
+        "A review that says the food was tasty and the staff were kind is positive.",
+        "A voice assistant that understands your question uses natural language processing."
+      ]
+    },
+    {
+      "id": "text-steps",
+      "conceptId": "text-processing",
+      "title": "Breaking text into pieces",
+      "narration": "A computer cannot understand a whole paragraph at once, so NLP first cleans and breaks up the text. This is called text normalisation. First, sentence segmentation splits the text into sentences. Then tokenisation splits each sentence into small pieces called tokens, usually words. Next, very common words that carry little meaning, such as the, is and of, are removed. These are called stopwords. Everything is changed to small letters. Finally, stemming cuts each word down to its root, so playing becomes play.",
+      "simpler": "Split the text into sentences, then into words called tokens. Drop little words like the and is. Then cut each word to its root, like playing to play.",
+      "examples": [
+        "The sentence Raju likes ripe mangoes has 4 word tokens.",
+        "Stemming turns jumped into jump, and books into book."
+      ]
+    },
+    {
+      "id": "chatbots",
+      "conceptId": "chatbots",
+      "title": "Script bots and smart bots",
+      "narration": "A chatbot is a computer program that talks with people, by text or by voice. There are two kinds. A script bot follows a fixed script written by a person. It offers a few choices, such as press 1 to order or press 2 to track, and it cannot answer anything else. A smart bot uses AI. It understands questions asked in many different ways, and it gets better with more data. Script bots are cheap and simple. Smart bots are flexible, but harder to build.",
+      "simpler": "A script bot follows fixed steps and cannot go off them. A smart bot uses AI to understand you, and keeps learning.",
+      "examples": [
+        "A pizza shop bot that only offers buttons to order or to track is a script bot.",
+        "A voice assistant that answers questions asked in many ways is a smart bot."
+      ]
+    }
+  ],
+  "misconceptions": [
+    {
+      "id": "mis-sentiment-flip",
+      "conceptId": "nlp-sentiment",
+      "description": "Swaps positive and negative, or judges by one word instead of the whole feeling.",
+      "remediation": "Read the whole sentence and ask: is the writer happy or unhappy? Happy is positive. Unhappy is negative."
+    },
+    {
+      "id": "mis-token-count",
+      "conceptId": "text-processing",
+      "description": "Counts letters or sentences instead of word tokens.",
+      "remediation": "A word token is one whole word. Count the words one by one: Raju, likes, ripe, mangoes. That is 4 tokens."
+    },
+    {
+      "id": "mis-stem-unchanged",
+      "conceptId": "text-processing",
+      "description": "Leaves the word as it is instead of cutting it to its root.",
+      "remediation": "Stemming removes endings like ing, ed and s. Playing becomes play, and books becomes book."
+    },
+    {
+      "id": "mis-bot-swap",
+      "conceptId": "chatbots",
+      "description": "Mixes up script bots and smart bots.",
+      "remediation": "A script bot only follows fixed choices that a person wrote. A smart bot uses AI to understand many ways of asking, and learns."
+    }
+  ],
+  "faq": [
+    {
+      "id": "faq-vaani",
+      "conceptId": "nlp-sentiment",
+      "question": "Does VaaNi use NLP?",
+      "keywords": [
+        "vaani",
+        "this app",
+        "you"
+      ],
+      "answer": "Yes. When you speak, your browser turns your voice into text, and VaaNi then works out which command or answer you meant. Both are kinds of natural language processing."
+    },
+    {
+      "id": "faq-neutral",
+      "conceptId": "nlp-sentiment",
+      "question": "Can a sentence be neither positive nor negative?",
+      "keywords": [
+        "neutral",
+        "neither",
+        "no feeling"
+      ],
+      "answer": "Yes. A sentence like the shop opens at nine has no feeling in it. Sentiment analysis calls that neutral."
+    },
+    {
+      "id": "faq-stopwords",
+      "conceptId": "text-processing",
+      "question": "Why remove stopwords?",
+      "keywords": [
+        "stopword",
+        "stop word",
+        "remove"
+      ],
+      "answer": "Words like the and is appear in almost every sentence, so they do not help the computer tell sentences apart. Removing them leaves the words that carry meaning."
+    },
+    {
+      "id": "faq-smart-better",
+      "conceptId": "chatbots",
+      "question": "Is a smart bot always better?",
+      "keywords": [
+        "better",
+        "always",
+        "which one"
+      ],
+      "answer": "Not always. A script bot is cheaper and gives exactly the answers a person checked. For a simple job like booking a slot, a script bot can be enough."
+    }
+  ],
+  "checks": [
+    {
+      "id": "c1",
+      "conceptId": "nlp-sentiment",
+      "prompt": "Sentiment analysis reads this review: the phone is fast and the battery lasts all day. Is it positive or negative?",
+      "expected": "positive",
+      "reject": [
+        "not positive"
+      ],
+      "type": "short-answer",
+      "hints": [
+        "Is the writer happy or unhappy with the phone?"
+      ],
+      "explanation": "The writer is happy with the phone, so the sentiment is positive.",
+      "misconceptionAnswers": [
+        {
+          "answer": "negative",
+          "misconceptionId": "mis-sentiment-flip"
+        }
+      ]
+    },
+    {
+      "id": "c2",
+      "conceptId": "nlp-sentiment",
+      "prompt": "A review says: the bus was late and the seats were dirty. Is it positive or negative?",
+      "expected": "negative",
+      "reject": [
+        "not negative"
+      ],
+      "type": "short-answer",
+      "hints": [
+        "Is the writer happy or unhappy with the bus?"
+      ],
+      "explanation": "The writer is unhappy, so the sentiment is negative.",
+      "misconceptionAnswers": [
+        {
+          "answer": "positive",
+          "misconceptionId": "mis-sentiment-flip"
+        }
+      ]
+    },
+    {
+      "id": "c3",
+      "conceptId": "text-processing",
+      "prompt": "How many word tokens are in the sentence: Meena reads a story?",
+      "expected": "4",
+      "type": "numeric",
+      "hints": [
+        "Count the words one by one: Meena, reads, and so on."
+      ],
+      "explanation": "Meena, reads, a, story. That is 4 word tokens."
+    },
+    {
+      "id": "c4",
+      "conceptId": "text-processing",
+      "prompt": "What does stemming turn the word playing into?",
+      "expected": "play",
+      "reject": [
+        "playing",
+        "played",
+        "plays"
+      ],
+      "type": "short-answer",
+      "hints": [
+        "Cut off the ending i n g."
+      ],
+      "explanation": "Stemming cuts off the ending, so playing becomes play.",
+      "misconceptionAnswers": [
+        {
+          "answer": "playing",
+          "misconceptionId": "mis-stem-unchanged"
+        }
+      ]
+    },
+    {
+      "id": "c5",
+      "conceptId": "chatbots",
+      "prompt": "A bank bot only says: press 1 for your balance, or press 2 for a cheque book. Is it a script bot or a smart bot?",
+      "expected": "script bot",
+      "accept": [
+        "script",
+        "scriptbot"
+      ],
+      "type": "short-answer",
+      "hints": [
+        "Can it answer anything outside those two choices?"
+      ],
+      "explanation": "It only offers fixed choices that a person wrote, so it is a script bot.",
+      "misconceptionAnswers": [
+        {
+          "answer": "smart bot",
+          "misconceptionId": "mis-bot-swap"
+        }
+      ]
+    },
+    {
+      "id": "c6",
+      "conceptId": "chatbots",
+      "prompt": "A helper bot understands a question however you word it, and gets better with more data. Is it a script bot or a smart bot?",
+      "expected": "smart bot",
+      "accept": [
+        "smart",
+        "smartbot"
+      ],
+      "type": "short-answer",
+      "hints": [
+        "Does it follow fixed choices, or does it learn?"
+      ],
+      "explanation": "It understands many ways of asking and learns from data, so it is a smart bot.",
+      "misconceptionAnswers": [
+        {
+          "answer": "script bot",
+          "misconceptionId": "mis-bot-swap"
+        }
+      ]
+    }
+  ],
+  "practice": [
+    {
+      "id": "p1",
+      "conceptId": "nlp-sentiment",
+      "prompt": "Is this review positive or negative: the teacher explained everything clearly?",
+      "expected": "positive",
+      "reject": [
+        "not positive"
+      ],
+      "type": "short-answer",
+      "hints": [
+        "Is the writer pleased with the teacher?"
+      ],
+      "explanation": "The writer is pleased, so the sentiment is positive.",
+      "misconceptionAnswers": [
+        {
+          "answer": "negative",
+          "misconceptionId": "mis-sentiment-flip"
+        }
+      ]
+    },
+    {
+      "id": "p2",
+      "conceptId": "text-processing",
+      "prompt": "What does stemming turn the word books into?",
+      "expected": "book",
+      "reject": [
+        "books"
+      ],
+      "type": "short-answer",
+      "hints": [
+        "Cut off the ending s."
+      ],
+      "explanation": "Stemming cuts off the s, so books becomes book.",
+      "misconceptionAnswers": [
+        {
+          "answer": "books",
+          "misconceptionId": "mis-stem-unchanged"
+        }
+      ]
+    },
+    {
+      "id": "p3",
+      "conceptId": "chatbots",
+      "prompt": "A ticket bot shows only three fixed buttons and cannot answer other questions. Is it a script bot or a smart bot?",
+      "expected": "script bot",
+      "accept": [
+        "script",
+        "scriptbot"
+      ],
+      "type": "short-answer",
+      "hints": [
+        "Can it go beyond its fixed buttons?"
+      ],
+      "explanation": "It only follows fixed choices, so it is a script bot.",
+      "misconceptionAnswers": [
+        {
+          "answer": "smart bot",
+          "misconceptionId": "mis-bot-swap"
+        }
+      ]
+    }
+  ],
+  "quiz": [
+    {
+      "id": "q1",
+      "conceptId": "nlp-sentiment",
+      "prompt": "Is this review positive or negative: the movie was boring and far too long?",
+      "expected": "negative",
+      "reject": [
+        "not negative"
+      ],
+      "type": "short-answer",
+      "hints": [
+        "Did the writer enjoy the movie?"
+      ],
+      "explanation": "The writer did not enjoy it, so the sentiment is negative.",
+      "misconceptionAnswers": [
+        {
+          "answer": "positive",
+          "misconceptionId": "mis-sentiment-flip"
+        }
+      ]
+    },
+    {
+      "id": "q2",
+      "conceptId": "text-processing",
+      "prompt": "How many word tokens are in the sentence: birds fly south in winter?",
+      "expected": "5",
+      "type": "numeric",
+      "hints": [
+        "Count the words one by one."
+      ],
+      "explanation": "Birds, fly, south, in, winter. That is 5 word tokens."
+    },
+    {
+      "id": "q3",
+      "conceptId": "text-processing",
+      "prompt": "Very common words such as the, is and of carry little meaning, and NLP removes them. What are they called?",
+      "expected": "stopwords",
+      "accept": [
+        "stop words",
+        "stopword",
+        "stop word"
+      ],
+      "type": "short-answer",
+      "hints": [
+        "They are removed, or stopped, before the computer studies the text."
+      ],
+      "explanation": "They are called stopwords."
+    },
+    {
+      "id": "q4",
+      "conceptId": "chatbots",
+      "prompt": "Is a voice assistant that understands questions asked in many ways a script bot or a smart bot?",
+      "expected": "smart bot",
+      "accept": [
+        "smart",
+        "smartbot"
+      ],
+      "type": "short-answer",
+      "hints": [
+        "Does it follow fixed choices, or understand many ways of asking?"
+      ],
+      "explanation": "It understands many ways of asking, so it is a smart bot.",
+      "misconceptionAnswers": [
+        {
+          "answer": "script bot",
+          "misconceptionId": "mis-bot-swap"
+        }
+      ]
+    },
+    {
+      "id": "q5",
+      "conceptId": "nlp-sentiment",
+      "prompt": "A comment says: I love how simple this app is. Is it positive or negative?",
+      "expected": "positive",
+      "reject": [
+        "not positive"
+      ],
+      "type": "short-answer",
+      "hints": [
+        "Is the writer happy or unhappy with the app?"
+      ],
+      "explanation": "The writer loves the app, so the sentiment is positive.",
+      "misconceptionAnswers": [
+        {
+          "answer": "negative",
+          "misconceptionId": "mis-sentiment-flip"
+        }
+      ]
+    }
+  ]
+}

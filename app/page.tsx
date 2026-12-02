@@ -19,16 +19,18 @@ const GLYPH: Record<string, string> = {
   "sci-forces": "→←",
   "sci-pressure": "≋",
   "sci-matter": "⚛",
+  "sci-electricity": "⚡",
   "ai-what-is-ai": "AI",
   "ai-project-cycle": "↻",
   "ai-evaluation": "✓✗",
+  "ai-nlp": "💬",
 };
 
 // One short line per subject, under its heading.
 const SUBJECT_BLURB: Record<string, string> = {
   Mathematics: "Number sense to equations, with rupees, marks and cricket.",
   Science: "From the NCERT Curiosity book: forces, pressure and the nature of matter.",
-  "Artificial Intelligence": "From CBSE subject 417: what AI is, how an AI project is built, and how to judge a model.",
+  "Artificial Intelligence": "From CBSE subject 417: what AI is, how an AI project is built, how to judge a model, and how computers understand language.",
 };
 
 const FEATURES = [

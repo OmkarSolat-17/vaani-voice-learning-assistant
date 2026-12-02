@@ -13,6 +13,8 @@ const MATTER = "sci-matter";
 const AI_INTRO = "ai-what-is-ai";
 const AI_CYCLE = "ai-project-cycle";
 const AI_EVAL = "ai-evaluation";
+const ELECTRICITY = "sci-electricity";
+const AI_NLP = "ai-nlp";
 
 const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 const NOT_CONTACT = ["non contact", "noncontact", "not contact", "no contact", "not a contact"];
@@ -266,6 +268,115 @@ const WORSE: [situation: string, positive: string, worse: "false positive" | "fa
   ["Face unlock checks who is holding a phone.", "it decides the person is the owner", "false positive", "a stranger could open the phone"],
   ["A model flags students it thinks cheated in an exam.", "it flags a student", "false positive", "an honest student would be wrongly accused"],
   ["A camera model decides which drivers get a fine.", "it fines a driver", "false positive", "an innocent driver would be fined"],
+];
+
+// ---------- Electricity: heating and magnetic effects ----------
+
+const CIRCUITS: [situation: string, state: "open" | "closed", why: string][] = [
+  ["A torch has a fresh cell, but its switch is off", "open", "The switch makes a gap in the loop"],
+  ["A wire has come loose from the bulb holder", "open", "The loose wire makes a gap in the loop"],
+  ["The switch is on and every wire is joined from the cell to the bulb and back", "closed", "The loop is complete"],
+  ["The bulb in a circuit is glowing brightly", "closed", "A bulb glows only when the loop is complete"],
+  ["The filament inside the bulb has broken", "open", "The broken filament makes a gap in the loop"],
+  ["You press the switch of a doorbell and it rings", "closed", "Pressing the switch completes the loop"],
+  ["One wire is cut in the middle", "open", "The cut makes a gap in the loop"],
+  ["A fuse has melted in the main switch box", "open", "The melted fuse makes a gap in the loop"],
+  ["A table lamp is switched on and lights up the page", "closed", "The light shows the loop is complete"],
+  ["A plastic strip sits between the cell and the wire in a new toy", "open", "Plastic is an insulator, so it makes a gap"],
+];
+
+const MATERIALS: [thing: string, kind: "conductor" | "insulator"][] = [
+  ["a copper wire", "conductor"],
+  ["an iron nail", "conductor"],
+  ["an aluminium spoon", "conductor"],
+  ["a steel key", "conductor"],
+  ["a silver coin", "conductor"],
+  ["a brass tap", "conductor"],
+  ["a plastic ruler", "insulator"],
+  ["a rubber eraser", "insulator"],
+  ["a dry wooden stick", "insulator"],
+  ["a glass bangle", "insulator"],
+  ["a cotton thread", "insulator"],
+  ["a paper strip", "insulator"],
+];
+const NOT_CONDUCTOR = ["non conductor", "nonconductor", "not a conductor", "bad conductor", "poor conductor"];
+
+const DEVICES: [device: string, effect: "heating" | "magnetic", what: string][] = [
+  ["an electric iron", "heating", "it gets hot to press clothes"],
+  ["an electric kettle", "heating", "it heats water"],
+  ["a toaster", "heating", "it heats bread"],
+  ["a room heater", "heating", "it warms the room"],
+  ["an immersion rod", "heating", "it heats a bucket of water"],
+  ["a fuse wire that melts when too much current flows", "heating", "it melts because it gets hot"],
+  ["an old filament bulb", "heating", "its thin wire glows because it is white hot"],
+  ["an electric bell", "magnetic", "an electromagnet pulls its small hammer"],
+  ["a crane lifting scrap iron with a big coil", "magnetic", "an electromagnet pulls the iron up"],
+  ["the motor that spins a ceiling fan", "magnetic", "magnets and coils push the fan round"],
+  ["a loudspeaker", "magnetic", "a coil and a magnet move the speaker to make sound"],
+];
+
+const COIL_TURNS = [20, 30, 40, 50, 60, 80, 100, 150];
+const turns = (k: number) => `${k} turns`;
+const cells = (k: number) => (k === 1 ? "one cell" : `${k} cells`);
+
+// ---------- Natural language processing ----------
+
+const REVIEWS: [text: string, feeling: "positive" | "negative"][] = [
+  ["the phone is fast and the battery lasts all day", "positive"],
+  ["the bus was late and the seats were dirty", "negative"],
+  ["the teacher explained everything clearly", "positive"],
+  ["the movie was boring and far too long", "negative"],
+  ["I love how simple this app is", "positive"],
+  ["the shoes broke after one week", "negative"],
+  ["the food was tasty and the staff were kind", "positive"],
+  ["nobody answered my call for three days", "negative"],
+  ["this is the best book I have read this year", "positive"],
+  ["the mangoes were sour and half of them were rotten", "negative"],
+  ["the delivery came early and the box was well packed", "positive"],
+  ["the sound keeps cutting out and it hurts my ears", "negative"],
+];
+
+const SENTENCES = [
+  "Raju likes ripe mangoes",
+  "Meena reads a story",
+  "birds fly south in winter",
+  "the train is late today",
+  "my sister plays cricket every evening",
+  "rain helps the crops grow",
+  "we planted a neem tree near the school gate",
+  "computers can learn from data",
+  "the cat sleeps",
+  "Asha sings well",
+  "please close the door",
+  "my grandfather tells funny stories after dinner",
+];
+
+const STEMS: [word: string, stem: string, ending: string][] = [
+  ["playing", "play", "i n g"],
+  ["jumped", "jump", "e d"],
+  ["books", "book", "s"],
+  ["walking", "walk", "i n g"],
+  ["helped", "help", "e d"],
+  ["trees", "tree", "s"],
+  ["singing", "sing", "i n g"],
+  ["talked", "talk", "e d"],
+  ["reads", "read", "s"],
+  ["cooking", "cook", "i n g"],
+  ["climbed", "climb", "e d"],
+  ["birds", "bird", "s"],
+];
+
+const BOTS: [description: string, kind: "script bot" | "smart bot"][] = [
+  ["A bank bot only says: press 1 for your balance, or press 2 for a cheque book.", "script bot"],
+  ["A helper bot understands a question however you word it, and gets better with more data.", "smart bot"],
+  ["A ticket bot shows three fixed buttons and cannot answer anything else.", "script bot"],
+  ["A voice assistant answers questions asked in many different ways.", "smart bot"],
+  ["A pizza shop bot only offers two choices: order a pizza or track an order.", "script bot"],
+  ["A study bot learns which topics you find hard and changes its questions.", "smart bot"],
+  ["A railway bot replies with the same fixed menu whatever you type.", "script bot"],
+  ["A shopping bot understands you when you say you need something cheap for a birthday.", "smart bot"],
+  ["A school bot only answers if you type one of five fixed words.", "script bot"],
+  ["A farming bot understands questions in Hindi or English and learns from new questions.", "smart bot"],
 ];
 
 const gcd = (a: number, b: number): number => (b === 0 ? a : gcd(b, a % b));
@@ -676,6 +787,193 @@ export const SCIENCE_AI_TEMPLATES: Template[] = [
         hints: ["For each mistake, ask: what would happen to people?"],
         explanation: `A ${worse} is worse here, because ${why}.`,
         mis: worse === "false positive" ? [["false negative", "mis-fn-always"]] : [],
+      };
+    },
+  },
+
+  // ----- Electricity: heating and magnetic effects -----
+  {
+    id: "sci-circuit",
+    lessonId: ELECTRICITY,
+    conceptId: "circuit",
+    make(r) {
+      const [situation, state, why] = r.pick(CIRCUITS);
+      const prompt = r.pick([`${situation}. Is the circuit open or closed?`, `${situation}. Open circuit or closed circuit?`]);
+      return {
+        prompt,
+        expected: state,
+        type: "short-answer",
+        reject: [state === "open" ? "closed" : "open"],
+        hints: ["Is there a gap anywhere in the loop?"],
+        explanation: `${why}, so the circuit is ${state}.`,
+        mis: state === "open" ? [["closed", "mis-gap-glows"]] : [],
+      };
+    },
+  },
+  {
+    id: "sci-conductor",
+    lessonId: ELECTRICITY,
+    conceptId: "circuit",
+    make(r) {
+      const [thing, kind] = r.pick(MATERIALS);
+      const prompt = r.pick([`Is ${thing} a conductor or an insulator?`, `${cap(thing)}: conductor or insulator?`]);
+      const conductor = kind === "conductor";
+      return {
+        prompt,
+        expected: kind,
+        type: "short-answer",
+        reject: conductor ? NOT_CONDUCTOR : ["not an insulator", "not insulator"],
+        hints: ["Is it made of metal? Most metals let current pass."],
+        explanation: conductor
+          ? `${cap(thing)} is made of metal and lets current pass, so it is a conductor.`
+          : `${cap(thing)} stops current from passing, so it is an insulator.`,
+        mis: [[conductor ? "insulator" : "conductor", "mis-conductor-insulator"]],
+      };
+    },
+  },
+  {
+    id: "sci-heat-or-magnet",
+    lessonId: ELECTRICITY,
+    conceptId: "heating-effect",
+    make(r) {
+      const [device, effect, what] = r.pick(DEVICES);
+      const prompt = r.pick([
+        `Does ${device} use the heating effect or the magnetic effect of current?`,
+        `Which effect of electric current does ${device} use: heating or magnetic?`,
+      ]);
+      const other = effect === "heating" ? "magnetic" : "heating";
+      return {
+        prompt,
+        expected: effect,
+        type: "short-answer",
+        accept: [`${effect} effect`],
+        reject: [other],
+        hints: ["Does it make something hot, or does it pull, move or ring?"],
+        explanation: `Here ${what}, so it uses the ${effect} effect.`,
+        mis: [[other, "mis-heat-magnet"]],
+      };
+    },
+  },
+  {
+    id: "sci-electromagnet",
+    lessonId: ELECTRICITY,
+    conceptId: "magnetic-effect",
+    make(r) {
+      const kind = r.pick(["turns", "cells"] as const);
+      let before: string;
+      let after: string;
+      let up: boolean;
+      if (kind === "turns") {
+        const a = r.pick(COIL_TURNS);
+        let b = r.pick(COIL_TURNS);
+        while (b === a) b = r.pick(COIL_TURNS);
+        [before, after, up] = [turns(a), turns(b), b > a];
+      } else {
+        const a = r.int(1, 4);
+        let b = r.int(1, 4);
+        while (b === a) b = r.int(1, 4);
+        [before, after, up] = [cells(a), cells(b), b > a];
+      }
+      const answer = up ? "stronger" : "weaker";
+      const other = up ? "weaker" : "stronger";
+      const what = kind === "turns" ? "turns of wire" : "cells";
+      return {
+        prompt:
+          kind === "turns"
+            ? `An electromagnet has ${before} of wire around an iron nail. You change it to ${after}. Does it get stronger or weaker?`
+            : `An electromagnet runs on ${before}. You change it to ${after}. Does it get stronger or weaker?`,
+        expected: answer,
+        type: "short-answer",
+        reject: [other, `not ${answer}`],
+        hints: [`Are there more ${what} now, or fewer?`, `More ${what} make an electromagnet stronger.`],
+        explanation: `There are ${up ? "more" : "fewer"} ${what} now, so the electromagnet gets ${answer}.`,
+        mis: [[other, "mis-fewer-stronger"]],
+      };
+    },
+  },
+
+  // ----- Natural language processing -----
+  {
+    id: "ai-sentiment",
+    lessonId: AI_NLP,
+    conceptId: "nlp-sentiment",
+    make(r) {
+      const [text, feeling] = r.pick(REVIEWS);
+      const other = feeling === "positive" ? "negative" : "positive";
+      return {
+        prompt: r.pick([
+          `Sentiment analysis reads this review: ${text}. Is it positive or negative?`,
+          `A customer writes: ${text}. Is the sentiment positive or negative?`,
+        ]),
+        expected: feeling,
+        type: "short-answer",
+        reject: [other, `not ${feeling}`],
+        hints: ["Is the writer happy or unhappy?"],
+        explanation: `The writer sounds ${feeling === "positive" ? "happy" : "unhappy"}, so the sentiment is ${feeling}.`,
+        mis: [[other, "mis-sentiment-flip"]],
+      };
+    },
+  },
+  {
+    id: "ai-tokens",
+    lessonId: AI_NLP,
+    conceptId: "text-processing",
+    make(r) {
+      const sentence = r.pick(SENTENCES);
+      const words = sentence.split(" ");
+      const count = words.length;
+      const letters = words.join("").length;
+      return {
+        prompt: r.pick([
+          `How many word tokens are in the sentence: ${sentence}?`,
+          `Tokenisation splits the sentence ${sentence} into word tokens. How many tokens is that?`,
+        ]),
+        expected: count,
+        type: "numeric",
+        accept: [`${count} tokens`],
+        hints: ["Count the words one by one.", `It starts with ${words[0]}, then ${words[1]}.`],
+        explanation: `${cap(words.join(", "))}. That is ${count} word tokens.`,
+        mis: [[letters, "mis-token-count"]],
+      };
+    },
+  },
+  {
+    id: "ai-stem",
+    lessonId: AI_NLP,
+    conceptId: "text-processing",
+    make(r) {
+      const [word, stem, ending] = r.pick(STEMS);
+      return {
+        prompt: r.pick([`What does stemming turn the word ${word} into?`, `Stemming cuts a word to its root. What is the root of ${word}?`]),
+        expected: stem,
+        type: "short-answer",
+        reject: [word],
+        hints: [`Cut off the ending ${ending}.`],
+        explanation: `Stemming cuts off the ending ${ending}, so ${word} becomes ${stem}.`,
+        mis: [[word, "mis-stem-unchanged"]],
+      };
+    },
+  },
+  {
+    id: "ai-chatbot",
+    lessonId: AI_NLP,
+    conceptId: "chatbots",
+    make(r) {
+      const [description, kind] = r.pick(BOTS);
+      const other = kind === "script bot" ? "smart bot" : "script bot";
+      const word = kind.split(" ")[0];
+      return {
+        prompt: r.pick([`${description} Is it a script bot or a smart bot?`, `${description} Script bot or smart bot?`]),
+        expected: kind,
+        type: "short-answer",
+        accept: [word, `${word}bot`],
+        reject: [other],
+        hints: ["Does it follow fixed choices, or does it understand many ways of asking and learn?"],
+        explanation:
+          kind === "script bot"
+            ? "It only follows fixed choices that a person wrote, so it is a script bot."
+            : "It understands many ways of asking and learns, so it is a smart bot.",
+        mis: [[other, "mis-bot-swap"]],
       };
     },
   },

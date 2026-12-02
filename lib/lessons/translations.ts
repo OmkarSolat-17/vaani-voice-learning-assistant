@@ -27,6 +27,10 @@ import guMatter from "@/content/lessons/science/gu/elements-compounds-mixtures.j
 import guWhatIsAi from "@/content/lessons/ai/gu/what-is-ai.json";
 import guProjectCycle from "@/content/lessons/ai/gu/project-cycle.json";
 import guEvaluation from "@/content/lessons/ai/gu/evaluating-models.json";
+import hiElectricity from "@/content/lessons/science/hi/electricity-effects.json";
+import guElectricity from "@/content/lessons/science/gu/electricity-effects.json";
+import hiNlp from "@/content/lessons/ai/hi/natural-language-processing.json";
+import guNlp from "@/content/lessons/ai/gu/natural-language-processing.json";
 
 // Explanations in Indian languages, keyed by lesson. Validated when this
 // module loads, so a missing section or a changed number fails the build.
@@ -60,6 +64,10 @@ const sources: [string, unknown][] = [
   ["content/lessons/ai/gu/what-is-ai.json", guWhatIsAi],
   ["content/lessons/ai/gu/project-cycle.json", guProjectCycle],
   ["content/lessons/ai/gu/evaluating-models.json", guEvaluation],
+  ["content/lessons/science/hi/electricity-effects.json", hiElectricity],
+  ["content/lessons/science/gu/electricity-effects.json", guElectricity],
+  ["content/lessons/ai/hi/natural-language-processing.json", hiNlp],
+  ["content/lessons/ai/gu/natural-language-processing.json", guNlp],
 ];
 
 const all: LessonTranslation[] = sources.map(([file, raw]) => {

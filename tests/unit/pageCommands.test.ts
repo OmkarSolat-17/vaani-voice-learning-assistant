@@ -76,7 +76,8 @@ describe("progressSummary", () => {
       },
     ];
     const s = progressSummary(catalog, rows);
-    expect(s).toMatch(/finished 1 of 13 lessons and mastered 1 of 45 ideas/);
+    const ideas = catalog.reduce((n, l) => n + l.concepts.length, 0);
+    expect(s).toMatch(new RegExp(`finished 1 of ${catalog.length} lessons and mastered 1 of ${ideas} ideas`));
     expect(s).toMatch(/Needs revision: Percent as a fraction and a decimal in Understanding Percentages/);
     expect(s).not.toMatch(/Say revision/);
     expect(progressSummary(catalog, rows, "2026-11-30T12:00:00Z")).toMatch(/You have 1 quick revision question today.*Say revision to start\./);
@@ -85,9 +86,9 @@ describe("progressSummary", () => {
 
 describe("speech helpers", () => {
   it("lists lessons with numbers", () => {
-    expect(lessonsList(catalog)).toMatch(/^There are 13 lessons in 3 subjects\. Mathematics: 1, /);
+    expect(lessonsList(catalog)).toMatch(new RegExp(`^There are ${catalog.length} lessons in 3 subjects\\. Mathematics: 1, `));
     expect(lessonsList(catalog)).toMatch(/Science: 8, Exploring Forces\./);
-    expect(lessonsList(catalog)).toMatch(/Artificial Intelligence: 11, What is Artificial Intelligence\?/);
+    expect(lessonsList(catalog)).toMatch(/Artificial Intelligence: 12, What is Artificial Intelligence\?/);
     expect(lessonsList(catalog.slice(0, 7))).toMatch(/^There are 7 lessons\. 1, /);
   });
   it("orients on each page", () => {
@@ -157,7 +158,7 @@ describe("science and AI lessons by voice", () => {
   });
 
   it("gives a science lesson's position within science", () => {
-    expect(arrivalText("/learn/sci-pressure", catalog, [], "2026-11-30T12:00:00Z")).toMatch(/^Pressure, Winds and Storms, Science lesson 2 of 3\. /);
+    expect(arrivalText("/learn/sci-pressure", catalog, [], "2026-11-30T12:00:00Z")).toMatch(/^Pressure, Winds and Storms, Science lesson 2 of 4\. /);
   });
 });
 
@@ -174,5 +175,20 @@ describe("camera reader by voice", () => {
   it("explains the page and is in the help", () => {
     expect(pageOrientation("/read")).toMatch(/^Read a page\. Press Take a photo of a page/);
     expect(PAGE_HELP).toMatch(/read a page/);
+  });
+});
+
+describe("new lessons by voice (electricity, NLP)", () => {
+  it.each([
+    ["open electricity", "sci-electricity"],
+    ["open electromagnets", "sci-electricity"],
+    ["teach me circuits", "sci-electricity"],
+    ["बिजली खोलो", "sci-electricity"],
+    ["વીજળી ખોલો", "sci-electricity"],
+    ["open natural language processing", "ai-nlp"],
+    ["open chatbots", "ai-nlp"],
+    ["open sentiment analysis", "ai-nlp"],
+  ])("%s -> %s", (said, id) => {
+    expect(parsePageCommand(said, catalog)).toEqual({ kind: "open", lessonId: id });
   });
 });
