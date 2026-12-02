@@ -35,6 +35,14 @@ function assetsIn(html) {
   return [...out];
 }
 
+function lazyChunksIn(js) {
+  const out = new Set();
+  const re = /static\/chunks\/[\w.~-]+\.js/g;
+  let m;
+  while ((m = re.exec(js))) out.add("/_next/" + m[0]);
+  return [...out];
+}
+
 async function precache(client) {
   const manifest = await (await fetch("/offline-manifest.json", { cache: "no-store" })).json();
   const v = String(manifest.version);
@@ -45,7 +53,10 @@ async function precache(client) {
   for (const url of manifest.pages) {
     try {
       const res = await fetch(url, { cache: "no-store" });
-      if (!res.ok) continue;
+      if (!res.ok) {
+        await res.text().catch(() => "");
+        continue;
+      }
       const html = await res.clone().text();
       await pages.put(url, res);
       assetsIn(html).forEach((a) => assets.add(a));
@@ -62,22 +73,30 @@ async function precache(client) {
       await statics.put("/audio/voice/manifest.json", vr.clone());
       const vm = await vr.json();
       for (const c of Object.values(vm.clips || {})) if (c && c.f) assets.add("/audio/voice/" + c.f);
+    } else {
+      await vr.text(); // finish the reply so the request does not stay open
     }
   } catch {
     /* no recorded voice: the browser voice is used */
   }
+  // A Set grows while it is being looped over, so chunks named inside a
+  // JavaScript file (parts loaded later: offline tutor, braille notes, graph
+  // player, certificate, recorded voice) are saved too.
   for (const a of assets) {
-    const hit = await caches.match(a);
-    if (hit) {
-      await statics.put(a, hit);
-      continue;
+    let res = await caches.match(a);
+    if (!res) {
+      try {
+        res = await fetch(a);
+      } catch {
+        continue;
+      }
+      if (!res.ok) {
+        await res.text().catch(() => "");
+        continue;
+      }
     }
-    try {
-      const res = await fetch(a);
-      if (res.ok) await statics.put(a, res);
-    } catch {
-      /* ignore */
-    }
+    if (a.endsWith(".js")) lazyChunksIn(await res.clone().text()).forEach((c) => assets.add(c));
+    await statics.put(a, res);
   }
   version = v;
   // Remove pages and files from older builds.

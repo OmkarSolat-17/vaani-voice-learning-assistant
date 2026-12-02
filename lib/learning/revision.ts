@@ -1,6 +1,4 @@
-import type { Question } from "@/lib/lessons/types";
 import type { LessonProgressV2 } from "@/lib/progress/model";
-import { generateQuestion } from "@/lib/practice/generators";
 import type { LessonMeta } from "./recommend";
 import { recordAttempt, type MasteryMap } from "./mastery";
 
@@ -137,19 +135,6 @@ export function sanitizeReview(v: unknown): ReviewMap {
 }
 
 // ---------- revision session helpers (pure) ----------
-
-export interface RevisionItem {
-  card: ReviewCard;
-  question: Question;
-}
-
-/** One fresh generated question per due card (new numbers every time). */
-export function buildRevision(cards: ReviewCard[], seed: number): RevisionItem[] {
-  return cards.flatMap((card, i) => {
-    const question = generateQuestion(card.lessonId, card.conceptId, seed + i * 7919);
-    return question ? [{ card, question }] : [];
-  });
-}
 
 /** Apply one revision answer to a stored lesson record: mastery + Leitner box. */
 export function applyRevisionResult(

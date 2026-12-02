@@ -1,13 +1,11 @@
 "use client";
 
-import { useRewards } from "@/lib/motivation/store";
-import { certificateHtml, latestCompletion, type CertLang } from "@/lib/motivation/rewards";
 import { downloadText } from "@/lib/teacher/download";
 import { reviewLabel } from "@/lib/lessons/reviewLabel";
 import { warmupQuestions } from "@/lib/learning/pretest";
 import type { Refresher } from "@/lib/learning/repair";
 import Link from "next/link";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { Suspense, lazy, useEffect, useMemo, useRef, useState } from "react";
 import type { Lesson } from "@/lib/lessons/types";
 import { useLearningSession } from "@/lib/learning/useLearningSession";
 import { currentQuestion, isAnswering, phaseLabel } from "@/lib/learning/flow";
@@ -29,6 +27,10 @@ const EXPLAIN_NAMES: Record<string, { label: string; lang: string }> = {
   "hi-IN": { label: "हिन्दी", lang: "hi" },
   "gu-IN": { label: "ગુજરાતી", lang: "gu" },
 };
+
+// The end-of-lesson summary (scores, next lesson, certificate) loads when the
+// lesson reaches it, which keeps the lesson page light.
+const LessonSummary = lazy(() => import("@/components/Learn/LessonSummary"));
 
 export function LearnClient({
   lesson,
@@ -329,7 +331,11 @@ export function LearnClient({
                 </p>
               </div>
             ) : null}
-            {step.kind === "summary" && summary ? <Summary summary={summary} lesson={lesson} onRevise={session.reviseConcept} /> : null}
+            {step.kind === "summary" && summary ? (
+              <Suspense fallback={<p role="status">Getting your summary ready.</p>}>
+                <LessonSummary summary={summary} lesson={lesson} onRevise={session.reviseConcept} />
+              </Suspense>
+            ) : null}
           </section>
 
           <div className="card flex flex-col gap-2">
@@ -624,81 +630,6 @@ function StartPanel(props: {
       </p>
       </div>
     </section>
-  );
-}
-
-function Summary({
-  summary,
-  lesson,
-  onRevise,
-}: {
-  summary: NonNullable<ReturnType<typeof useLearningSession>["summary"]>;
-  lesson: Lesson;
-  onRevise: (conceptId: string) => void;
-}) {
-  const weak = lesson.concepts.filter((c) => summary.needsRevision.includes(c.id));
-  const rec = summary.recommendation;
-  return (
-    <div className="flex flex-col gap-3" data-testid="summary">
-      {summary.improvement ? (
-        <p className="rounded-lg border-2 border-ok bg-ok-soft p-3" data-testid="improvement">
-          {summary.improvement}
-        </p>
-      ) : null}
-      <p className="text-lg">
-        Quiz: <strong>{summary.correct}</strong> of {summary.total} correct. Concepts mastered: {summary.mastered} of{" "}
-        {summary.concepts}.
-      </p>
-      {weak.length ? (
-        <div>
-          <h3 className="font-semibold">Worth revising</h3>
-          <ul className="mt-1 flex flex-wrap gap-2">
-            {weak.map((c) => (
-              <li key={c.id}>
-                <button type="button" className="btn" onClick={() => onRevise(c.id)}>
-                  Revise {c.title}
-                </button>
-              </li>
-            ))}
-          </ul>
-        </div>
-      ) : null}
-      {rec ? (
-        <div className="rounded-lg bg-accent-soft p-3">
-          <p>{rec.reason}</p>
-          {rec.lessonId !== lesson.id ? (
-            <Link href={`/learn/${rec.lessonId}`} className="btn btn-primary mt-2">
-              Go to next lesson
-            </Link>
-          ) : null}
-        </div>
-      ) : null}
-      <LessonCertificate lessonId={lesson.id} />
-      <Link href="/progress" className="link">
-        See all your progress, streaks and badges
-      </Link>
-    </div>
-  );
-}
-
-/** Download this lesson's certificate (in the explanation language) right after the quiz. */
-function LessonCertificate({ lessonId }: { lessonId: string }) {
-  const log = useRewards();
-  const done = latestCompletion(log, lessonId);
-  if (!done) return null;
-  const save = (lang: CertLang) => downloadText(`vaani-certificate-${lessonId}.html`, certificateHtml(done, log.name, lang), "text/html");
-  return (
-    <div className="flex flex-wrap items-center gap-2" data-testid="lesson-certificate">
-      <button type="button" className="btn" onClick={() => save("en")}>
-        Download certificate
-      </button>
-      <button type="button" className="btn" onClick={() => save("hi")}>
-        Certificate in Hindi
-      </button>
-      <button type="button" className="btn" onClick={() => save("gu")}>
-        Certificate in Gujarati
-      </button>
-    </div>
   );
 }
 

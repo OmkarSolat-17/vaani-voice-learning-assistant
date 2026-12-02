@@ -10,7 +10,6 @@ import { setCertificateName, useRewards } from "@/lib/motivation/store";
 import {
   BADGES,
   certLangOf,
-  certificateHtml,
   certificateText,
   certificates,
   challengeStatus,
@@ -22,6 +21,7 @@ import {
   type CertLang,
   type LessonDone,
 } from "@/lib/motivation/rewards";
+import { certificateHtml } from "@/lib/motivation/certificate";
 
 const CERT_LANGS: { code: CertLang; label: string; bcp47: string }[] = [
   { code: "en", label: "English", bcp47: "en-IN" },

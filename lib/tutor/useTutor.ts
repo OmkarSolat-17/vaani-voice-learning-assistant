@@ -1,8 +1,7 @@
 "use client";
 
-import { useCallback, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import type { Lesson } from "@/lib/lessons/types";
-import { offlineAnswer } from "./offline";
 import type { ResponseKind, TutorMode } from "./prompts";
 import { createEventDecoder, type TutorSource } from "./protocol";
 import { currentSettings } from "@/lib/settings/useSettings";
@@ -30,7 +29,31 @@ interface Turn {
 // hands text chunks to the caller (for sentence-by-sentence TTS). Supports
 // interruption (abort) and falls back to the on-device offline tutor if the
 // network or server is unavailable — the lesson never dead-ends.
+// The on-device tutor loads on its own, then stays in memory. It is fetched as
+// soon as a lesson opens (while online), so it is ready when the network drops.
+type OfflineModule = typeof import("./offline");
+let offlineMod: Promise<OfflineModule> | null = null;
+function loadOffline(): Promise<OfflineModule> {
+  offlineMod ??= import("./offline").catch((e) => {
+    offlineMod = null; // try again next time
+    throw e;
+  });
+  return offlineMod;
+}
+
+/** The on-device answer; never throws (a short honest line if it cannot load). */
+async function answerOffline(lesson: Lesson, req: { mode: TutorMode; text?: string; conceptId?: string }) {
+  try {
+    return (await loadOffline()).offlineAnswer(lesson, req);
+  } catch {
+    return { kind: "unsupported" as ResponseKind, text: "I can't answer that right now. Say repeat to hear this part again." };
+  }
+}
+
 export function useTutor(lesson: Lesson) {
+  useEffect(() => {
+    void loadOffline().catch(() => {});
+  }, []);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const history = useRef<Turn[]>([]);
@@ -63,7 +86,7 @@ export function useTutor(lesson: Lesson) {
       // Offline or data saver: answer at once from the lesson (no waiting for a timeout).
       const local = localReason(navigator.onLine, currentSettings().dataSaver);
       if (local) {
-        const a = offlineAnswer(lesson, { mode, ...opts });
+        const a = await answerOffline(lesson, { mode, ...opts });
         onText(`${local} ${a.text}`);
         const reply: TutorReply = { text: a.text, kind: a.kind, source: "offline", notice: local };
         remember(reply);
@@ -115,7 +138,7 @@ export function useTutor(lesson: Lesson) {
       } catch (e) {
         if (ac.signal.aborted) return null;
         // Network down / server error: answer on-device from the lesson.
-        const a = offlineAnswer(lesson, { mode, ...opts });
+        const a = await answerOffline(lesson, { mode, ...opts });
         const notice = "I can't reach the server, so I'm answering from the lesson.";
         setError(e instanceof Error ? e.message : "Tutor unavailable.");
         onText(`${notice} ${a.text}`);

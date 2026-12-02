@@ -19,13 +19,12 @@ import type { LessonMeta } from "@/lib/learning/recommend";
 import { getProgressRepository, getStudentId } from "@/lib/progress/store";
 import {
   applyRevisionResult,
-  buildRevision,
   dueCards,
   nextDue,
   revisionInvite,
   whenInWords,
-  type RevisionItem,
 } from "@/lib/learning/revision";
+import { buildRevision, type RevisionItem } from "@/lib/learning/revisionSession";
 
 type Phase = "loading" | "ready" | "asking" | "done";
 

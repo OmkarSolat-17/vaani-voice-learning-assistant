@@ -11,7 +11,6 @@ import { useTutor } from "@/lib/tutor/useTutor";
 import type { TutorMode } from "@/lib/tutor/prompts";
 import { COMMAND_HELP, parseCommand, parseConfirmation } from "@/lib/tutor/commands";
 import { evaluateAnswer } from "@/lib/quiz/evaluate";
-import { offlineAnswer } from "@/lib/tutor/offline";
 import { useSettings } from "@/lib/settings/useSettings";
 import { clampRate, clampVolume } from "@/lib/settings/settings";
 import { playEarcon, playTune, vibrate, type Earcon } from "@/lib/audio/earcons";
@@ -70,12 +69,13 @@ import {
   retry,
   startFlow,
   type LessonStep,
+  sanitizeStep,
 } from "./flow";
 import { lessonMastery, recordAttempt, type MasteryMap } from "./mastery";
 import { recommendNext, type LessonMeta, type Recommendation } from "./recommend";
 import { getProgressRepository, getStudentId } from "@/lib/progress/store";
 import { migrateProgress, newProgress, type LessonProgressV2 } from "@/lib/progress/model";
-import { logPilot, type StartMode } from "@/lib/pilot/log";
+import { logPilot, type StartMode } from "@/lib/pilot/record";
 import { currentRewards, rewardAnswer, rewardLesson } from "@/lib/motivation/store";
 import { celebrationText, localDay, rewardsReply, type RewardEvent } from "@/lib/motivation/rewards";
 import { parseRewardsCommand } from "@/lib/motivation/commands";
@@ -394,7 +394,7 @@ export function useLearningSession(
       .get(lesson.id, getStudentId())
       .then((raw) => {
         if (!alive) return;
-        const rec = raw ? migrateProgress(raw, lesson) : null;
+        const rec = raw ? migrateProgress(raw, lesson, sanitizeStep) : null;
         reviewRef.current = rec?.review;
         pretestRef.current = rec?.pretest;
         knownRef.current = rec?.pretest?.known ?? [];
@@ -1048,7 +1048,9 @@ export function useLearningSession(
         const localSimple = ui && lt && sec ? simplerLocal(lesson, sec.id, lt) : undefined;
         if (localSimple) say(localSimple, { tone: "notice", queue: true });
         else if (!ui) {
-          const simple = offlineAnswer(lesson, { mode: "simplify", conceptId: q.conceptId }).text;
+          // The simpler wording of this idea (what the offline tutor's "simplify" gives).
+          const s0 = sec ?? lesson.sections[0];
+          const simple = s0.simpler ?? s0.narration;
           say(`Let's look at it another way. ${simple}`, { tone: "notice", queue: true });
         }
       }

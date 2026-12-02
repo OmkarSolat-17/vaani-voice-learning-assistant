@@ -5,16 +5,10 @@
 import type { Lesson, Question } from "@/lib/lessons/types";
 import { generateQuestion } from "@/lib/practice/generators";
 import { gotoQuiz, type LessonStep } from "./flow";
+export { sanitizePretest, type PretestResult } from "./pretestRecord";
 
 export const WARMUP_MAX = 4;
 
-export interface PretestResult {
-  at: string;
-  correct: number;
-  total: number;
-  /** Concept ids answered correctly (skipped in the lesson). */
-  known: string[];
-}
 
 /** One fresh question per concept (concepts without a generator are left out). */
 export function warmupQuestions(lesson: Lesson, seed: number, max = WARMUP_MAX): Question[] {
@@ -65,15 +59,4 @@ export function improvementText(pre: { correct: number; total: number }, post: {
 
 function joinAnd(xs: string[]): string {
   return xs.length <= 1 ? (xs[0] ?? "") : `${xs.slice(0, -1).join(", ")} and ${xs.at(-1)}`;
-}
-
-export function sanitizePretest(v: unknown): PretestResult | undefined {
-  if (!v || typeof v !== "object") return undefined;
-  const r = v as Record<string, unknown>;
-  const n = (x: unknown) => (typeof x === "number" && Number.isFinite(x) && x >= 0 ? Math.floor(x) : null);
-  const correct = n(r.correct);
-  const total = n(r.total);
-  if (correct === null || total === null || total === 0 || correct > total || typeof r.at !== "string") return undefined;
-  const known = Array.isArray(r.known) ? r.known.filter((k): k is string => typeof k === "string") : [];
-  return { at: r.at, correct, total, known };
 }

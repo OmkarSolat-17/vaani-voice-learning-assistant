@@ -6,7 +6,6 @@ import {
   INTERVALS_DAYS,
   allCards,
   applyRevisionResult,
-  buildRevision,
   cardFor,
   dueCards,
   isFading,
@@ -16,6 +15,7 @@ import {
   scheduleReview,
   whenInWords,
 } from "@/lib/learning/revision";
+import { buildRevision } from "@/lib/learning/revisionSession";
 import { migrateProgress, newProgress } from "@/lib/progress/model";
 
 const catalog = listLessons().map(toLessonMeta);

@@ -1,6 +1,13 @@
-import { sanitizePretest, type PretestResult } from "@/lib/learning/pretest";
+import { sanitizePretest, type PretestResult } from "@/lib/learning/pretestRecord";
 import type { Lesson } from "@/lib/lessons/types";
-import { sanitizeStep, startFlow, type LessonStep } from "@/lib/learning/flow";
+import type { LessonStep } from "@/lib/learning/flow";
+
+// The first step of every lesson (same as startFlow() in flow.ts, which is not
+// imported here: it would pull the question generators into every page).
+const startFlow = (): LessonStep => ({ kind: "welcome" });
+
+/** Checks a stored resume position against a lesson (flow.ts sanitizeStep). */
+export type StepCheck = (raw: unknown, lesson: Lesson) => LessonStep;
 import { applyAttempt, emptyMastery, type ConceptMastery, type MasteryMap } from "@/lib/learning/mastery";
 import { sanitizeReview, type ReviewMap } from "@/lib/learning/revision";
 
@@ -93,18 +100,18 @@ function sanitizeMastery(v: unknown): MasteryMap {
 
 /**
  * Migrate any stored record (v1 or v2, possibly corrupted) to v2.
- * Returns null if the record is unusable. When the lesson is provided, the
- * resume position is validated against it and v1 quiz scores are converted
- * into concept mastery.
+ * Returns null if the record is unusable. When the lesson is provided, v1
+ * quiz scores are converted into concept mastery, and with `checkStep`
+ * (pass sanitizeStep from flow.ts) the resume position is validated too.
  */
-export function migrateProgress(raw: unknown, lesson?: Lesson): LessonProgressV2 | null {
+export function migrateProgress(raw: unknown, lesson?: Lesson, checkStep?: StepCheck): LessonProgressV2 | null {
   if (!raw || typeof raw !== "object") return null;
   const r = raw as Record<string, unknown>;
   if (typeof r.lessonId !== "string" || typeof r.studentId !== "string") return null;
   const now = new Date().toISOString();
 
   if (r.version === 2) {
-    const position = lesson ? sanitizeStep(r.position, lesson) : ((r.position as LessonStep) ?? startFlow());
+    const position = lesson && checkStep ? checkStep(r.position, lesson) : ((r.position as LessonStep) ?? startFlow());
     return {
       version: 2,
       lessonId: r.lessonId,

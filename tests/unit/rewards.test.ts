@@ -6,7 +6,6 @@ import {
   addDays,
   badgesText,
   celebrationText,
-  certificateHtml,
   certificateText,
   certificates,
   challengeFor,
@@ -22,6 +21,7 @@ import {
   weekStart,
   type RewardsLog,
 } from "@/lib/motivation/rewards";
+import { certificateHtml } from "@/lib/motivation/certificate";
 import { parseRewardsCommand } from "@/lib/motivation/commands";
 import { parsePageCommand } from "@/lib/voice/pageCommands";
 import { DEFAULT_SETTINGS, sanitizeSettings } from "@/lib/settings/settings";
