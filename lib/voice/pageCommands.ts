@@ -4,6 +4,7 @@ import { termsToEnglish } from "@/lib/i18n/glossary";
 import { recommendNext, type LessonMeta, type ProgressLike } from "@/lib/learning/recommend";
 import { groupBySubject, lessonPosition } from "@/lib/lessons/subjects";
 import { dueCards, revisionInvite, type ReviewSource } from "@/lib/learning/revision";
+import { parseRewardsCommand, type RewardsCommand } from "@/lib/motivation/commands";
 
 // Voice outside lessons: a blind student should be able to move around the
 // whole app by speaking — "open percentages", "continue", "how am I doing",
@@ -21,6 +22,7 @@ export type PageCommand =
   | { kind: "lab" }
   | { kind: "exam" }
   | { kind: "read" }
+  | { kind: "rewards"; which: RewardsCommand }
   | { kind: "where" }
   | { kind: "help" }
   | { kind: "stop" }
@@ -118,6 +120,9 @@ export function parsePageCommand(input: string, catalog: LessonMeta[]): PageComm
 
   for (const [kind, re] of INDIC_NAV) if (re.test(t)) return { kind } as PageCommand;
 
+  const rewards = parseRewardsCommand(t);
+  if (rewards) return { kind: "rewards", which: rewards };
+
   const cmd = matchCommand(t);
   switch (cmd) {
     case "where":
@@ -181,7 +186,7 @@ export function progressSummary(catalog: LessonMeta[], rows: (ProgressLike & Rev
 }
 
 export const PAGE_HELP =
-  "You can say: continue, revision, open and a lesson name like open percentages, list lessons, read a page, maths lab, exam practice, how am I doing, settings, home, where am I, louder, quieter, slower, or faster.";
+  "You can say: continue, revision, open and a lesson name like open percentages, list lessons, read a page, maths lab, exam practice, how am I doing, my streak, my badges, weekly challenge, certificate, settings, home, where am I, louder, quieter, slower, or faster.";
 
 /** Spoken orientation for non-lesson pages. */
 /**

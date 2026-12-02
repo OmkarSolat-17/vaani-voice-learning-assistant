@@ -46,6 +46,8 @@ export interface Settings {
   dataSaver: boolean;
   /** On-device speech recognition preference (Chrome 139+). */
   speechOnDevice: SpeechOnDevice;
+  /** Streaks, badges and weekly challenges: announce them after answers and lessons. */
+  rewards: boolean;
 }
 
 export const DEFAULT_SETTINGS: Settings = {
@@ -65,6 +67,7 @@ export const DEFAULT_SETTINGS: Settings = {
   onboarded: false,
   dataSaver: false,
   speechOnDevice: "prefer",
+  rewards: true,
 };
 
 export const SUPPORTED_LANGS: { code: string; label: string; experimental?: boolean }[] = [
@@ -118,5 +121,6 @@ export function sanitizeSettings(raw: unknown): Settings {
     onboarded: bool(r.onboarded, d.onboarded),
     dataSaver: bool(r.dataSaver, d.dataSaver),
     speechOnDevice: oneOf(r.speechOnDevice, ["prefer", "only"] as const, d.speechOnDevice),
+    rewards: bool(r.rewards, d.rewards),
   };
 }

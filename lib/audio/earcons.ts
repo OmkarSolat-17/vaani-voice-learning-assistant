@@ -61,9 +61,14 @@ function getCtx(): AudioContext | null {
 }
 
 export function playEarcon(name: Earcon): void {
+  const { notes, type, gain } = PATTERNS[name];
+  playTune(notes, type, gain);
+}
+
+/** Plays any short note pattern (used for each badge's own tune). */
+export function playTune(notes: Note[], type: OscillatorType = "triangle", gain = 0.2): void {
   const ac = getCtx();
   if (!ac) return;
-  const { notes, type, gain } = PATTERNS[name];
   const t0 = ac.currentTime + 0.01;
   for (const [freq, startMs, durMs] of notes) {
     const osc = ac.createOscillator();
