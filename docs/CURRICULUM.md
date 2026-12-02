@@ -57,6 +57,7 @@ ids start with `sci-`; files are in `content/lessons/science/`.
 | Exploring Forces | `exploring-forces.json` | 5, Exploring Forces | push or pull; contact and non-contact forces; what a force changes |
 | Pressure, Winds and Storms | `pressure-winds.json` | 6, Pressure, Winds, Storms, and Cyclones | pressure is force on an area (in pascals); deeper water presses harder; wind blows from high to low pressure |
 | Elements, Compounds and Mixtures | `elements-compounds-mixtures.json` | 8, Nature of Matter: Elements, Compounds, and Mixtures | elements; compounds in fixed proportion (water: 1 gram of hydrogen to 8 of oxygen); mixtures and how to separate them |
+| Electricity: Heating and Magnetic Effects (Phase 10) | `electricity-effects.json` | 4, Electricity: Magnetic and Heating Effects | open and closed circuits, conductors and insulators; the heating effect and the fuse; electromagnets, switched on and off, made stronger with more turns or cells |
 
 Diagrams are told in words: three holes in a bottle, one above the other; a dam wall
 thicker at the bottom; a camel's wide feet on sand.
@@ -71,10 +72,14 @@ From the CBSE curriculum for the skill subject Artificial Intelligence, code 417
 | What is Artificial Intelligence? | `what-is-ai.json` | Class 9, AI Reflection, Project Cycle and Ethics | learning from data, not fixed rules; smart is not always AI; the three domains (data, computer vision, natural language processing) |
 | The AI Project Cycle | `project-cycle.json` | Class 9, AI Reflection, Project Cycle and Ethics | the six stages in order; the 4Ws of problem scoping; training and testing data, bias and privacy |
 | Evaluating an AI Model | `evaluating-models.json` | Class 10, Evaluating Models | true and false positives and negatives; accuracy as a percentage; which mistake matters more |
+| Natural Language Processing (Phase 10) | `natural-language-processing.json` | Class 10, Natural Language Processing | what NLP does and sentiment analysis; cleaning text (sentences, word tokens, stopwords, stemming); script bots and smart bots |
+
+Electroplating (also in chapter 4) and the circuit diagram symbols are not covered: the
+circuit is described as a loop, never drawn. The NLP lesson counts **word** tokens only;
+the CBSE book also counts punctuation marks as tokens, which a teacher should mention.
 
 The confusion matrix is spoken, never drawn: "how many true positives, false positives,
-false negatives and true negatives". Python, data literacy and generative AI are not
-covered.
+false negatives and true negatives". Python, data literacy, computer vision and generative AI are not covered.
 
 Science and AI answers are mostly words ("non-contact", "data exploration"). The grader
 accepts listed phrasings and **rejects** phrases that contain the right answer but mean

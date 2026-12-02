@@ -393,3 +393,25 @@ Not done, and why:
 - Framing a page without sight is hard. There is no live camera guidance yet, and no
   testing with blind students.
 - The rate limit is kept in memory (a speed bump on serverless, as for the tutor).
+
+## 16. Gujarati for every lesson, and two new chapters (Phase 10)
+
+| Part | What was built | How it was checked |
+| --- | --- | --- |
+| Gujarati | Explanations for all 15 lessons (every section, simpler version and examples), written from the English with the English term in brackets. The lesson player now says the part number, "example", the switch message and the missing-voice warning in Gujarati, not Hindi. "Gujarati ma samjavo" or the ગુજરાતી button switches mid-lesson | the build fails if a number differs from the English; tests check the script (no Devanagari letters in Gujarati text) and that every file is marked a draft that needs a native speaker; e2e opens a lesson by saying વીજળી ખોલો and hears it in Gujarati |
+| Electricity | NCERT *Curiosity* Class 8, chapter 4: circuits, conductors and insulators; the heating effect and the fuse; electromagnets | `lesson:check` 0 errors, 0 warnings; every answer and its spoken form graded correct; every misconception detected |
+| Natural Language Processing | CBSE 417 Class 10: what NLP does and sentiment analysis; cleaning text (word tokens, stopwords, stemming); script bots and smart bots | the same |
+| Practice | 8 new generators (67 in all), from banks of real situations | 150 seeds each: schema-valid, own answer correct as written and as spoken, misconceptions detected, more than 8 different prompts, no symbols |
+| Voice | "open electricity", बिजली खोलो, વીજળી ખોલો, "open chatbots", "teach me circuits". Matching now also uses idea titles, with topic words weighing more, so existing commands still pick the same lessons | parser tests (all earlier voice tests unchanged and passing) |
+| Self-check | Both new lessons and every generator item re-read by the team; one item removed (a hair dryer uses both the heating and the magnetic effect) | `authorCheck` on each, `hindi: false` |
+
+Not done, and why:
+
+- **No native speaker has checked the Gujarati** (nor the Hindi). It was written by the
+  team for the prototype. Some science and AI terms have more than one Gujarati form, and
+  a teacher may prefer different ones.
+- Questions, hints and feedback stay in English in every language, as before; only the
+  explanations are translated. Grading understands Hindi and Gujarati answer words.
+- No teacher has reviewed the two new lessons; the chapter mapping is unverified.
+- Electroplating (chapter 4) is not covered. The NLP lesson counts word tokens only.
+- Phone and WhatsApp practice stay maths only.

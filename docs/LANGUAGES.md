@@ -12,6 +12,7 @@ been tested with students yet.
 | Indian number system in answers and in the Maths Lab: "two lakh fifty thousand", "1,50,000", "1.5 crore" | ✅ (English words too) | ✅ | `lib/quiz/numbers.ts` |
 | Numbers spoken the Indian way: 150000 → "1 lakh 50 thousand"; "read 1,50,000"; "5 million in lakh" | ✅ | ✅ | `lib/lab/calculator.ts` |
 | Lesson commands, in Hinglish and native script: *aage*, *phir se bolo*, *samajh nahi aaya*, *udaharan do*, *sanket do*, *main kahan hoon*; *aagal*, *pharithi*, *samjayu nahi* | ✅ | ✅ | `lib/i18n/commandPhrases.ts` |
+| Lesson explanations in the language (every section, simpler version and examples; questions stay in English) | ✅ all 15 lessons | ✅ all 15 lessons (Phase 10) | `content/lessons/*/hi/`, `content/lessons/*/gu/` |
 | Page commands: *percentage kholo*, प्रतिशत खोलो, ટકા ખોલો, मेरी प्रगति, गणित लैब | ✅ | ✅ | `lib/voice/pageCommands.ts` |
 | Answers in native script: सौ में से चालीस → 40 out of 100; तीन बटा चार → 3/4; ૧૫૦ રૂપિયા → 150 rupees; हाँ / ના for confirmations | ✅ (0–99 + सौ/हज़ार/लाख/करोड़) | ✅ (0–20, tens, common words) | `lib/i18n/indic.ts` |
 | Questions asked in Hindi or Gujarati go to the tutor, not the grader | ✅ | ✅ | `INDIC_QUESTION` |
