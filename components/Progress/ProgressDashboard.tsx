@@ -11,6 +11,7 @@ import { PRIVACY_SHORT } from "@/lib/privacy/notice";
 import { getProgressRepository, getStudentId, type LessonProgress } from "@/lib/progress/store";
 import { WeeklyReport } from "./WeeklyReport";
 import { ShareWithTeacher } from "./ShareWithTeacher";
+import { RewardsPanel } from "./RewardsPanel";
 
 // Progress as plain, accessible text: a summary sentence, then one section
 // per lesson with every concept's status in words (never colour alone).
@@ -127,6 +128,7 @@ export function ProgressDashboard({ catalog }: { catalog: LessonMeta[] }) {
             ) : null}
           </section>
 
+          <RewardsPanel />
           <WeeklyReport catalog={catalog} rows={rows} />
           <ShareWithTeacher catalog={catalog} rows={rows} />
 

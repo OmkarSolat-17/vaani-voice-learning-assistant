@@ -14,7 +14,7 @@ import { evaluateAnswer } from "@/lib/quiz/evaluate";
 import { offlineAnswer } from "@/lib/tutor/offline";
 import { useSettings } from "@/lib/settings/useSettings";
 import { clampRate, clampVolume } from "@/lib/settings/settings";
-import { playEarcon, vibrate, type Earcon } from "@/lib/audio/earcons";
+import { playEarcon, playTune, vibrate, type Earcon } from "@/lib/audio/earcons";
 import { shortcutHelpText } from "@/lib/a11y/shortcuts";
 import type { SttAlternative } from "@/lib/speech/types";
 import { confirmPrompt, shouldConfirmAnswer } from "@/lib/speech/confirm";
@@ -71,6 +71,9 @@ import { recommendNext, type LessonMeta, type Recommendation } from "./recommend
 import { getProgressRepository, getStudentId } from "@/lib/progress/store";
 import { migrateProgress, newProgress, type LessonProgressV2 } from "@/lib/progress/model";
 import { logPilot, type StartMode } from "@/lib/pilot/log";
+import { currentRewards, rewardAnswer, rewardLesson } from "@/lib/motivation/store";
+import { celebrationText, localDay, rewardsReply, type RewardEvent } from "@/lib/motivation/rewards";
+import { parseRewardsCommand } from "@/lib/motivation/commands";
 
 // The Adaptive Voice Learning Loop:
 //
@@ -221,6 +224,24 @@ export function useLearningSession(
   const cue = useCallback((e: Earcon) => {
     if (settingsRef.current.earcons) playEarcon(e);
     if (settingsRef.current.haptics) vibrate(e);
+  }, []);
+
+  // Rewards earned after a wrong answer wait for the next good moment, so a
+  // celebration never lands on top of "not quite".
+  const pendingRewards = useRef<{ text: string; tune: [number, number, number][] | null }>({ text: "", tune: null });
+  const celebrate = useCallback((e: RewardEvent | null, now: boolean): string => {
+    if (!settingsRef.current.rewards) return "";
+    const p = pendingRewards.current;
+    const text = [p.text, e ? celebrationText(e) : ""].filter(Boolean).join(" ");
+    const tune = e?.newBadges.length ? e.newBadges[e.newBadges.length - 1].tune : p.tune;
+    if (!now) {
+      pendingRewards.current = { text, tune };
+      return "";
+    }
+    pendingRewards.current = { text: "", tune: null };
+    // after the "correct" or "complete" sound has finished
+    if (text && tune && settingsRef.current.earcons) window.setTimeout(() => playTune(tune), 700);
+    return text;
   }, []);
 
   const addEntry = useCallback(
@@ -409,6 +430,13 @@ export function useLearningSession(
       }
       const weak = lesson.concepts.filter((c) => m.needsRevision.includes(c.id)).map((c) => c.title);
       logPilot({ type: "complete", lesson: lesson.id, quizCorrect: correct, quizTotal: lesson.quiz.length, mastered: m.mastered, concepts: m.total });
+      const won = celebrate(
+        rewardLesson(
+          { id: lesson.id, topic: lesson.topic, subject: lesson.subject, correct, total: lesson.quiz.length },
+          m.total > 0 && m.mastered === m.total,
+        ),
+        true,
+      );
       // Compare with a warm-up taken right before this run started.
       const pre = pretestRef.current;
       const gap = pre ? Date.parse(st.startedAt) - Date.parse(pre.at) : NaN;
@@ -430,12 +458,14 @@ export function useLearningSession(
         `You have mastered ${m.mastered} of ${m.total} concepts.`,
         improvement ?? "",
         weak.length ? `${weak.join(" and ")} could use a little more practice. Say more practice for new questions.` : "",
+        won,
+        won ? "Say certificate to hear your certificate." : "",
         rec ? `What next? ${rec.reason}` : "",
         repo.persistent ? "Your progress is saved." : "",
       ];
       say(parts.filter(Boolean).join(" "), { tone: "notice", queue: true });
     },
-    [buildRecord, catalog, cue, lesson, say, stepText],
+    [buildRecord, catalog, celebrate, cue, lesson, say, stepText],
   );
 
   const goTo = useCallback(
@@ -893,6 +923,8 @@ export function useLearningSession(
       }
       keepUndo(st);
       const hintUsed = (st.hints[q.id] ?? 0) > 0;
+      const graded = st.step.kind === "check" || st.step.kind === "practice" || st.step.kind === "quiz";
+      const reward = graded ? rewardAnswer(r.correct) : null;
       if (st.step.kind === "check" || st.step.kind === "practice" || st.step.kind === "quiz")
         logPilot({
           type: "answer",
@@ -920,10 +952,13 @@ export function useLearningSession(
       if (r.correct) {
         cue("correct");
         say(r.feedback, { tone: "correct" });
+        const won = celebrate(reward, true);
+        if (won) say(won, { tone: "correct", queue: true });
         advance({ queue: true });
         return;
       }
 
+      celebrate(reward, false);
       cue("incorrect");
       const remediation = lesson.misconceptions.find((m) => m.id === r.misconceptionId)?.remediation;
       if (canRetry(st.step)) {
@@ -964,7 +999,7 @@ export function useLearningSession(
       }
       advance({ queue: true });
     },
-    [advance, appVoiceOn, conceptTitle, cue, goTo, keepUndo, lesson, refreshers, say, setOffer, update],
+    [advance, appVoiceOn, celebrate, conceptTitle, cue, goTo, keepUndo, lesson, refreshers, say, setOffer, update],
   );
 
   const skip = useCallback(() => {
@@ -1131,6 +1166,13 @@ export function useLearningSession(
         }
       }
 
+      // "my streak", "certificate"... (not in the middle of a refresher or warm-up)
+      const rw = !rp && !wm ? parseRewardsCommand(t) : null;
+      if (rw) {
+        logPilot({ type: "command", lesson: lesson.id, command: rw });
+        return say(rewardsReply(rw, currentRewards(), localDay(), { lessonId: lesson.id, lang: explainNow(), where: "lesson" }), { tone: "notice" });
+      }
+
       const cmd = parseCommand(t, { answering: rp !== null || wm !== null || isAnswering(st.step) });
       if (cmd.kind !== "answer") logPilot({ type: "command", lesson: lesson.id, command: cmd.kind });
       if (cmd.kind !== "answer" && cmd.kind !== "question" && repairCommand(cmd.kind)) return;
@@ -1225,6 +1267,7 @@ export function useLearningSession(
       basics,
       cue,
       explainLocal,
+      explainNow,
       goTo,
       hint,
       keepUndo,

@@ -198,6 +198,12 @@ export function SettingsForm() {
           Sounds and controls
         </h2>
         <Toggle
+          label="Streaks and badges"
+          description="After answers and lessons, VaaNi tells you about new badges, your daily streak and the weekly challenge. Turn off if it distracts you; your badges are kept."
+          checked={s.rewards}
+          onChange={(v) => set({ rewards: v })}
+        />
+        <Toggle
           label="Sound cues"
           description="Short tones when VaaNi starts listening, when it is your turn, and for correct and try-again answers."
           checked={s.earcons}

@@ -1,5 +1,8 @@
 "use client";
 
+import { useRewards } from "@/lib/motivation/store";
+import { certificateHtml, latestCompletion, type CertLang } from "@/lib/motivation/rewards";
+import { downloadText } from "@/lib/teacher/download";
 import { reviewLabel } from "@/lib/lessons/reviewLabel";
 import { warmupQuestions } from "@/lib/learning/pretest";
 import type { Refresher } from "@/lib/learning/repair";
@@ -580,9 +583,31 @@ function Summary({
           ) : null}
         </div>
       ) : null}
+      <LessonCertificate lessonId={lesson.id} />
       <Link href="/progress" className="link">
-        See all your progress
+        See all your progress, streaks and badges
       </Link>
+    </div>
+  );
+}
+
+/** Download this lesson's certificate (in the explanation language) right after the quiz. */
+function LessonCertificate({ lessonId }: { lessonId: string }) {
+  const log = useRewards();
+  const done = latestCompletion(log, lessonId);
+  if (!done) return null;
+  const save = (lang: CertLang) => downloadText(`vaani-certificate-${lessonId}.html`, certificateHtml(done, log.name, lang), "text/html");
+  return (
+    <div className="flex flex-wrap items-center gap-2" data-testid="lesson-certificate">
+      <button type="button" className="btn" onClick={() => save("en")}>
+        Download certificate
+      </button>
+      <button type="button" className="btn" lang="hi" onClick={() => save("hi")} aria-label="Download certificate in Hindi">
+        हिन्दी
+      </button>
+      <button type="button" className="btn" lang="gu" onClick={() => save("gu")} aria-label="Download certificate in Gujarati">
+        ગુજરાતી
+      </button>
     </div>
   );
 }

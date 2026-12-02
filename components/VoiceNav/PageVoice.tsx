@@ -20,6 +20,8 @@ import {
   progressSummary,
 } from "@/lib/voice/pageCommands";
 import { tryLab } from "@/lib/lab/bus";
+import { currentRewards } from "@/lib/motivation/store";
+import { localDay, rewardsReply } from "@/lib/motivation/rewards";
 
 const ACTION_WORD = { continue: "Continuing", start: "Starting", revise: "Revising", review: "Reviewing", done: "Reviewing" };
 
@@ -120,6 +122,8 @@ export function PageVoice({ catalog }: { catalog: LessonMeta[] }) {
           if (pathname.startsWith("/lab")) return say(pageOrientation("/lab"));
           router.push("/lab");
           return say(arrivalOn() ? "Opening the Maths Lab." : pageOrientation("/lab"));
+        case "rewards":
+          return say(rewardsReply(cmd.which, currentRewards(), localDay(), { lang: settingsRef.current.lang, where: "page" }));
         case "where":
           return say(arrivalText(pathname, catalog, await progressRows(), new Date().toISOString()));
         case "help":
