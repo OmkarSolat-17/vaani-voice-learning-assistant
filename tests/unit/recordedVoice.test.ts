@@ -308,3 +308,52 @@ describe("the recording script", () => {
     expect(describePlan(plan(hearLines(), { version: 1, model: "", generated: "", bytes: 0, clips: { "en-old": { f: "x", ms: 1 } } }, DEFAULTS, files), DEFAULTS).join(" ")).toMatch(/1 old clips/);
   });
 });
+
+describe("recorded lines inside longer lines", () => {
+  const rec = "Section 2. Meeting the axes. A line crosses the x axis where y is 0.";
+  it("finds the recorded part and leaves the new words to the browser voice", async () => {
+    const { planClips } = await import("@/lib/voice/plan");
+    const m = manifestFor(rec, "Say next to continue.");
+    expect(planClips(rec, m)).toHaveLength(1);
+    const parts = planClips(`Correct! Well done. ${rec}`, m);
+    expect(parts.map((p) => [p.text, !!p.clip])).toEqual([["Correct! Well done.", false], [rec, true]]);
+    const both = planClips(`Back to the question. ${rec} Say next to continue.`, m);
+    expect(both.map((p) => !!p.clip)).toEqual([false, true, true]);
+    // A decimal point is not a sentence end; nothing recorded means one browser part.
+    expect(planClips("It is 12.5 cm. Try again.", m)).toEqual([{ text: "It is 12.5 cm. Try again." }]);
+    expect(planClips(`Correct! ${rec}`, null)).toHaveLength(1);
+    // Hindi sentence ends (danda) count too.
+    const hi = "दूसरा भाग। रेखा x अक्ष को वहाँ काटती है जहाँ y शून्य है।";
+    expect(planClips(`सही! ${hi}`, manifestFor(hi)).map((p) => !!p.clip)).toEqual([false, true]);
+  });
+
+  it("plays the pieces in order and reports the end once", async () => {
+    const { b, e } = engine(manifestFor(rec));
+    const ends: string[] = [];
+    e.speak(`Correct! ${rec}`, { rate: 1.2 }, { onEnd: () => ends.push("end") });
+    await flush();
+    expect(b.said).toEqual(["Correct!"]);
+    expect(FakeAudio.made).toHaveLength(0);
+    b.end();
+    await flush();
+    expect(FakeAudio.made).toHaveLength(1);
+    expect(FakeAudio.made[0].playbackRate).toBe(1.2);
+    expect(ends).toEqual([]);
+    FakeAudio.made[0].onended?.();
+    await flush();
+    expect(ends).toEqual(["end"]);
+    expect(e.played).toBe(1);
+  });
+
+  it("drops the rest of a split line when a new line replaces it", async () => {
+    const { b, e } = engine(manifestFor(rec));
+    e.speak(`Correct! ${rec}`);
+    await flush();
+    e.speak("Something new.");
+    await flush();
+    expect(b.said.at(-1)).toBe("Something new.");
+    b.end();
+    await flush();
+    expect(FakeAudio.made).toHaveLength(0);
+  });
+});

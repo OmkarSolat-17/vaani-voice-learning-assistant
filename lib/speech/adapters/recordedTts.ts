@@ -1,5 +1,6 @@
 import type { TtsEngine, TtsHandlers, TtsOptions } from "../types";
-import { findClip, loadVoiceManifest, type VoiceManifest } from "@/lib/voice/recorded";
+import { loadVoiceManifest, type VoiceManifest } from "@/lib/voice/recorded";
+import { planClips } from "@/lib/voice/plan";
 
 // Natural recorded voice in front of the browser voice. A line that was
 // recorded before deploying (see docs/VOICE.md) plays from its MP3 file; any
@@ -22,6 +23,8 @@ interface Item {
   text: string;
   opts?: TtsOptions;
   handlers?: TtsHandlers;
+  /** Already one piece of a split line: play or speak it as it is. */
+  part?: { url?: string };
 }
 
 export interface RecordedDeps {
@@ -99,9 +102,29 @@ export class RecordedTtsEngine implements TtsEngine {
     const gen = this.gen;
     if (!this.loaded) await this.ready;
     if (gen !== this.gen || this.current !== item) return;
-    const clip = this.on() ? findClip(item.text, this.manifest) : undefined;
-    if (clip) this.playClip(item, clip.url, gen);
-    else this.speakBrowser(item, gen);
+    if (item.part) {
+      if (item.part.url) this.playClip(item, item.part.url, gen);
+      else this.speakBrowser(item, gen);
+      return;
+    }
+    const parts = this.on() ? planClips(item.text, this.manifest) : [{ text: item.text }];
+    if (parts.length === 1) {
+      if (parts[0].clip) this.playClip(item, parts[0].clip.url, gen);
+      else this.speakBrowser(item, gen);
+      return;
+    }
+    // A recorded line with new words around it: play the pieces in order and
+    // report once, after the last piece (a clip that fails is spoken instead).
+    const opts = { ...item.opts, queue: true };
+    const pieces: Item[] = parts.map((p, i) => ({
+      text: p.text,
+      opts,
+      part: { url: p.clip?.url },
+      handlers: i === parts.length - 1 ? item.handlers : undefined,
+    }));
+    this.current = null;
+    this.queue.unshift(...pieces);
+    void this.pump();
   }
 
   private finish(item: Item, gen: number, err?: Error): void {
