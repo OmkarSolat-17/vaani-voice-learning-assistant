@@ -1,0 +1,409 @@
+{
+  "schemaVersion": 2,
+  "id": "math-quadratic-equations",
+  "subject": "Mathematics",
+  "topic": "Quadratic Equations",
+  "classLevel": "10",
+  "language": "en-IN",
+  "verified": false,
+  "status": "draft",
+  "note": "Authored for VaaNi. Every answer is checked by the automated lesson check; needs review by a mathematics teacher before classroom use.",
+  "estimatedMinutes": 25,
+  "curriculum": {
+    "board": "NCERT (CBSE)",
+    "source": "NCERT Mathematics Class 10, 'Quadratic Equations' (rationalised textbook)",
+    "topics": [
+      "Standard form and roots",
+      "Solving by factorisation: splitting the middle term",
+      "The quadratic formula",
+      "The discriminant and the nature of roots",
+      "Word problems"
+    ],
+    "mappingVerified": false
+  },
+  "objectives": [
+    "Write a quadratic equation in standard form and check a root.",
+    "Solve a quadratic equation by splitting the middle term.",
+    "Use the quadratic formula.",
+    "Use the discriminant to tell how many real roots there are, and hear it as an audio graph."
+  ],
+  "prerequisites": ["math-polynomials"],
+  "concepts": [
+    {
+      "id": "standard-form",
+      "title": "Standard form and roots",
+      "description": "a x squared plus b x plus c equals 0, with a not 0; a root is a value of x that makes it true."
+    },
+    {
+      "id": "factorisation",
+      "title": "Solving by factorisation",
+      "description": "Split the middle term into two numbers that multiply to a c and add to b; if a product is 0, one factor is 0.",
+      "buildsOn": ["math-polynomials/zeroes"]
+    },
+    {
+      "id": "formula",
+      "title": "The quadratic formula",
+      "description": "x equals minus b plus or minus the square root of b squared minus 4 a c, all over 2 a."
+    },
+    {
+      "id": "discriminant",
+      "title": "The discriminant",
+      "description": "b squared minus 4 a c: positive gives two real roots, zero gives one repeated root, negative gives no real roots."
+    },
+    {
+      "id": "word-problems",
+      "title": "Word problems",
+      "description": "Name the unknown, form the equation, solve it, and reject answers that make no sense, like a minus length."
+    }
+  ],
+  "sections": [
+    {
+      "id": "what-is",
+      "conceptId": "standard-form",
+      "title": "What a quadratic equation is",
+      "narration": "A quadratic equation has x squared as its highest power. Its standard form is a x squared plus b x plus c equals 0, where a is not 0. In 2 x squared plus 3 x minus 5 equals 0, a is 2, b is 3 and c is minus 5. A root is a value of x that makes the equation true. A quadratic can have two roots, one, or none that are real numbers.",
+      "simpler": "It has x squared in it. A root is a number that makes both sides equal.",
+      "examples": [
+        "x squared minus 9 equals 0 has roots 3 and minus 3, because both squared give 9.",
+        "3 is a root of x squared minus 2 x minus 3 equals 0, because 9 minus 6 minus 3 is 0."
+      ]
+    },
+    {
+      "id": "zero-product",
+      "conceptId": "factorisation",
+      "title": "If a product is zero",
+      "narration": "Here is the key idea. If two numbers multiply to give 0, at least one of them must be 0. So if x minus 2, times x minus 3, equals 0, then x minus 2 is 0 or x minus 3 is 0. That gives x equals 2 or x equals 3. Hear the graph of this curve now. It chimes at 2 and at 3. Never divide both sides by x, because you might lose a root.",
+      "simpler": "If A times B is 0, then A is 0 or B is 0. Each bracket gives one root.",
+      "examples": [
+        "If x times x minus 5 equals 0, the roots are 0 and 5.",
+        "If x plus 4, times x minus 1, equals 0, the roots are minus 4 and 1."
+      ],
+      "graph": { "plots": ["y = (x - 2)(x - 3)"] }
+    },
+    {
+      "id": "splitting",
+      "conceptId": "factorisation",
+      "title": "Splitting the middle term",
+      "narration": "To factorise x squared plus 5 x plus 6, find two numbers that multiply to 6 and add to 5. Those are 2 and 3. So x squared plus 5 x plus 6 equals x plus 2, times x plus 3. Setting each part to 0 gives x equals minus 2 or x equals minus 3. When a is not 1, the two numbers must multiply to a times c, and add to b.",
+      "simpler": "Find two numbers: they multiply to the last number and add to the middle number.",
+      "examples": [
+        "x squared minus 7 x plus 12: the numbers are minus 3 and minus 4, so the roots are 3 and 4.",
+        "x squared minus x minus 6: the numbers are minus 3 and 2, so the roots are 3 and minus 2."
+      ],
+      "workedExample": {
+        "problem": "Solve 2 x squared plus 7 x plus 3 equals 0.",
+        "steps": [
+          "a times c is 2 times 3, which is 6. Two numbers that multiply to 6 and add to 7 are 6 and 1.",
+          "Split: 2 x squared plus 6 x plus x plus 3. Group it: 2 x times x plus 3, plus 1 times x plus 3.",
+          "That is 2 x plus 1, times x plus 3. So x equals minus 1 half or x equals minus 3."
+        ],
+        "answer": "x equals minus 1 half or minus 3."
+      }
+    },
+    {
+      "id": "the-formula",
+      "conceptId": "formula",
+      "title": "The quadratic formula",
+      "narration": "Some quadratics are hard to factorise. The quadratic formula always works. x equals minus b, plus or minus the square root of b squared minus 4 a c. All of that is divided by 2 a. Take 2 x squared minus 7 x plus 3 equals 0. Here b squared minus 4 a c is 49 minus 24, which is 25. Its square root is 5. So x is 7 plus or minus 5, over 4. That gives 3 or 1 half.",
+      "simpler": "Put a, b and c into the formula. The plus gives one root and the minus gives the other.",
+      "examples": [
+        "For x squared minus 6 x plus 8 equals 0, x is 6 plus or minus 2, over 2. So x is 4 or 2.",
+        "For x squared minus 4 x plus 1 equals 0, x is 2 plus or minus the square root of 3."
+      ],
+      "workedExample": {
+        "problem": "Use the formula to solve x squared plus 2 x minus 8 equals 0.",
+        "steps": [
+          "a is 1, b is 2 and c is minus 8. b squared minus 4 a c is 4 plus 32, which is 36.",
+          "The square root of 36 is 6. So x is minus 2 plus or minus 6, over 2.",
+          "Plus gives 4 over 2, which is 2. Minus gives minus 8 over 2, which is minus 4."
+        ],
+        "answer": "x equals 2 or minus 4."
+      }
+    },
+    {
+      "id": "discriminant",
+      "conceptId": "discriminant",
+      "title": "The discriminant: how many roots?",
+      "narration": "The part under the square root, b squared minus 4 a c, is called the discriminant. It tells you how many real roots there are before you solve. If it is positive, there are two roots, and the curve crosses the x axis twice. If it is 0, there is one repeated root, and the curve just touches the axis. If it is negative, there are no real roots. Hear y equals x squared plus 1. It never chimes.",
+      "simpler": "Work out b squared minus 4 a c. Positive means two roots. Zero means one. Negative means none.",
+      "examples": [
+        "For x squared minus 6 x plus 9, 36 minus 36 is 0, so one repeated root, x equals 3.",
+        "For x squared plus 2 x plus 5, 4 minus 20 is minus 16, which is negative, so no real roots."
+      ],
+      "graph": { "plots": ["y = x^2 + 1"] }
+    },
+    {
+      "id": "word-problem",
+      "conceptId": "word-problems",
+      "title": "Word problems",
+      "narration": "A rectangular garden is 3 metres longer than it is wide, and its area is 40 square metres. Call the width x. Then the length is x plus 3, and x times x plus 3 equals 40. That gives x squared plus 3 x minus 40 equals 0. The numbers 8 and minus 5 multiply to minus 40 and add to 3. So x is minus 8 or 5. A width cannot be minus, so the width is 5 metres.",
+      "simpler": "Write the story as an equation. Solve it. Throw away any answer that makes no sense.",
+      "examples": [
+        "Two consecutive whole numbers multiply to 56. x times x plus 1 equals 56 gives x equals 7. The numbers are 7 and 8.",
+        "A square has an area of 49 square metres, so each side is 7 metres, not minus 7."
+      ],
+      "workedExample": {
+        "problem": "The product of two consecutive whole numbers is 30. Find them.",
+        "steps": [
+          "Call them x and x plus 1. So x squared plus x equals 30.",
+          "x squared plus x minus 30 equals 0. The numbers 6 and minus 5 multiply to minus 30 and add to 1.",
+          "So x is 5 or minus 6. Whole numbers are not minus, so x is 5."
+        ],
+        "answer": "5 and 6."
+      }
+    }
+  ],
+  "misconceptions": [
+    {
+      "id": "m-abc-mixup",
+      "conceptId": "standard-form",
+      "description": "Mixes up a, b and c, or drops their signs.",
+      "remediation": "a goes with x squared, b with x, and c is the number on its own. Keep the sign: in x squared minus 5 x plus 6, b is minus 5."
+    },
+    {
+      "id": "m-root-sign",
+      "conceptId": "factorisation",
+      "description": "Takes the number in the bracket as the root: from x plus 3 equals 0, says x equals 3.",
+      "remediation": "Set each bracket to 0 and solve. x plus 3 equals 0 gives x equals minus 3. The root has the opposite sign."
+    },
+    {
+      "id": "m-formula-no-divide",
+      "conceptId": "formula",
+      "description": "Forgets to divide the whole top by 2 a.",
+      "remediation": "Everything on top, minus b plus or minus the square root, is divided by 2 a. For x squared minus 6 x plus 8, 6 plus 2 is 8, and 8 over 2 is 4."
+    },
+    {
+      "id": "m-disc-sign",
+      "conceptId": "discriminant",
+      "description": "Adds 4 a c instead of taking it away, or drops the sign of c.",
+      "remediation": "The discriminant is b squared minus 4 a c. Watch the signs: if c is minus 8, then minus 4 a c becomes plus 32."
+    },
+    {
+      "id": "m-disc-nature",
+      "conceptId": "discriminant",
+      "description": "Thinks a zero discriminant gives two different roots, or none.",
+      "remediation": "A zero discriminant means plus or minus 0 gives the same answer twice. So there is one repeated root. The curve just touches the x axis."
+    },
+    {
+      "id": "m-keep-negative",
+      "conceptId": "word-problems",
+      "description": "Gives a minus length or a minus count as the answer to a word problem.",
+      "remediation": "Both roots solve the equation, but a length cannot be minus. Keep the root that makes sense in the story."
+    }
+  ],
+  "faq": [
+    {
+      "id": "why-a-not-zero",
+      "conceptId": "standard-form",
+      "question": "Why can a not be zero?",
+      "keywords": ["a", "zero", "why not"],
+      "answer": "If a were 0, the x squared term would disappear, and the equation would be linear, not quadratic."
+    },
+    {
+      "id": "which-method",
+      "conceptId": "formula",
+      "question": "Should I factorise or use the formula?",
+      "keywords": ["which", "method", "factorise", "formula", "better"],
+      "answer": "Try factorising first: look for two numbers that multiply to a c and add to b. If you cannot find them quickly, use the formula. It always works."
+    },
+    {
+      "id": "plus-minus",
+      "conceptId": "formula",
+      "question": "What does plus or minus mean?",
+      "keywords": ["plus or minus", "plus minus", "two answers"],
+      "answer": "It means work it out twice: once adding the square root, once taking it away. That gives the two roots."
+    },
+    {
+      "id": "no-roots-meaning",
+      "conceptId": "discriminant",
+      "question": "What does no real roots mean?",
+      "keywords": ["no real", "no roots", "negative", "imaginary"],
+      "answer": "No real number makes the equation true, because you cannot take the square root of a minus number. When you hear the graph, the curve never meets the x axis."
+    }
+  ],
+  "checks": [
+    {
+      "id": "qe-c-b",
+      "conceptId": "standard-form",
+      "prompt": "In 2 x squared plus 3 x minus 5 equals 0, what is b?",
+      "expected": "3",
+      "type": "numeric",
+      "hints": ["b is the number with x."],
+      "explanation": "b goes with x, so b is 3.",
+      "misconceptionAnswers": [{ "answer": "2", "misconceptionId": "m-abc-mixup" }]
+    },
+    {
+      "id": "qe-c-root",
+      "conceptId": "standard-form",
+      "prompt": "Is 3 a root of x squared minus 2 x minus 3 equals 0? Say yes or no.",
+      "expected": "yes",
+      "type": "short-answer",
+      "hints": ["Put 3 in: 9 minus 6 minus 3."],
+      "explanation": "Yes. 9 minus 6 minus 3 is 0."
+    },
+    {
+      "id": "qe-c-product",
+      "conceptId": "factorisation",
+      "prompt": "If x minus 7, times x plus 2, equals 0, what is the bigger root?",
+      "expected": "7",
+      "type": "numeric",
+      "hints": ["Set each bracket to 0."],
+      "explanation": "x minus 7 equals 0 gives 7. x plus 2 equals 0 gives minus 2. The bigger root is 7.",
+      "misconceptionAnswers": [{ "answer": "2", "misconceptionId": "m-root-sign" }]
+    },
+    {
+      "id": "qe-c-split",
+      "conceptId": "factorisation",
+      "prompt": "Solve x squared plus 5 x plus 6 equals 0. What is the smaller root?",
+      "expected": "-3",
+      "type": "numeric",
+      "hints": ["Two numbers that multiply to 6 and add to 5.", "It factorises into x plus 2, times x plus 3."],
+      "explanation": "The roots are minus 2 and minus 3. The smaller is minus 3.",
+      "misconceptionAnswers": [{ "answer": "2", "misconceptionId": "m-root-sign" }]
+    },
+    {
+      "id": "qe-c-formula",
+      "conceptId": "formula",
+      "prompt": "For x squared minus 6 x plus 8 equals 0, minus b is 6 and the square root of the discriminant is 2. What is the bigger root?",
+      "expected": "4",
+      "type": "numeric",
+      "hints": ["6 plus 2, then divide by 2 a, which is 2."],
+      "explanation": "6 plus 2 is 8, and 8 over 2 is 4.",
+      "misconceptionAnswers": [{ "answer": "8", "misconceptionId": "m-formula-no-divide" }]
+    },
+    {
+      "id": "qe-c-disc",
+      "conceptId": "discriminant",
+      "prompt": "What is the discriminant of x squared minus 6 x plus 9?",
+      "expected": "0",
+      "type": "numeric",
+      "hints": ["b squared minus 4 a c: 36 minus 4 times 1 times 9."],
+      "explanation": "36 minus 36 is 0. So there is one repeated root.",
+      "misconceptionAnswers": [{ "answer": "72", "misconceptionId": "m-disc-sign" }]
+    },
+    {
+      "id": "qe-c-none",
+      "conceptId": "discriminant",
+      "prompt": "If the discriminant is negative, how many real roots are there?",
+      "expected": "0",
+      "accept": ["none", "no roots", "no real roots"],
+      "type": "numeric",
+      "hints": ["Can you take the square root of a minus number?"],
+      "explanation": "None. The curve never meets the x axis."
+    },
+    {
+      "id": "qe-c-garden",
+      "conceptId": "word-problems",
+      "prompt": "A rectangle is 3 metres longer than it is wide, and its area is 40 square metres. How wide is it, in metres?",
+      "expected": "5",
+      "type": "numeric",
+      "hints": ["x times x plus 3 equals 40.", "The roots are 5 and minus 8. Which makes sense?"],
+      "explanation": "x is 5 or minus 8. A width cannot be minus, so it is 5 metres.",
+      "misconceptionAnswers": [{ "answer": "-8", "misconceptionId": "m-keep-negative" }]
+    }
+  ],
+  "practice": [
+    {
+      "id": "qe-p-c",
+      "conceptId": "standard-form",
+      "prompt": "In 3 x squared minus 4 x plus 1 equals 0, what is c?",
+      "expected": "1",
+      "type": "numeric",
+      "hints": ["c is the number on its own."],
+      "explanation": "The number on its own is 1.",
+      "misconceptionAnswers": [{ "answer": "3", "misconceptionId": "m-abc-mixup" }]
+    },
+    {
+      "id": "qe-p-split",
+      "conceptId": "factorisation",
+      "prompt": "Solve x squared minus 7 x plus 12 equals 0. What is the bigger root?",
+      "expected": "4",
+      "type": "numeric",
+      "hints": ["Two numbers that multiply to 12 and add to minus 7."],
+      "explanation": "Minus 3 and minus 4 work, so the roots are 3 and 4.",
+      "misconceptionAnswers": [{ "answer": "-3", "misconceptionId": "m-root-sign" }]
+    },
+    {
+      "id": "qe-p-disc",
+      "conceptId": "discriminant",
+      "prompt": "What is the discriminant of x squared plus 2 x plus 5?",
+      "expected": "-16",
+      "type": "numeric",
+      "hints": ["4 minus 4 times 1 times 5."],
+      "explanation": "4 minus 20 is minus 16. It is negative, so there are no real roots.",
+      "misconceptionAnswers": [{ "answer": "24", "misconceptionId": "m-disc-sign" }]
+    },
+    {
+      "id": "qe-p-consecutive",
+      "conceptId": "word-problems",
+      "prompt": "The product of two consecutive whole numbers is 56. What is the smaller number?",
+      "expected": "7",
+      "type": "numeric",
+      "hints": ["x times x plus 1 equals 56."],
+      "explanation": "7 times 8 is 56, so the smaller number is 7.",
+      "misconceptionAnswers": [{ "answer": "-8", "misconceptionId": "m-keep-negative" }]
+    }
+  ],
+  "quiz": [
+    {
+      "id": "qe-q-root",
+      "conceptId": "standard-form",
+      "prompt": "Is minus 2 a root of x squared minus 4 equals 0? Say yes or no.",
+      "expected": "yes",
+      "type": "short-answer",
+      "hints": ["Minus 2 times minus 2 is 4."],
+      "explanation": "Yes. 4 minus 4 is 0."
+    },
+    {
+      "id": "qe-q-product",
+      "conceptId": "factorisation",
+      "prompt": "If x minus 5, times x plus 1, equals 0, what is the smaller root?",
+      "expected": "-1",
+      "type": "numeric",
+      "hints": ["Set each bracket to 0."],
+      "explanation": "The roots are 5 and minus 1. The smaller is minus 1.",
+      "misconceptionAnswers": [{ "answer": "-5", "misconceptionId": "m-root-sign" }]
+    },
+    {
+      "id": "qe-q-split",
+      "conceptId": "factorisation",
+      "prompt": "Solve x squared minus x minus 6 equals 0. What is the bigger root?",
+      "expected": "3",
+      "type": "numeric",
+      "hints": ["Two numbers that multiply to minus 6 and add to minus 1."],
+      "explanation": "Minus 3 and 2 work, so it factorises into x minus 3, times x plus 2. The roots are 3 and minus 2.",
+      "misconceptionAnswers": [{ "answer": "2", "misconceptionId": "m-root-sign" }]
+    },
+    {
+      "id": "qe-q-disc",
+      "conceptId": "discriminant",
+      "prompt": "What is the discriminant of 2 x squared minus 7 x plus 3?",
+      "expected": "25",
+      "type": "numeric",
+      "hints": ["49 minus 4 times 2 times 3."],
+      "explanation": "49 minus 24 is 25. It is positive, so there are two real roots.",
+      "misconceptionAnswers": [{ "answer": "73", "misconceptionId": "m-disc-sign" }]
+    },
+    {
+      "id": "qe-q-nature",
+      "conceptId": "discriminant",
+      "prompt": "The discriminant of a quadratic equation is 0. How many different real roots does it have?",
+      "expected": "1",
+      "accept": ["one"],
+      "type": "numeric",
+      "hints": ["Plus 0 and minus 0 give the same answer."],
+      "explanation": "One repeated root. The curve just touches the x axis.",
+      "misconceptionAnswers": [{ "answer": "2", "misconceptionId": "m-disc-nature" }]
+    },
+    {
+      "id": "qe-q-formula",
+      "conceptId": "formula",
+      "prompt": "Use the formula on x squared plus 2 x minus 8 equals 0. What is the bigger root?",
+      "expected": "2",
+      "type": "numeric",
+      "hints": ["The discriminant is 36, and its square root is 6.", "Minus 2 plus 6, over 2."],
+      "explanation": "Minus 2 plus 6 is 4, and 4 over 2 is 2. The other root is minus 4.",
+      "misconceptionAnswers": [{ "answer": "4", "misconceptionId": "m-formula-no-divide" }]
+    }
+  ]
+}

@@ -16,6 +16,11 @@ const GLYPH: Record<string, string> = {
   "math-rational-numbers": "±",
   "math-linear-equations": "x=",
   "math-mensuration": "□",
+  "math-linear-two-variables": "y=",
+  "math-coordinate-geometry": "⌖",
+  "math-polynomials": "x²",
+  "math-quadratic-equations": "∪",
+  "math-trigonometry": "△",
   "sci-forces": "→←",
   "sci-pressure": "≋",
   "sci-matter": "⚛",
@@ -28,8 +33,8 @@ const GLYPH: Record<string, string> = {
 
 // One short line per subject, under its heading.
 const SUBJECT_BLURB: Record<string, string> = {
-  Mathematics: "Number sense to equations, with rupees, marks and cricket.",
-  Science: "From the NCERT Curiosity book: forces, pressure and the nature of matter.",
+  Mathematics: "Class 8 number sense to Class 10 quadratics and trigonometry. Hear graphs and solve equations out loud.",
+  Science: "From the NCERT Curiosity book: forces, pressure, the nature of matter and electricity.",
   "Artificial Intelligence": "From CBSE subject 417: what AI is, how an AI project is built, how to judge a model, and how computers understand language.",
 };
 

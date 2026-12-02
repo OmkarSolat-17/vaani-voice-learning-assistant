@@ -15,6 +15,11 @@ import projectCycle from "@/content/lessons/ai/project-cycle.json";
 import evaluatingModels from "@/content/lessons/ai/evaluating-models.json";
 import electricity from "@/content/lessons/science/electricity-effects.json";
 import nlp from "@/content/lessons/ai/natural-language-processing.json";
+import linearTwoVariables from "@/content/lessons/math/linear-two-variables.json";
+import coordinateGeometry from "@/content/lessons/math/coordinate-geometry.json";
+import polynomials from "@/content/lessons/math/polynomials.json";
+import quadraticEquations from "@/content/lessons/math/quadratic-equations.json";
+import trigonometry from "@/content/lessons/math/trigonometry.json";
 
 // Registry of available lessons. Every lesson is validated against the schema
 // when this module loads — during `next build` that means a malformed lesson
@@ -28,6 +33,11 @@ const sources: [file: string, raw: unknown][] = [
   ["content/lessons/math/rational-numbers.json", rationalNumbers],
   ["content/lessons/math/linear-equations.json", linearEquations],
   ["content/lessons/math/mensuration.json", mensuration],
+  ["content/lessons/math/linear-two-variables.json", linearTwoVariables],
+  ["content/lessons/math/coordinate-geometry.json", coordinateGeometry],
+  ["content/lessons/math/polynomials.json", polynomials],
+  ["content/lessons/math/quadratic-equations.json", quadraticEquations],
+  ["content/lessons/math/trigonometry.json", trigonometry],
   ["content/lessons/science/exploring-forces.json", exploringForces],
   ["content/lessons/science/pressure-winds.json", pressureWinds],
   ["content/lessons/science/elements-compounds-mixtures.json", matter],

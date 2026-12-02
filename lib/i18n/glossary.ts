@@ -46,6 +46,17 @@ export const GLOSSARY: Term[] = [
   { en: "cost price", hi: ["क्रय मूल्य"], gu: ["પડતર કિંમત"], latin: ["kray mulya", "padtar kimat"] },
   { en: "selling price", hi: ["विक्रय मूल्य"], gu: ["વેચાણ કિંમત"], latin: ["vikray mulya", "vechan kimat"] },
   { en: "simplest form", hi: ["सरलतम रूप"], gu: ["અતિસંક્ષિપ્ત સ્વરૂપ"], latin: ["saraltam roop"] },
+  // Class 9 and 10 mathematics
+  { en: "polynomial", hi: ["बहुपद"], gu: ["બહુપદી"], latin: ["bahupad", "bahupadi"] },
+  { en: "quadratic", hi: ["द्विघात", "द्विघाती"], gu: ["દ્વિઘાત"], latin: ["dvighat", "dwighat"] },
+  { en: "trigonometry", hi: ["त्रिकोणमिति"], gu: ["ત્રિકોણમિતિ"], latin: ["trikonmiti"] },
+  { en: "hypotenuse", hi: ["कर्ण"], gu: ["કર્ણ"], latin: ["karn", "karna"] },
+  { en: "coordinate geometry", hi: ["निर्देशांक ज्यामिति"], gu: ["યામ ભૂમિતિ"], latin: ["nirdeshank jyamiti", "yaam bhumiti"] },
+  { en: "coordinates", hi: ["निर्देशांक"], gu: ["યામ"], latin: ["nirdeshank"] },
+  { en: "slope", hi: ["ढलान", "प्रवणता"], gu: ["ઢાળ"], latin: ["dhalan", "dhaal"] },
+  { en: "axis", hi: ["अक्ष"], gu: ["અક્ષ"], latin: ["aksh"] },
+  { en: "discriminant", hi: ["विविक्तकर"], gu: ["વિવેચક"], latin: ["vivikatkar"] },
+  { en: "midpoint", hi: ["मध्य बिंदु"], gu: ["મધ્યબિંદુ"], latin: ["madhya bindu"] },
   // Science (Class 8, NCERT Curiosity)
   { en: "non-contact", hi: ["असंपर्क", "गैर संपर्क", "बिना संपर्क"], gu: ["બિન-સંપર્ક", "બિનસંપર્ક", "અસંપર્ક"], latin: ["asampark", "gair sampark", "bin sampark"] },
   { en: "contact", hi: ["संपर्क"], gu: ["સંપર્ક"], latin: ["sampark"] },

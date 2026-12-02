@@ -1,5 +1,6 @@
 import type { Question } from "@/lib/lessons/types";
 import { SCIENCE_AI_TEMPLATES } from "./scienceAi";
+import { SENIOR_MATH_TEMPLATES } from "./mathSenior";
 
 // Question generators: endless fresh practice with new numbers for every
 // concept. Each template computes the correct answer AND the wrong answers
@@ -892,6 +893,8 @@ export const TEMPLATES: Template[] = [
       };
     },
   },
+  // Class 9 and 10 mathematics (lib/practice/mathSenior.ts)
+  ...SENIOR_MATH_TEMPLATES,
   // Class 8 science and CBSE AI (lib/practice/scienceAi.ts)
   ...SCIENCE_AI_TEMPLATES,
 ];

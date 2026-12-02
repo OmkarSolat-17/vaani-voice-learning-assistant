@@ -1,0 +1,412 @@
+{
+  "schemaVersion": 2,
+  "id": "math-polynomials",
+  "subject": "Mathematics",
+  "topic": "Polynomials",
+  "classLevel": "9-10",
+  "language": "en-IN",
+  "verified": false,
+  "status": "draft",
+  "note": "Authored for VaaNi. Every answer is checked by the automated lesson check; needs review by a mathematics teacher before classroom use.",
+  "estimatedMinutes": 22,
+  "curriculum": {
+    "board": "NCERT (CBSE)",
+    "source": "NCERT Mathematics Class 9, 'Polynomials', and Class 10, 'Polynomials' (rationalised textbooks)",
+    "topics": [
+      "Terms and degree: linear, quadratic and cubic",
+      "The value of a polynomial",
+      "Zeroes of a polynomial and the factor theorem",
+      "Zeroes as the points where the graph meets the x axis",
+      "Sum and product of the zeroes of a quadratic"
+    ],
+    "mappingVerified": false
+  },
+  "objectives": [
+    "Name the terms and the degree of a polynomial.",
+    "Find the value of a polynomial at a number, including minus numbers.",
+    "Find the zero of a linear polynomial and check a zero of a quadratic.",
+    "Hear the zeroes of a quadratic on its graph, and use the sum and product of zeroes."
+  ],
+  "prerequisites": ["math-linear-equations"],
+  "concepts": [
+    {
+      "id": "terms-degree",
+      "title": "Terms and degree",
+      "description": "A polynomial adds terms with whole number powers of x; the degree is the highest power."
+    },
+    {
+      "id": "value",
+      "title": "The value of a polynomial",
+      "description": "Put the number in place of x and work it out; a minus number squared is plus."
+    },
+    {
+      "id": "zeroes",
+      "title": "Zeroes of a polynomial",
+      "description": "A zero is a value of x that makes the polynomial 0; for a x plus b it is minus b over a.",
+      "buildsOn": ["math-linear-equations/two-step"]
+    },
+    {
+      "id": "zeroes-graph",
+      "title": "Zeroes as crossing points",
+      "description": "Zeroes are where the graph meets the x axis; a quadratic has two, one or no zeroes."
+    },
+    {
+      "id": "sum-product",
+      "title": "Sum and product of zeroes",
+      "description": "For a x squared plus b x plus c, the zeroes add up to minus b over a and multiply to c over a."
+    }
+  ],
+  "sections": [
+    {
+      "id": "what-is-a-polynomial",
+      "conceptId": "terms-degree",
+      "title": "Terms and degree",
+      "narration": "A polynomial is a sum of terms, where each term is a number times a power of x. Take 3 x squared plus 2 x minus 5. It has three terms: 3 x squared, 2 x, and minus 5. The powers of x must be whole numbers, like 0, 1, 2 or 3. The degree is the highest power of x. Degree 1 is called linear, degree 2 is quadratic, and degree 3 is cubic.",
+      "simpler": "Terms are the parts joined by plus or minus. The degree is the biggest power of x.",
+      "examples": [
+        "4 x cubed plus x has degree 3, so it is cubic.",
+        "7 x plus 2 has degree 1, so it is linear."
+      ]
+    },
+    {
+      "id": "value-at-a-number",
+      "conceptId": "value",
+      "title": "The value of a polynomial",
+      "narration": "We often name a polynomial p of x. To find p of 4, put 4 in place of every x. If p of x is x squared minus 3 x plus 2, then p of 4 is 16 minus 12 plus 2, which is 6. Be careful with minus numbers. When x is minus 3, x squared is minus 3 times minus 3, which is plus 9. A minus times a minus is a plus.",
+      "simpler": "Swap every x for the number. Then work it out step by step.",
+      "examples": [
+        "If p of x is 2 x plus 5, then p of 3 is 6 plus 5, which is 11.",
+        "If p of x is x squared, then p of minus 4 is 16."
+      ],
+      "workedExample": {
+        "problem": "If p of x is x squared plus 2 x minus 1, find p of minus 2.",
+        "steps": [
+          "x squared: minus 2 times minus 2 is plus 4.",
+          "2 x: 2 times minus 2 is minus 4.",
+          "4 minus 4 minus 1 is minus 1."
+        ],
+        "answer": "p of minus 2 is minus 1."
+      }
+    },
+    {
+      "id": "zeroes",
+      "conceptId": "zeroes",
+      "title": "Zeroes of a polynomial",
+      "narration": "A zero of a polynomial is a value of x that makes it equal to 0. For x minus 4, the zero is 4, because 4 minus 4 is 0. For 2 x plus 6, solve 2 x plus 6 equals 0. That gives 2 x equals minus 6, so the zero is minus 3. The factor theorem links zeroes and factors. If putting in a gives 0, then x minus a is a factor.",
+      "simpler": "A zero is the x that makes the whole thing 0.",
+      "examples": [
+        "The zero of 3 x minus 12 is 4, because 3 times 4 is 12.",
+        "2 is a zero of x squared minus 3 x plus 2, because 4 minus 6 plus 2 is 0. So x minus 2 is a factor."
+      ],
+      "workedExample": {
+        "problem": "Find the zero of 5 x plus 10.",
+        "steps": [
+          "Set it equal to 0. So 5 x plus 10 equals 0.",
+          "Take 10 from both sides: 5 x equals minus 10.",
+          "Divide both sides by 5: x equals minus 2."
+        ],
+        "answer": "The zero is minus 2."
+      },
+      "solve": "2x + 6 = 0"
+    },
+    {
+      "id": "hear-the-zeroes",
+      "conceptId": "zeroes-graph",
+      "title": "Hearing the zeroes",
+      "narration": "On a graph, a zero is where the curve meets the x axis, because there y is 0. Take y equals x squared minus 5 x plus 6. Its graph is a U shaped curve called a parabola. Choose Hear the graph, or say hear the graph. Listen for the chimes. One rings at x equals 2 and another at x equals 3. Those are the two zeroes. Check: 4 minus 10 plus 6 is 0.",
+      "simpler": "Zeroes are where the curve touches the x axis. In the audio graph, each one rings a chime.",
+      "examples": [
+        "y equals x squared minus 4 chimes at minus 2 and 2.",
+        "y equals x minus 3 is a straight line, so it chimes once, at 3."
+      ],
+      "graph": { "plots": ["y = x^2 - 5x + 6"] }
+    },
+    {
+      "id": "how-many-zeroes",
+      "conceptId": "zeroes-graph",
+      "title": "Two, one or no zeroes",
+      "narration": "A linear polynomial always has exactly one zero, because a slanting line crosses the x axis once. A quadratic has at most two. Its U shaped curve might cross the x axis twice. It might just touch it once, at its lowest point. Or it might stay above the axis and never touch it. Hear y equals x squared minus 4 x plus 4. It just touches the axis at 2, so there is one chime.",
+      "simpler": "Lines cross once. U shaped curves cross twice, touch once, or miss.",
+      "examples": [
+        "y equals x squared plus 1 never meets the x axis, so it has no real zeroes.",
+        "A cubic can cross the x axis up to 3 times."
+      ],
+      "graph": { "plots": ["y = x^2 - 4x + 4"] }
+    },
+    {
+      "id": "sum-and-product",
+      "conceptId": "sum-product",
+      "title": "Sum and product of zeroes",
+      "narration": "Here is a neat shortcut for quadratics. Take x squared minus 5 x plus 6, whose zeroes are 2 and 3. Their sum is 5, and their product is 6. Notice the numbers in the polynomial: minus 5 and plus 6. For a x squared plus b x plus c, the zeroes always add up to minus b over a. They multiply to c over a. So you can find the sum and product without solving.",
+      "simpler": "When the x squared number is 1, the zeroes add up to the x number with its sign changed, and multiply to the last number.",
+      "examples": [
+        "For x squared minus 7 x plus 10, the zeroes add up to 7 and multiply to 10. They are 2 and 5.",
+        "Take 2 x squared minus 8 x plus 6. The sum is 8 over 2, which is 4. The product is 6 over 2, which is 3."
+      ],
+      "workedExample": {
+        "problem": "Find a quadratic whose zeroes are 1 and 4.",
+        "steps": [
+          "Sum: 1 plus 4 is 5. Product: 1 times 4 is 4.",
+          "With a equal to 1, b is minus the sum, so b is minus 5. c is the product, 4.",
+          "So the quadratic is x squared minus 5 x plus 4. Check: 1 minus 5 plus 4 is 0."
+        ],
+        "answer": "x squared minus 5 x plus 4."
+      }
+    }
+  ],
+  "misconceptions": [
+    {
+      "id": "m-degree-coefficient",
+      "conceptId": "terms-degree",
+      "description": "Gives the biggest number in front of a term as the degree.",
+      "remediation": "The degree is the highest power of x, not the biggest number. In 4 x cubed plus 9 x, the degree is 3."
+    },
+    {
+      "id": "m-minus-not-term",
+      "conceptId": "terms-degree",
+      "description": "Does not count a term that is taken away.",
+      "remediation": "A term joined with minus is still a term. In 3 x squared plus 2 x minus 5, minus 5 is the third term."
+    },
+    {
+      "id": "m-square-as-double",
+      "conceptId": "value",
+      "description": "Works out x squared as 2 times x.",
+      "remediation": "x squared means x times x, not 2 times x. When x is 3, x squared is 9, not 6."
+    },
+    {
+      "id": "m-minus-square",
+      "conceptId": "value",
+      "description": "Thinks a minus number squared stays minus.",
+      "remediation": "A minus times a minus is a plus. Minus 3 squared, meaning minus 3 times minus 3, is plus 9."
+    },
+    {
+      "id": "m-zero-sign",
+      "conceptId": "zeroes",
+      "description": "Gives the zero of x plus b as b instead of minus b.",
+      "remediation": "Set the polynomial equal to 0 and solve. For x minus 4, x must be plus 4. For 2 x plus 6, x must be minus 3."
+    },
+    {
+      "id": "m-always-two",
+      "conceptId": "zeroes-graph",
+      "description": "Thinks every quadratic has exactly two zeroes.",
+      "remediation": "A quadratic has at most two zeroes. Its curve can cross the x axis twice, touch it once, or miss it."
+    },
+    {
+      "id": "m-sum-product-sign",
+      "conceptId": "sum-product",
+      "description": "Forgets to change the sign of b for the sum of zeroes.",
+      "remediation": "The sum of zeroes is minus b over a. For x squared minus 7 x plus 10, b is minus 7, so the sum is plus 7."
+    }
+  ],
+  "faq": [
+    {
+      "id": "why-whole",
+      "conceptId": "terms-degree",
+      "question": "Why must the powers be whole numbers?",
+      "keywords": ["whole", "power", "root", "fraction", "not a polynomial"],
+      "answer": "That is the definition. Something like the square root of x, or 1 over x, is not a polynomial, because the power of x is not a whole number."
+    },
+    {
+      "id": "zero-vs-value",
+      "conceptId": "zeroes",
+      "question": "What is the difference between the value and a zero?",
+      "keywords": ["difference", "value", "zero"],
+      "answer": "The value is what you get when you put a number in. A zero is a special number whose value is 0."
+    },
+    {
+      "id": "no-zero",
+      "conceptId": "zeroes-graph",
+      "question": "Can a polynomial have no zeroes?",
+      "keywords": ["no zero", "none", "never", "never touches"],
+      "answer": "Yes. x squared plus 1 is always at least 1, so it never reaches 0. Its curve stays above the x axis."
+    },
+    {
+      "id": "hear-curve",
+      "conceptId": "zeroes-graph",
+      "question": "How can I hear a curve?",
+      "keywords": ["hear", "sound", "curve", "graph", "listen"],
+      "answer": "Say hear the graph. A U shaped curve sounds like a pitch that falls, reaches a lowest note, and rises again. Each zero rings a chime."
+    }
+  ],
+  "checks": [
+    {
+      "id": "pl-c-degree",
+      "conceptId": "terms-degree",
+      "prompt": "What is the degree of 4 x cubed plus 2 x minus 7?",
+      "expected": "3",
+      "type": "numeric",
+      "hints": ["Find the highest power of x."],
+      "explanation": "The highest power is x cubed, so the degree is 3.",
+      "misconceptionAnswers": [{ "answer": "4", "misconceptionId": "m-degree-coefficient" }]
+    },
+    {
+      "id": "pl-c-terms",
+      "conceptId": "terms-degree",
+      "prompt": "How many terms does 3 x squared plus 2 x minus 5 have?",
+      "expected": "3",
+      "type": "numeric",
+      "hints": ["Count the parts joined by plus or minus."],
+      "explanation": "3 x squared, 2 x and minus 5: three terms.",
+      "misconceptionAnswers": [{ "answer": "2", "misconceptionId": "m-minus-not-term" }]
+    },
+    {
+      "id": "pl-c-value",
+      "conceptId": "value",
+      "prompt": "If p of x is x squared plus 2 x, what is p of 3?",
+      "expected": "15",
+      "type": "numeric",
+      "hints": ["x squared is 3 times 3. Then add 2 times 3."],
+      "explanation": "9 plus 6 is 15.",
+      "misconceptionAnswers": [{ "answer": "12", "misconceptionId": "m-square-as-double" }]
+    },
+    {
+      "id": "pl-c-value-minus",
+      "conceptId": "value",
+      "prompt": "If p of x is x squared minus 1, what is p of minus 3?",
+      "expected": "8",
+      "type": "numeric",
+      "hints": ["Minus 3 times minus 3 is plus 9."],
+      "explanation": "9 minus 1 is 8.",
+      "misconceptionAnswers": [{ "answer": "-10", "misconceptionId": "m-minus-square" }]
+    },
+    {
+      "id": "pl-c-zero",
+      "conceptId": "zeroes",
+      "prompt": "What is the zero of x minus 4?",
+      "expected": "4",
+      "type": "numeric",
+      "hints": ["Which x makes x minus 4 equal to 0?"],
+      "explanation": "4 minus 4 is 0, so the zero is 4.",
+      "misconceptionAnswers": [{ "answer": "-4", "misconceptionId": "m-zero-sign" }]
+    },
+    {
+      "id": "pl-c-zero-2",
+      "conceptId": "zeroes",
+      "prompt": "What is the zero of 2 x plus 6?",
+      "expected": "-3",
+      "type": "numeric",
+      "hints": ["Solve 2 x plus 6 equals 0."],
+      "explanation": "2 x equals minus 6, so x is minus 3.",
+      "misconceptionAnswers": [{ "answer": "3", "misconceptionId": "m-zero-sign" }]
+    },
+    {
+      "id": "pl-c-crossings",
+      "conceptId": "zeroes-graph",
+      "prompt": "The graph of a polynomial meets the x axis at 2 points. How many zeroes does it have?",
+      "expected": "2",
+      "type": "numeric",
+      "hints": ["Each meeting point with the x axis is one zero."],
+      "explanation": "Each point where the graph meets the x axis is a zero, so it has 2."
+    },
+    {
+      "id": "pl-c-sum",
+      "conceptId": "sum-product",
+      "prompt": "Without solving, what is the sum of the zeroes of x squared minus 7 x plus 10?",
+      "expected": "7",
+      "type": "numeric",
+      "hints": ["The sum is minus b over a. Here b is minus 7 and a is 1."],
+      "explanation": "Minus of minus 7 is 7. The zeroes are 2 and 5, and they add to 7.",
+      "misconceptionAnswers": [{ "answer": "-7", "misconceptionId": "m-sum-product-sign" }]
+    }
+  ],
+  "practice": [
+    {
+      "id": "pl-p-degree",
+      "conceptId": "terms-degree",
+      "prompt": "What is the degree of 5 minus 2 x plus x squared?",
+      "expected": "2",
+      "type": "numeric",
+      "hints": ["The order does not matter. Find the highest power."],
+      "explanation": "The highest power is x squared, so the degree is 2.",
+      "misconceptionAnswers": [{ "answer": "5", "misconceptionId": "m-degree-coefficient" }]
+    },
+    {
+      "id": "pl-p-value",
+      "conceptId": "value",
+      "prompt": "If p of x is 2 x squared minus x, what is p of 2?",
+      "expected": "6",
+      "type": "numeric",
+      "hints": ["x squared is 4, so 2 x squared is 8. Then take away 2."],
+      "explanation": "8 minus 2 is 6."
+    },
+    {
+      "id": "pl-p-zero",
+      "conceptId": "zeroes",
+      "prompt": "What is the zero of 3 x minus 12?",
+      "expected": "4",
+      "type": "numeric",
+      "hints": ["Solve 3 x minus 12 equals 0."],
+      "explanation": "3 x equals 12, so x is 4.",
+      "misconceptionAnswers": [{ "answer": "-4", "misconceptionId": "m-zero-sign" }]
+    },
+    {
+      "id": "pl-p-product",
+      "conceptId": "sum-product",
+      "prompt": "Without solving, what is the product of the zeroes of x squared minus 7 x plus 10?",
+      "expected": "10",
+      "type": "numeric",
+      "hints": ["The product is c over a."],
+      "explanation": "c is 10 and a is 1, so the product is 10. Check: 2 times 5 is 10.",
+      "misconceptionAnswers": [{ "answer": "-10", "misconceptionId": "m-sum-product-sign" }]
+    }
+  ],
+  "quiz": [
+    {
+      "id": "pl-q-degree",
+      "conceptId": "terms-degree",
+      "prompt": "What is the degree of 7 x plus 3?",
+      "expected": "1",
+      "type": "numeric",
+      "hints": ["x on its own means x to the power 1."],
+      "explanation": "The highest power is 1, so it is linear.",
+      "misconceptionAnswers": [{ "answer": "7", "misconceptionId": "m-degree-coefficient" }]
+    },
+    {
+      "id": "pl-q-value",
+      "conceptId": "value",
+      "prompt": "If p of x is x squared minus 4 x plus 3, what is p of 1?",
+      "expected": "0",
+      "type": "numeric",
+      "hints": ["1 minus 4 plus 3."],
+      "explanation": "1 minus 4 plus 3 is 0. So 1 is a zero of this polynomial."
+    },
+    {
+      "id": "pl-q-zero",
+      "conceptId": "zeroes",
+      "prompt": "What is the zero of 5 x plus 10?",
+      "expected": "-2",
+      "type": "numeric",
+      "hints": ["Solve 5 x plus 10 equals 0."],
+      "explanation": "5 x equals minus 10, so x is minus 2.",
+      "misconceptionAnswers": [{ "answer": "2", "misconceptionId": "m-zero-sign" }]
+    },
+    {
+      "id": "pl-q-most",
+      "conceptId": "zeroes-graph",
+      "prompt": "At most, how many zeroes can a quadratic polynomial have?",
+      "expected": "2",
+      "type": "numeric",
+      "hints": ["How many times can a U shaped curve cross a straight line?"],
+      "explanation": "At most 2. Its curve can cross the x axis twice, touch it once, or miss it."
+    },
+    {
+      "id": "pl-q-sum",
+      "conceptId": "sum-product",
+      "prompt": "What is the sum of the zeroes of x squared minus 9 x plus 20?",
+      "expected": "9",
+      "type": "numeric",
+      "hints": ["Minus b over a, with b equal to minus 9."],
+      "explanation": "The sum is 9. The zeroes are 4 and 5.",
+      "misconceptionAnswers": [{ "answer": "-9", "misconceptionId": "m-sum-product-sign" }]
+    },
+    {
+      "id": "pl-q-check",
+      "conceptId": "zeroes",
+      "prompt": "Is 2 a zero of x squared minus 3 x plus 2? Say yes or no.",
+      "expected": "yes",
+      "type": "short-answer",
+      "hints": ["Put 2 in: 4 minus 6 plus 2."],
+      "explanation": "Yes. 4 minus 6 plus 2 is 0."
+    }
+  ]
+}

@@ -54,6 +54,15 @@ export const WorkedExampleSchema = z.object({
   answer: text,
 });
 
+/**
+ * A graph the student can hear in this section ("hear the graph"): one or two
+ * lines or curves written in symbols, like "y = 2x + 1". Played by the Audio
+ * Graphs engine; every plot is checked to parse by the content tests.
+ */
+export const SectionGraphSchema = z.object({
+  plots: z.array(text).min(1).max(2),
+});
+
 export const SectionSchema = z.object({
   id,
   conceptId: id,
@@ -63,6 +72,9 @@ export const SectionSchema = z.object({
   simpler: text.optional(),
   examples: z.array(text).default([]),
   workedExample: WorkedExampleSchema.optional(),
+  graph: SectionGraphSchema.optional(),
+  /** A linear equation to work out step by step in "Solve with me", like "2x + 3 = 11". */
+  solve: text.optional(),
 });
 
 export const FaqSchema = z.object({

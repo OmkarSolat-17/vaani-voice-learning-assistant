@@ -6,19 +6,24 @@ import type { Lesson } from "@/lib/lessons/types";
 describe("lesson registry", () => {
   const lessons = listLessons();
 
-  it("ships seven mathematics, four science and four AI lessons", () => {
+  it("ships twelve mathematics, four science and four AI lessons", () => {
     const of = (s: string) => lessons.filter((l) => l.subject === s).map((l) => l.id);
-    expect(lessons).toHaveLength(15);
+    expect(lessons).toHaveLength(20);
     expect(of("Science")).toEqual(["sci-forces", "sci-pressure", "sci-matter", "sci-electricity"]);
     expect(of("Artificial Intelligence")).toEqual(["ai-what-is-ai", "ai-project-cycle", "ai-evaluation", "ai-nlp"]);
     expect(of("Mathematics").sort()).toEqual([
+      "math-coordinate-geometry",
       "math-fractions-decimals",
       "math-linear-equations",
+      "math-linear-two-variables",
       "math-mensuration",
       "math-percentages",
+      "math-polynomials",
       "math-profit-loss-discount",
+      "math-quadratic-equations",
       "math-ratio-proportion",
       "math-rational-numbers",
+      "math-trigonometry",
     ]);
   });
 
@@ -113,11 +118,11 @@ describe("subjects", () => {
     const all = listLessons();
     expect(lessonPosition("sci-forces", all)).toBe("Science lesson 1 of 4");
     expect(lessonPosition("ai-evaluation", all)).toBe("Artificial Intelligence lesson 3 of 4");
-    expect(lessonPosition("math-percentages", all)).toBe("Mathematics lesson 2 of 7");
+    expect(lessonPosition("math-percentages", all)).toBe("Mathematics lesson 2 of 12");
     expect(lessonPosition("nope", all)).toBeNull();
     expect(lessonPosition("b", [{ id: "a" }, { id: "b" }])).toBe("lesson 2 of 2");
     expect(groupBySubject(all).map(([s, ls]) => [s, ls.length])).toEqual([
-      ["Mathematics", 7],
+      ["Mathematics", 12],
       ["Science", 4],
       ["Artificial Intelligence", 4],
     ]);
@@ -131,4 +136,37 @@ describe("subjects", () => {
       expect(l.review, l.id).toBeUndefined();
     }
   });
+});
+
+import { START_GRAPH, applyGraph, parseGraph } from "@/lib/lab/graph";
+import { startSolve, workSteps } from "@/lib/lab/stepSolve";
+
+describe("lesson graphs and step-by-step solving", () => {
+  const sections = listLessons().flatMap((l) => l.sections.map((s) => ({ lesson: l.id, s })));
+
+  it("at least four sections across the maths lessons can be heard as a graph", () => {
+    expect(sections.filter(({ s }) => s.graph).length).toBeGreaterThanOrEqual(4);
+  });
+
+  for (const { lesson, s } of sections.filter(({ s }) => s.graph)) {
+    it(`${lesson}/${s.id}: every plot parses and plays`, () => {
+      let state = START_GRAPH;
+      s.graph!.plots.forEach((p, i) => {
+        const a = parseGraph(i === 0 ? p : `add ${p}`, state);
+        expect(a?.kind, p).toBe("plot");
+        state = applyGraph(state, a!).state;
+      });
+      expect(state.plots).toHaveLength(s.graph!.plots.length);
+      const played = applyGraph(state, { kind: "play" });
+      expect(played.sounds.length).toBeGreaterThan(0);
+    });
+  }
+
+  for (const { lesson, s } of sections.filter(({ s }) => s.solve)) {
+    it(`${lesson}/${s.id}: "${s.solve}" can be solved step by step`, () => {
+      const st = startSolve(s.solve!);
+      expect(st && !("error" in st), String(s.solve)).toBe(true);
+      expect(workSteps((st as { lines: { eq: Parameters<typeof workSteps>[0] }[] }).lines[0].eq).length).toBeGreaterThan(0);
+    });
+  }
 });

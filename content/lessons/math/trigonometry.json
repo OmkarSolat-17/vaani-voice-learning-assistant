@@ -1,0 +1,429 @@
+{
+  "schemaVersion": 2,
+  "id": "math-trigonometry",
+  "subject": "Mathematics",
+  "topic": "Introduction to Trigonometry",
+  "classLevel": "10",
+  "language": "en-IN",
+  "verified": false,
+  "status": "draft",
+  "note": "Authored for VaaNi. Every answer is checked by the automated lesson check; needs review by a mathematics teacher before classroom use.",
+  "estimatedMinutes": 25,
+  "curriculum": {
+    "board": "NCERT (CBSE)",
+    "source": "NCERT Mathematics Class 10, 'Introduction to Trigonometry' and 'Some Applications of Trigonometry' (rationalised textbook)",
+    "topics": [
+      "Sides of a right-angled triangle",
+      "Trigonometric ratios: sine, cosine and tangent",
+      "Ratios of special angles: 0, 30, 45, 60 and 90 degrees",
+      "The identity sine squared plus cosine squared equals 1",
+      "Heights and distances"
+    ],
+    "mappingVerified": false
+  },
+  "objectives": [
+    "Name the hypotenuse, opposite and adjacent sides for an angle.",
+    "Find sine, cosine and tangent from the sides of a right-angled triangle.",
+    "Recall the ratios of the special angles.",
+    "Use sine squared plus cosine squared equals 1, and find heights with tangent."
+  ],
+  "prerequisites": ["math-coordinate-geometry"],
+  "concepts": [
+    {
+      "id": "right-triangle",
+      "title": "Sides of a right-angled triangle",
+      "description": "The hypotenuse is opposite the right angle and longest; for an angle A, the opposite side faces it and the adjacent side is next to it."
+    },
+    {
+      "id": "ratios",
+      "title": "Sine, cosine and tangent",
+      "description": "Sine is opposite over hypotenuse, cosine is adjacent over hypotenuse, tangent is opposite over adjacent.",
+      "buildsOn": ["math-coordinate-geometry/distance"]
+    },
+    {
+      "id": "special-angles",
+      "title": "Special angles",
+      "description": "Sine of 0, 30, 45, 60 and 90 degrees is 0, 1 half, 1 over root 2, root 3 over 2 and 1; cosine runs the other way; tangent of 45 degrees is 1."
+    },
+    {
+      "id": "identity",
+      "title": "Sine squared plus cosine squared",
+      "description": "For every angle, sine squared plus cosine squared equals 1; it comes from Pythagoras."
+    },
+    {
+      "id": "heights",
+      "title": "Heights and distances",
+      "description": "Tangent of the angle of elevation equals height over distance; sine links a slanting length to a height."
+    }
+  ],
+  "sections": [
+    {
+      "id": "the-sides",
+      "conceptId": "right-triangle",
+      "title": "Naming the sides",
+      "narration": "Picture a ladder leaning against a wall. The wall and the ground meet at a right angle. The ladder is the longest side, called the hypotenuse. It is always opposite the right angle. Now choose the angle at the foot of the ladder, and call it A. The wall is opposite A, so we call it the opposite side, or the perpendicular. The ground is next to A, so it is the adjacent side, or the base.",
+      "simpler": "Hypotenuse: the longest side, across from the right angle. Opposite: across from angle A. Adjacent: next to angle A.",
+      "examples": [
+        "In a triangle with sides 3, 4 and 5, the hypotenuse is 5.",
+        "If you switch to the other angle, the opposite and adjacent sides swap. The hypotenuse stays the same."
+      ]
+    },
+    {
+      "id": "three-ratios",
+      "conceptId": "ratios",
+      "title": "Sine, cosine and tangent",
+      "narration": "Trigonometry compares the sides of a right-angled triangle. Sine of A is the opposite side over the hypotenuse. Cosine of A is the adjacent side over the hypotenuse. Tangent of A is the opposite side over the adjacent side. They are written sin, cos and tan. Many students remember them with a sentence. Some People Have, Curly Brown Hair, Through Proper Brushing. That means sine is P over H, cosine is B over H, and tangent is P over B.",
+      "simpler": "Sine: opposite over longest. Cosine: next to over longest. Tangent: opposite over next to.",
+      "examples": [
+        "If the opposite side is 1 and the hypotenuse is 2, sine A is 1 half.",
+        "If the opposite and adjacent sides are both 7, tangent A is 1."
+      ]
+    },
+    {
+      "id": "three-four-five",
+      "conceptId": "ratios",
+      "title": "Working with a 3, 4, 5 triangle",
+      "narration": "Take a right triangle with sides 3 and 4, and hypotenuse 5. Stand at the angle that faces the side 3. Sine is 3 over 5, which is 0.6. Cosine is 4 over 5, which is 0.8. Tangent is 3 over 4, which is 0.75. Now double every side to 6, 8 and 10. The ratios do not change. They depend only on the angle, not on the size of the triangle.",
+      "simpler": "Find the right two sides, then divide. Bigger triangles with the same angle give the same answer.",
+      "examples": [
+        "In a 5, 12, 13 triangle, for the angle facing 5, sine is 5 over 13 and tangent is 5 over 12.",
+        "In a 6, 8, 10 triangle, for the angle facing 8, cosine is 6 over 10, which is 0.6."
+      ],
+      "workedExample": {
+        "problem": "A right triangle has opposite side 8 and adjacent side 6 for angle A. Find the hypotenuse, then sine A.",
+        "steps": [
+          "By Pythagoras, 8 squared plus 6 squared is 64 plus 36, which is 100.",
+          "The square root of 100 is 10, so the hypotenuse is 10.",
+          "Sine A is opposite over hypotenuse: 8 over 10, which is 0.8."
+        ],
+        "answer": "Hypotenuse 10, sine A equals 0.8."
+      }
+    },
+    {
+      "id": "special-angles",
+      "conceptId": "special-angles",
+      "title": "Values worth remembering",
+      "narration": "Some angles come up so often that their values are worth learning by heart. For sine of 0, 30, 45, 60 and 90 degrees, there is a pattern. Say the square root of 0, 1, 2, 3 and 4, each divided by 2. That gives 0, 1 half, 1 over root 2, root 3 over 2, and 1. Cosine runs the same list backwards, from 1 down to 0. Tangent of 45 degrees is exactly 1.",
+      "simpler": "Sine of 30 degrees is a half. Sine of 90 degrees is 1. Cosine of 60 degrees is a half. Tangent of 45 degrees is 1.",
+      "examples": [
+        "Cosine of 60 degrees equals sine of 30 degrees. Both are 1 half.",
+        "Sine of 0 degrees is 0, and cosine of 0 degrees is 1."
+      ]
+    },
+    {
+      "id": "the-identity",
+      "conceptId": "identity",
+      "title": "Sine squared plus cosine squared equals 1",
+      "narration": "For any angle A, sine squared A plus cosine squared A equals 1. Check it with the 3, 4, 5 triangle. Sine is 0.6, and 0.6 squared is 0.36. Cosine is 0.8, and 0.8 squared is 0.64. Together they make 1. This comes from Pythagoras: opposite squared plus adjacent squared equals hypotenuse squared. So if you know sine, you can find cosine.",
+      "simpler": "Square the sine, square the cosine, add them, and you always get 1.",
+      "examples": [
+        "If sine A is 0.8, then cosine squared A is 1 minus 0.64, which is 0.36. So cosine A is 0.6.",
+        "For 30 degrees, 1 quarter plus 3 quarters makes 1."
+      ],
+      "workedExample": {
+        "problem": "Sine A is 0.6. Find cosine A.",
+        "steps": [
+          "Sine squared A is 0.6 times 0.6, which is 0.36.",
+          "Cosine squared A is 1 minus 0.36, which is 0.64.",
+          "Cosine A is the square root of 0.64, which is 0.8."
+        ],
+        "answer": "Cosine A is 0.8."
+      }
+    },
+    {
+      "id": "heights",
+      "conceptId": "heights",
+      "title": "Heights and distances",
+      "narration": "Trigonometry measures things you cannot reach. You stand 20 metres from a tower and turn your face up towards its top. The angle between the ground and your line of sight is called the angle of elevation. Tangent of that angle is the height over your distance. If the angle is 45 degrees, tangent is 1, so the height equals the distance. The tower is 20 metres tall.",
+      "simpler": "Height equals distance times tangent of the angle. At 45 degrees, height equals distance.",
+      "examples": [
+        "A 10 metre ladder makes 30 degrees with the ground. It reaches 10 times sine of 30 degrees, which is 5 metres up the wall.",
+        "A kite string 50 metres long makes 30 degrees with the ground. The kite is 25 metres high."
+      ],
+      "workedExample": {
+        "problem": "From 15 metres away, the angle of elevation of the top of a pole is 45 degrees. How tall is the pole?",
+        "steps": [
+          "Tangent of 45 degrees equals height over 15.",
+          "Tangent of 45 degrees is 1, so height over 15 equals 1.",
+          "So the height is 15 metres."
+        ],
+        "answer": "15 metres."
+      }
+    }
+  ],
+  "misconceptions": [
+    {
+      "id": "m-hyp-confusion",
+      "conceptId": "right-triangle",
+      "description": "Picks a side other than the one opposite the right angle as the hypotenuse.",
+      "remediation": "The hypotenuse is always across from the right angle, and it is always the longest side. In 5, 12, 13, it is 13."
+    },
+    {
+      "id": "m-ratio-mixup",
+      "conceptId": "ratios",
+      "description": "Uses the wrong pair of sides, for example adjacent over hypotenuse for sine.",
+      "remediation": "Sine is opposite over hypotenuse: P over H. Cosine uses the adjacent side. Tangent uses opposite and adjacent, with no hypotenuse."
+    },
+    {
+      "id": "m-ratio-upside-down",
+      "conceptId": "ratios",
+      "description": "Divides the wrong way round: hypotenuse over opposite.",
+      "remediation": "The hypotenuse goes on the bottom for sine and cosine. Sine and cosine are never more than 1, because the hypotenuse is the longest side."
+    },
+    {
+      "id": "m-sin-cos-swap",
+      "conceptId": "special-angles",
+      "description": "Swaps the values of sine and cosine for the special angles.",
+      "remediation": "Sine starts at 0 for 0 degrees and grows to 1 at 90 degrees. Cosine starts at 1 and falls to 0."
+    },
+    {
+      "id": "m-identity-no-square",
+      "conceptId": "identity",
+      "description": "Thinks sine plus cosine equals 1, without squaring.",
+      "remediation": "It is the squares that add to 1. If sine is 0.6, cosine is not 0.4. Cosine squared is 1 minus 0.36, so cosine is 0.8."
+    },
+    {
+      "id": "m-sine-divide",
+      "conceptId": "heights",
+      "description": "Divides by the sine instead of multiplying to find a height.",
+      "remediation": "Height over ladder equals sine, so height equals ladder times sine. 10 times 1 half is 5, not 20."
+    }
+  ],
+  "faq": [
+    {
+      "id": "why-learn",
+      "conceptId": "heights",
+      "question": "Where is trigonometry used?",
+      "keywords": ["use", "real", "life", "why learn", "where"],
+      "answer": "In building, navigation, surveying and even mobile networks. Engineers use it to find heights of towers and widths of rivers without climbing or crossing them."
+    },
+    {
+      "id": "never-more-than-1",
+      "conceptId": "ratios",
+      "question": "Can sine be more than 1?",
+      "keywords": ["more than 1", "bigger", "greater", "sine more"],
+      "answer": "No. The hypotenuse is the longest side, so opposite over hypotenuse is never more than 1. Tangent can be more than 1."
+    },
+    {
+      "id": "what-root-2",
+      "conceptId": "special-angles",
+      "question": "What does 1 over root 2 mean?",
+      "keywords": ["root", "root 2", "square root"],
+      "answer": "Root 2 is the square root of 2, about 1.41. So 1 over root 2 is about 0.71. That is sine and cosine of 45 degrees."
+    },
+    {
+      "id": "which-angle",
+      "conceptId": "right-triangle",
+      "question": "How do I know which side is opposite?",
+      "keywords": ["which", "opposite", "adjacent", "side"],
+      "answer": "Stand at the angle you are using. The side across from you, not touching you, is opposite. The other side touching you, that is not the hypotenuse, is adjacent."
+    }
+  ],
+  "checks": [
+    {
+      "id": "tr-c-name",
+      "conceptId": "right-triangle",
+      "prompt": "In a right-angled triangle, what is the longest side called?",
+      "expected": "hypotenuse",
+      "accept": ["the hypotenuse"],
+      "type": "short-answer",
+      "hints": ["It is across from the right angle. Its name starts with h."],
+      "explanation": "The hypotenuse is opposite the right angle and is always the longest side.",
+      "misconceptionAnswers": [{ "answer": "base", "misconceptionId": "m-hyp-confusion" }]
+    },
+    {
+      "id": "tr-c-which",
+      "conceptId": "right-triangle",
+      "prompt": "A right-angled triangle has sides 5, 12 and 13. Which number is the hypotenuse?",
+      "expected": "13",
+      "type": "numeric",
+      "hints": ["The hypotenuse is the longest side."],
+      "explanation": "13 is the longest, so it is the hypotenuse.",
+      "misconceptionAnswers": [{ "answer": "12", "misconceptionId": "m-hyp-confusion" }]
+    },
+    {
+      "id": "tr-c-sin",
+      "conceptId": "ratios",
+      "prompt": "The side opposite angle A is 3 and the hypotenuse is 5. What is sine A, as a decimal?",
+      "expected": "0.6",
+      "accept": ["3/5"],
+      "type": "numeric",
+      "tolerance": 0.01,
+      "hints": ["Sine is opposite over hypotenuse: 3 over 5."],
+      "explanation": "3 over 5 is 0.6.",
+      "misconceptionAnswers": [{ "answer": "1.67", "misconceptionId": "m-ratio-upside-down" }]
+    },
+    {
+      "id": "tr-c-cos",
+      "conceptId": "ratios",
+      "prompt": "The side next to angle A is 4 and the hypotenuse is 5. What is cosine A, as a decimal?",
+      "expected": "0.8",
+      "accept": ["4/5"],
+      "type": "numeric",
+      "tolerance": 0.01,
+      "hints": ["Cosine is adjacent over hypotenuse."],
+      "explanation": "4 over 5 is 0.8.",
+      "misconceptionAnswers": [{ "answer": "1.25", "misconceptionId": "m-ratio-upside-down" }]
+    },
+    {
+      "id": "tr-c-tan",
+      "conceptId": "ratios",
+      "prompt": "The opposite side is 3 and the adjacent side is 4. What is tangent A, as a decimal?",
+      "expected": "0.75",
+      "accept": ["3/4"],
+      "type": "numeric",
+      "tolerance": 0.01,
+      "hints": ["Tangent is opposite over adjacent: 3 over 4."],
+      "explanation": "3 over 4 is 0.75.",
+      "misconceptionAnswers": [
+        { "answer": "1.33", "misconceptionId": "m-ratio-upside-down" },
+        { "answer": "0.6", "misconceptionId": "m-ratio-mixup" }
+      ]
+    },
+    {
+      "id": "tr-c-sin30",
+      "conceptId": "special-angles",
+      "prompt": "What is sine of 30 degrees? Say it as a decimal or a fraction.",
+      "expected": "0.5",
+      "accept": ["1/2", "half", "a half", "one half"],
+      "type": "numeric",
+      "hints": ["Square root of 1, divided by 2."],
+      "explanation": "Sine of 30 degrees is 1 half, which is 0.5."
+    },
+    {
+      "id": "tr-c-tan45",
+      "conceptId": "special-angles",
+      "prompt": "What is tangent of 45 degrees?",
+      "expected": "1",
+      "type": "numeric",
+      "hints": ["At 45 degrees the opposite and adjacent sides are equal."],
+      "explanation": "Equal sides divided give 1."
+    },
+    {
+      "id": "tr-c-identity",
+      "conceptId": "identity",
+      "prompt": "Sine A is 0.6. What is cosine A?",
+      "expected": "0.8",
+      "type": "numeric",
+      "tolerance": 0.01,
+      "hints": ["Cosine squared is 1 minus 0.36."],
+      "explanation": "1 minus 0.36 is 0.64, and its square root is 0.8.",
+      "misconceptionAnswers": [{ "answer": "0.4", "misconceptionId": "m-identity-no-square" }]
+    },
+    {
+      "id": "tr-c-tree",
+      "conceptId": "heights",
+      "prompt": "You stand 20 metres from a tree. The angle of elevation of its top is 45 degrees. How tall is the tree, in metres?",
+      "expected": "20",
+      "type": "numeric",
+      "hints": ["Tangent of 45 degrees is 1, so height equals distance."],
+      "explanation": "Height over 20 equals 1, so the tree is 20 metres tall."
+    }
+  ],
+  "practice": [
+    {
+      "id": "tr-p-which",
+      "conceptId": "right-triangle",
+      "prompt": "A right-angled triangle has sides 6, 8 and 10. Which number is the hypotenuse?",
+      "expected": "10",
+      "type": "numeric",
+      "hints": ["The longest side."],
+      "explanation": "10 is the longest side.",
+      "misconceptionAnswers": [{ "answer": "8", "misconceptionId": "m-hyp-confusion" }]
+    },
+    {
+      "id": "tr-p-sin",
+      "conceptId": "ratios",
+      "prompt": "The opposite side is 5 and the hypotenuse is 13. What is sine A, to 2 decimal places?",
+      "expected": "0.38",
+      "type": "numeric",
+      "tolerance": 0.01,
+      "hints": ["5 divided by 13."],
+      "explanation": "5 over 13 is about 0.38.",
+      "misconceptionAnswers": [{ "answer": "2.6", "misconceptionId": "m-ratio-upside-down" }]
+    },
+    {
+      "id": "tr-p-cos60",
+      "conceptId": "special-angles",
+      "prompt": "What is cosine of 60 degrees? Say it as a decimal or a fraction.",
+      "expected": "0.5",
+      "accept": ["1/2", "half", "a half", "one half"],
+      "type": "numeric",
+      "hints": ["Cosine of 60 degrees equals sine of 30 degrees."],
+      "explanation": "Cosine of 60 degrees is 1 half."
+    },
+    {
+      "id": "tr-p-ladder",
+      "conceptId": "heights",
+      "prompt": "A 10 metre ladder makes an angle of 30 degrees with the ground. Sine of 30 degrees is 1 half. How high up the wall does it reach, in metres?",
+      "expected": "5",
+      "type": "numeric",
+      "hints": ["Height equals ladder times sine."],
+      "explanation": "10 times 1 half is 5 metres.",
+      "misconceptionAnswers": [{ "answer": "20", "misconceptionId": "m-sine-divide" }]
+    }
+  ],
+  "quiz": [
+    {
+      "id": "tr-q-tan",
+      "conceptId": "ratios",
+      "prompt": "The opposite side is 8 and the adjacent side is 6. What is tangent A, to 2 decimal places?",
+      "expected": "1.33",
+      "type": "numeric",
+      "tolerance": 0.01,
+      "hints": ["8 divided by 6."],
+      "explanation": "8 over 6 is about 1.33. Tangent can be more than 1.",
+      "misconceptionAnswers": [{ "answer": "0.75", "misconceptionId": "m-ratio-upside-down" }]
+    },
+    {
+      "id": "tr-q-sin90",
+      "conceptId": "special-angles",
+      "prompt": "What is sine of 90 degrees?",
+      "expected": "1",
+      "type": "numeric",
+      "hints": ["Square root of 4, divided by 2."],
+      "explanation": "Sine of 90 degrees is 1.",
+      "misconceptionAnswers": [{ "answer": "0", "misconceptionId": "m-sin-cos-swap" }]
+    },
+    {
+      "id": "tr-q-cos",
+      "conceptId": "identity",
+      "prompt": "Sine A is 0.8. What is cosine A?",
+      "expected": "0.6",
+      "type": "numeric",
+      "tolerance": 0.01,
+      "hints": ["1 minus 0.64."],
+      "explanation": "1 minus 0.64 is 0.36, and its square root is 0.6.",
+      "misconceptionAnswers": [{ "answer": "0.2", "misconceptionId": "m-identity-no-square" }]
+    },
+    {
+      "id": "tr-q-name",
+      "conceptId": "right-triangle",
+      "prompt": "Which side of a right-angled triangle is opposite the right angle?",
+      "expected": "hypotenuse",
+      "accept": ["the hypotenuse"],
+      "type": "short-answer",
+      "hints": ["It is the longest side."],
+      "explanation": "The hypotenuse."
+    },
+    {
+      "id": "tr-q-pole",
+      "conceptId": "heights",
+      "prompt": "From 15 metres away, the angle of elevation of the top of a pole is 45 degrees. How tall is the pole, in metres?",
+      "expected": "15",
+      "type": "numeric",
+      "hints": ["At 45 degrees, height equals distance."],
+      "explanation": "Tangent of 45 degrees is 1, so the pole is 15 metres tall."
+    },
+    {
+      "id": "tr-q-cos0",
+      "conceptId": "special-angles",
+      "prompt": "What is cosine of 0 degrees?",
+      "expected": "1",
+      "type": "numeric",
+      "hints": ["Cosine starts at 1."],
+      "explanation": "Cosine of 0 degrees is 1.",
+      "misconceptionAnswers": [{ "answer": "0", "misconceptionId": "m-sin-cos-swap" }]
+    }
+  ]
+}

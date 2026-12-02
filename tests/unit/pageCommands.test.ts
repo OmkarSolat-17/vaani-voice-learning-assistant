@@ -44,7 +44,7 @@ describe("parsePageCommand", () => {
   });
 
   it("says when a requested topic doesn't exist", () => {
-    expect(parsePageCommand("open trigonometry", catalog)).toEqual({ kind: "openUnknown", text: "trigonometry" });
+    expect(parsePageCommand("open calculus", catalog)).toEqual({ kind: "openUnknown", text: "calculus" });
     expect(parsePageCommand("banana", catalog).kind).toBe("unknown");
   });
 });
@@ -87,8 +87,9 @@ describe("progressSummary", () => {
 describe("speech helpers", () => {
   it("lists lessons with numbers", () => {
     expect(lessonsList(catalog)).toMatch(new RegExp(`^There are ${catalog.length} lessons in 3 subjects\\. Mathematics: 1, `));
-    expect(lessonsList(catalog)).toMatch(/Science: 8, Exploring Forces\./);
-    expect(lessonsList(catalog)).toMatch(/Artificial Intelligence: 12, What is Artificial Intelligence\?/);
+    const n = (id: string) => catalog.findIndex((l) => l.id === id) + 1;
+    expect(lessonsList(catalog)).toMatch(new RegExp(`Science: ${n("sci-forces")}, Exploring Forces\\.`));
+    expect(lessonsList(catalog)).toMatch(new RegExp(`Artificial Intelligence: ${n("ai-what-is-ai")}, What is Artificial Intelligence\\?`));
     expect(lessonsList(catalog.slice(0, 7))).toMatch(/^There are 7 lessons\. 1, /);
   });
   it("orients on each page", () => {
@@ -116,7 +117,7 @@ describe("arrivalText (spoken when a page opens)", () => {
   });
   it("lesson: position in the path and the next key press", () => {
     expect(arrivalText("/learn/math-percentages", catalog, [], NOW)).toBe(
-      "Understanding Percentages, Mathematics lesson 2 of 7. The Start lesson button is next: press Tab, then Enter.",
+      "Understanding Percentages, Mathematics lesson 2 of 12. The Start lesson button is next: press Tab, then Enter.",
     );
     expect(arrivalText("/learn/math-percentages", catalog, started, NOW)).toMatch(/You have started this lesson\. The Continue button is next/);
     expect(arrivalText("/learn/nope", catalog, [], NOW)).toBe("Lesson page.");

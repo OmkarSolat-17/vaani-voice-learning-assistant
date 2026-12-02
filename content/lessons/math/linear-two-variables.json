@@ -1,0 +1,473 @@
+{
+  "schemaVersion": 2,
+  "id": "math-linear-two-variables",
+  "subject": "Mathematics",
+  "topic": "Linear Equations in Two Variables and Their Graphs",
+  "classLevel": "9-10",
+  "language": "en-IN",
+  "verified": false,
+  "status": "draft",
+  "note": "Authored for VaaNi. Every answer is checked by the automated lesson check; needs review by a mathematics teacher before classroom use.",
+  "estimatedMinutes": 25,
+  "curriculum": {
+    "board": "NCERT (CBSE)",
+    "source": "NCERT Mathematics Class 9, 'Linear Equations in Two Variables', and Class 10, 'Pair of Linear Equations in Two Variables' (rationalised textbooks)",
+    "topics": [
+      "Equations with two unknowns",
+      "Solutions as ordered pairs",
+      "The graph of a linear equation is a straight line",
+      "Slope and where a line meets the axes",
+      "A pair of linear equations: meeting, parallel and same lines",
+      "Solving a pair by substitution"
+    ],
+    "mappingVerified": false
+  },
+  "objectives": [
+    "Find solutions of an equation with two unknowns, written as pairs.",
+    "Hear the graph of a linear equation and say if it rises or falls.",
+    "Find where a line meets the x axis and the y axis.",
+    "Find where two lines meet, by ear and by substitution."
+  ],
+  "prerequisites": ["math-linear-equations"],
+  "concepts": [
+    {
+      "id": "two-unknowns",
+      "title": "Equations with two unknowns",
+      "description": "An equation like x plus y equals 10 has many solutions; each solution is a pair of numbers, x first."
+    },
+    {
+      "id": "finding-pairs",
+      "title": "Finding solutions",
+      "description": "Choose a value for x, then work out y; check a pair by putting both numbers back.",
+      "buildsOn": ["math-linear-equations/two-step"]
+    },
+    {
+      "id": "line-graph",
+      "title": "The graph is a straight line",
+      "description": "All solutions of a linear equation lie on one straight line; the number in front of x is the slope."
+    },
+    {
+      "id": "intercepts",
+      "title": "Where a line meets the axes",
+      "description": "Put x equals 0 to find where it meets the y axis; put y equals 0 to find where it meets the x axis."
+    },
+    {
+      "id": "pair-of-lines",
+      "title": "Two lines together",
+      "description": "The common solution of two equations is where their lines meet; parallel lines have no solution, the same line has infinitely many."
+    }
+  ],
+  "sections": [
+    {
+      "id": "two-unknowns",
+      "conceptId": "two-unknowns",
+      "title": "Two unknown numbers",
+      "narration": "Some equations have two unknown numbers. Think of a cricket over. Rohit and Virat together scored 10 runs. If Rohit made x runs and Virat made y runs, then x plus y equals 10. This is a linear equation in two variables. Unlike x plus 3 equals 10, it has many answers. Rohit 4 and Virat 6 works. So does Rohit 7 and Virat 3. Each answer is a pair of numbers. We always say x first, like the pair 4 comma 6.",
+      "simpler": "Two unknowns, x and y. Many pairs of numbers can make the equation true. Say x first, then y.",
+      "examples": [
+        "For x plus y equals 10, the pairs 0 comma 10, 5 comma 5 and 10 comma 0 all work.",
+        "For x minus y equals 2, the pair 5 comma 3 works, because 5 minus 3 is 2."
+      ]
+    },
+    {
+      "id": "finding-pairs",
+      "conceptId": "finding-pairs",
+      "title": "Finding solutions with a table",
+      "narration": "To find a solution, choose any value for x, then work out y. Take y equals 2 x plus 1. When x is 0, y is 2 times 0 plus 1, which is 1. When x is 1, y is 3. When x is 2, y is 5. Every time x goes up by 1, y goes up by 2. A short list like this is called a table of values. To check a pair, put both numbers back into the equation.",
+      "simpler": "Pick a number for x. Put it in. Work out y. That gives one pair.",
+      "examples": [
+        "For y equals 3 x, when x is 4, y is 12. So 4 comma 12 is a solution.",
+        "For x plus 2 y equals 8, when y is 1, x is 6. So 6 comma 1 is a solution."
+      ],
+      "workedExample": {
+        "problem": "Is x equals 3, y equals 4 a solution of 2 x plus y equals 10?",
+        "steps": [
+          "Put 3 in place of x and 4 in place of y.",
+          "2 times 3 is 6, and 6 plus 4 is 10.",
+          "The left side is 10 and the right side is 10. They match."
+        ],
+        "answer": "Yes, 3 comma 4 is a solution."
+      }
+    },
+    {
+      "id": "hear-the-line",
+      "conceptId": "line-graph",
+      "title": "Hearing the line",
+      "narration": "Mark every solution of y equals 2 x plus 1 with a dot, and all the dots fall on one straight line. That is why these are called linear equations. In VaaNi you can hear that line. Left to right is time, and higher y sounds higher. Say hear the graph now. The pitch rises steadily, because the line goes up as x grows. The number in front of x is called the slope. Here the slope is 2.",
+      "simpler": "All the answers make a straight line. You can hear it: the sound goes up when the line goes up.",
+      "examples": [
+        "y equals x rises gently: up 1 for every step right.",
+        "y equals minus x plus 5 falls: the pitch goes down as you move right."
+      ],
+      "graph": { "plots": ["y = 2x + 1"] }
+    },
+    {
+      "id": "steep-or-gentle",
+      "conceptId": "line-graph",
+      "title": "Steep, gentle, rising and falling",
+      "narration": "An equation written as y equals m x plus c tells you two things at once. The number m is the slope. A bigger slope means a steeper line and a faster rising sound. A minus slope means the line falls, and the pitch goes down. The number c is where the line crosses the y axis. Compare y equals x with y equals 3 x. Both start at 0, but the second climbs three times as fast.",
+      "simpler": "In y equals m x plus c, m is how steep it is, and c is where it starts on the y axis.",
+      "examples": [
+        "In y equals 4 x minus 2, the slope is 4 and it crosses the y axis at minus 2.",
+        "In y equals minus 3 x plus 6, the slope is minus 3, so the line falls."
+      ],
+      "workedExample": {
+        "problem": "What are the slope and the y axis crossing of y equals 5 minus 2 x?",
+        "steps": [
+          "Write it in the order m x plus c: y equals minus 2 x plus 5.",
+          "The number in front of x is minus 2, so the slope is minus 2.",
+          "The number on its own is 5, so it crosses the y axis at 5."
+        ],
+        "answer": "Slope minus 2, crossing the y axis at 5."
+      },
+      "graph": { "plots": ["y = x", "y = 3x"] }
+    },
+    {
+      "id": "meeting-the-axes",
+      "conceptId": "intercepts",
+      "title": "Where a line meets the axes",
+      "narration": "A line meets the y axis where x is 0, and the x axis where y is 0. Take y equals 2 x minus 4. Put x equals 0, and y is minus 4. So it meets the y axis at the point 0 comma minus 4. Now put y equals 0. Then 2 x minus 4 equals 0, so 2 x equals 4, and x equals 2. It meets the x axis at 2 comma 0. In the audio graph, the y axis knocks and the x axis chimes.",
+      "simpler": "To find the y axis point, make x zero. To find the x axis point, make y zero.",
+      "examples": [
+        "y equals 3 x plus 6 meets the y axis at 6 and the x axis at minus 2.",
+        "y equals x minus 5 meets the y axis at minus 5 and the x axis at 5."
+      ],
+      "workedExample": {
+        "problem": "Where does y equals 3 x minus 9 meet the x axis?",
+        "steps": [
+          "On the x axis, y is 0. So 3 x minus 9 equals 0.",
+          "Add 9 to both sides: 3 x equals 9.",
+          "Divide both sides by 3: x equals 3."
+        ],
+        "answer": "At the point 3 comma 0."
+      },
+      "graph": { "plots": ["y = 2x - 4"] },
+      "solve": "2x - 4 = 0"
+    },
+    {
+      "id": "two-lines",
+      "conceptId": "pair-of-lines",
+      "title": "Two lines: where they meet",
+      "narration": "Two equations together are called a pair of linear equations. Their common solution is the point where the two lines meet. Take y equals 2 x plus 1 and y equals minus x plus 4. Hear both lines now. When x is 1, both give y equals 3. So the solution is x equals 1, y equals 3. Lines with the same slope but different starting points are parallel. They never meet, so there is no solution.",
+      "simpler": "Two lines usually cross at one point. That point is the answer for both equations together.",
+      "examples": [
+        "y equals x and y equals 6 minus x meet at 3 comma 3.",
+        "y equals 2 x plus 1 and y equals 2 x plus 5 are parallel, so they have no common solution."
+      ],
+      "graph": { "plots": ["y = 2x + 1", "y = -x + 4"] }
+    },
+    {
+      "id": "substitution",
+      "conceptId": "pair-of-lines",
+      "title": "Finding the meeting point by substitution",
+      "narration": "You can also find the meeting point without a graph. This method is called substitution. Suppose y equals 2 x plus 1, and also x plus y equals 7. Put 2 x plus 1 in place of y in the second equation. You get x plus 2 x plus 1 equals 7. So 3 x plus 1 equals 7, which gives 3 x equals 6, and x equals 2. Then y is 2 times 2 plus 1, which is 5.",
+      "simpler": "Swap y for what it equals. Now there is only x. Solve for x, then find y.",
+      "examples": [
+        "If y equals x and x plus y equals 8, then 2 x equals 8, so x is 4 and y is 4.",
+        "If y equals 3 x and x plus y equals 12, then 4 x equals 12, so x is 3 and y is 9."
+      ],
+      "workedExample": {
+        "problem": "Solve together: y equals x plus 2, and 2 x plus y equals 11.",
+        "steps": [
+          "Put x plus 2 in place of y: 2 x plus x plus 2 equals 11.",
+          "That is 3 x plus 2 equals 11, so 3 x equals 9 and x equals 3.",
+          "Then y equals 3 plus 2, which is 5. Check: 6 plus 5 is 11."
+        ],
+        "answer": "x equals 3, y equals 5."
+      },
+      "solve": "3x + 1 = 7"
+    }
+  ],
+  "misconceptions": [
+    {
+      "id": "m-one-answer",
+      "conceptId": "two-unknowns",
+      "description": "Thinks an equation in two variables has only one solution.",
+      "remediation": "With two unknowns there are many answers. For x plus y equals 10, 4 and 6 works, and so does 7 and 3. Every point on the line is a solution."
+    },
+    {
+      "id": "m-swap-order",
+      "conceptId": "finding-pairs",
+      "description": "Writes or says the pair with y first.",
+      "remediation": "A pair always says x first, then y. The pair 2 comma 5 means x is 2 and y is 5."
+    },
+    {
+      "id": "m-slope-constant",
+      "conceptId": "line-graph",
+      "description": "Takes the number on its own as the slope: in y equals 2 x plus 5, says the slope is 5.",
+      "remediation": "The slope is the number in front of x. In y equals 2 x plus 5, the slope is 2. The 5 tells you where the line crosses the y axis."
+    },
+    {
+      "id": "m-every-line-rises",
+      "conceptId": "line-graph",
+      "description": "Thinks every line goes up as x grows, ignoring a minus slope.",
+      "remediation": "A minus slope makes the line fall. In y equals minus 2 x plus 5, each step right takes y down by 2, so the pitch falls."
+    },
+    {
+      "id": "m-intercept-swap",
+      "conceptId": "intercepts",
+      "description": "Mixes up the axes: puts y equals 0 to find the y axis crossing, or x equals 0 for the x axis.",
+      "remediation": "On the y axis, x is 0. On the x axis, y is 0. Make the other letter zero to find where a line crosses an axis."
+    },
+    {
+      "id": "m-parallel-meet",
+      "conceptId": "pair-of-lines",
+      "description": "Thinks any two lines meet, even parallel ones with the same slope.",
+      "remediation": "Lines with the same slope and different starting points run side by side like railway tracks. They never meet, so there is no common solution."
+    },
+    {
+      "id": "m-stop-at-x",
+      "conceptId": "pair-of-lines",
+      "description": "Finds x and stops, or gives x when asked for y.",
+      "remediation": "A meeting point needs both numbers. After finding x, put it back into one equation to find y."
+    }
+  ],
+  "faq": [
+    {
+      "id": "why-straight",
+      "conceptId": "line-graph",
+      "question": "Why is the graph a straight line?",
+      "keywords": ["straight", "line", "why", "linear"],
+      "answer": "Because y changes by the same amount every time x goes up by 1. In y equals 2 x plus 1, y always goes up by 2. Equal steps make a straight line."
+    },
+    {
+      "id": "what-slope",
+      "conceptId": "line-graph",
+      "question": "What does slope mean?",
+      "keywords": ["slope", "steep", "gradient"],
+      "answer": "Slope tells you how much y goes up for each step right. A slope of 3 means up 3 for every 1 step. A minus slope means the line goes down."
+    },
+    {
+      "id": "never-crosses",
+      "conceptId": "intercepts",
+      "question": "Can a line never cross the x axis?",
+      "keywords": ["never", "cross", "flat", "parallel", "axis"],
+      "answer": "Yes. A flat line like y equals 3 runs alongside the x axis, 3 above it, and never meets it."
+    },
+    {
+      "id": "real-life",
+      "conceptId": "pair-of-lines",
+      "question": "Where is this used in real life?",
+      "keywords": ["real", "life", "use", "why learn"],
+      "answer": "Comparing two mobile plans is one example. One costs 100 rupees plus 2 rupees a minute, another 200 rupees plus 1 rupee a minute. The lines meet at 100 minutes, where both cost the same."
+    },
+    {
+      "id": "how-hear",
+      "conceptId": "line-graph",
+      "question": "How do I hear the graph?",
+      "keywords": ["hear", "sound", "play", "graph", "listen"],
+      "answer": "Say hear the graph in this section, or open the Audio Graphs activity in the Maths Lab. Left to right is time, and higher y sounds higher. Headphones help."
+    }
+  ],
+  "checks": [
+    {
+      "id": "lt-c-pair",
+      "conceptId": "two-unknowns",
+      "prompt": "In x plus y equals 10, if x is 4, what is y?",
+      "expected": "6",
+      "type": "numeric",
+      "hints": ["What number added to 4 makes 10?"],
+      "explanation": "4 plus 6 is 10, so y is 6."
+    },
+    {
+      "id": "lt-c-many",
+      "conceptId": "two-unknowns",
+      "prompt": "How many solutions does x plus y equals 10 have? Say one, two or many.",
+      "expected": "many",
+      "accept": ["infinitely many", "infinite", "lots", "unlimited", "endless", "countless"],
+      "type": "short-answer",
+      "hints": ["Try x equals 1, then x equals 2. Do both give a y that works?"],
+      "explanation": "Many. Any x works, with y equal to 10 minus x.",
+      "misconceptionAnswers": [{ "answer": "one", "misconceptionId": "m-one-answer" }]
+    },
+    {
+      "id": "lt-c-table",
+      "conceptId": "finding-pairs",
+      "prompt": "For y equals 2 x plus 1, what is y when x is 3?",
+      "expected": "7",
+      "type": "numeric",
+      "hints": ["2 times 3, then add 1."],
+      "explanation": "2 times 3 is 6, and 6 plus 1 is 7."
+    },
+    {
+      "id": "lt-c-check",
+      "conceptId": "finding-pairs",
+      "prompt": "Is x equals 2, y equals 3 a solution of x plus 2 y equals 8? Say yes or no.",
+      "expected": "yes",
+      "type": "short-answer",
+      "hints": ["Put 2 for x and 3 for y: 2 plus 2 times 3."],
+      "explanation": "Yes. 2 plus 6 is 8, so both sides match."
+    },
+    {
+      "id": "lt-c-slope",
+      "conceptId": "line-graph",
+      "prompt": "What is the slope of y equals 3 x plus 2?",
+      "expected": "3",
+      "type": "numeric",
+      "hints": ["The slope is the number in front of x."],
+      "explanation": "The number in front of x is 3, so the slope is 3.",
+      "misconceptionAnswers": [{ "answer": "2", "misconceptionId": "m-slope-constant" }]
+    },
+    {
+      "id": "lt-c-falling",
+      "conceptId": "line-graph",
+      "prompt": "Does the line y equals minus 2 x plus 5 go up or down as you move right?",
+      "expected": "down",
+      "accept": ["falls", "falling", "goes down", "decreasing", "downwards"],
+      "reject": ["up"],
+      "type": "short-answer",
+      "hints": ["Check the sign of the number in front of x. Is it plus or minus?"],
+      "explanation": "Down. The slope is minus 2, so each step right takes y down by 2.",
+      "misconceptionAnswers": [{ "answer": "up", "misconceptionId": "m-every-line-rises" }]
+    },
+    {
+      "id": "lt-c-yaxis",
+      "conceptId": "intercepts",
+      "prompt": "Where does y equals 2 x minus 6 cross the y axis? Say the y value.",
+      "expected": "-6",
+      "type": "numeric",
+      "hints": ["On the y axis, x is 0."],
+      "explanation": "Put x equals 0: y equals 0 minus 6, which is minus 6.",
+      "misconceptionAnswers": [{ "answer": "3", "misconceptionId": "m-intercept-swap" }]
+    },
+    {
+      "id": "lt-c-xaxis",
+      "conceptId": "intercepts",
+      "prompt": "Where does y equals 2 x minus 6 cross the x axis? Say the x value.",
+      "expected": "3",
+      "type": "numeric",
+      "hints": ["On the x axis, y is 0. So 2 x minus 6 equals 0."],
+      "explanation": "2 x minus 6 equals 0, so 2 x equals 6 and x equals 3.",
+      "misconceptionAnswers": [{ "answer": "-6", "misconceptionId": "m-intercept-swap" }]
+    },
+    {
+      "id": "lt-c-meet",
+      "conceptId": "pair-of-lines",
+      "prompt": "The lines y equals x and y equals 6 minus x meet at one point. What is its x value?",
+      "expected": "3",
+      "type": "numeric",
+      "hints": ["At the meeting point both y values are equal: x equals 6 minus x."],
+      "explanation": "x equals 6 minus x gives 2 x equals 6, so x is 3."
+    },
+    {
+      "id": "lt-c-parallel",
+      "conceptId": "pair-of-lines",
+      "prompt": "Do the lines y equals 2 x plus 1 and y equals 2 x plus 5 ever meet? Say yes or no.",
+      "expected": "no",
+      "type": "short-answer",
+      "hints": ["Compare the slopes. Are they the same?"],
+      "explanation": "No. Both have slope 2 but start at different places, so they are parallel.",
+      "misconceptionAnswers": [{ "answer": "yes", "misconceptionId": "m-parallel-meet" }]
+    }
+  ],
+  "practice": [
+    {
+      "id": "lt-p-y",
+      "conceptId": "finding-pairs",
+      "prompt": "For 2 x plus y equals 12, what is y when x is 5?",
+      "expected": "2",
+      "type": "numeric",
+      "hints": ["2 times 5 is 10. What do you add to 10 to make 12?"],
+      "explanation": "10 plus y equals 12, so y is 2."
+    },
+    {
+      "id": "lt-p-x",
+      "conceptId": "finding-pairs",
+      "prompt": "For x plus y equals 9, what is x when y is minus 2?",
+      "expected": "11",
+      "type": "numeric",
+      "hints": ["x plus minus 2 equals 9. Add 2 to both sides."],
+      "explanation": "x minus 2 equals 9, so x is 11."
+    },
+    {
+      "id": "lt-p-xaxis",
+      "conceptId": "intercepts",
+      "prompt": "Where does y equals 3 x minus 9 meet the x axis? Say the x value.",
+      "expected": "3",
+      "type": "numeric",
+      "hints": ["Make y zero: 3 x minus 9 equals 0."],
+      "explanation": "3 x equals 9, so x is 3.",
+      "misconceptionAnswers": [{ "answer": "-9", "misconceptionId": "m-intercept-swap" }]
+    },
+    {
+      "id": "lt-p-subst",
+      "conceptId": "pair-of-lines",
+      "prompt": "Solve together: y equals 2 x, and x plus y equals 9. What is x?",
+      "expected": "3",
+      "type": "numeric",
+      "hints": ["Put 2 x in place of y: x plus 2 x equals 9."],
+      "explanation": "3 x equals 9, so x is 3. Then y is 6."
+    },
+    {
+      "id": "lt-p-slope",
+      "conceptId": "line-graph",
+      "prompt": "What is the slope of y equals 7 minus 4 x?",
+      "expected": "-4",
+      "type": "numeric",
+      "hints": ["Write it as y equals minus 4 x plus 7."],
+      "explanation": "The number in front of x is minus 4.",
+      "misconceptionAnswers": [{ "answer": "7", "misconceptionId": "m-slope-constant" }]
+    }
+  ],
+  "quiz": [
+    {
+      "id": "lt-q-y",
+      "conceptId": "finding-pairs",
+      "prompt": "For y equals 4 x minus 3, what is y when x is 2?",
+      "expected": "5",
+      "type": "numeric",
+      "hints": ["4 times 2, then take away 3."],
+      "explanation": "4 times 2 is 8, and 8 minus 3 is 5."
+    },
+    {
+      "id": "lt-q-slope",
+      "conceptId": "line-graph",
+      "prompt": "What is the slope of y equals minus 5 x plus 1?",
+      "expected": "-5",
+      "type": "numeric",
+      "hints": ["The slope is the number in front of x, with its sign."],
+      "explanation": "The number in front of x is minus 5.",
+      "misconceptionAnswers": [{ "answer": "1", "misconceptionId": "m-slope-constant" }]
+    },
+    {
+      "id": "lt-q-yaxis",
+      "conceptId": "intercepts",
+      "prompt": "Where does y equals 5 x plus 4 cross the y axis? Say the y value.",
+      "expected": "4",
+      "type": "numeric",
+      "hints": ["Make x zero."],
+      "explanation": "When x is 0, y is 4."
+    },
+    {
+      "id": "lt-q-xaxis",
+      "conceptId": "intercepts",
+      "prompt": "Where does y equals 4 x minus 8 meet the x axis? Say the x value.",
+      "expected": "2",
+      "type": "numeric",
+      "hints": ["Make y zero: 4 x minus 8 equals 0."],
+      "explanation": "4 x equals 8, so x is 2.",
+      "misconceptionAnswers": [{ "answer": "-8", "misconceptionId": "m-intercept-swap" }]
+    },
+    {
+      "id": "lt-q-meet",
+      "conceptId": "pair-of-lines",
+      "prompt": "Solve together: y equals x plus 1, and y equals 7 minus x. What is y at the meeting point?",
+      "expected": "4",
+      "type": "numeric",
+      "hints": ["Set them equal: x plus 1 equals 7 minus x.", "x is 3. Now find y."],
+      "explanation": "2 x equals 6, so x is 3, and y is 3 plus 1, which is 4.",
+      "misconceptionAnswers": [{ "answer": "3", "misconceptionId": "m-stop-at-x" }]
+    },
+    {
+      "id": "lt-q-count",
+      "conceptId": "two-unknowns",
+      "prompt": "How many solutions does 2 x plus y equals 7 have? Say one, two or many.",
+      "expected": "many",
+      "accept": ["infinitely many", "infinite", "lots", "unlimited", "endless", "countless"],
+      "type": "short-answer",
+      "hints": ["Pick any x. Can you always find a y?"],
+      "explanation": "Many. For any x, y is 7 minus 2 x.",
+      "misconceptionAnswers": [{ "answer": "one", "misconceptionId": "m-one-answer" }]
+    }
+  ]
+}
