@@ -10,6 +10,7 @@ Usage: start the app (`LLM_PROVIDER=offline npm start`), then
 """
 
 import re
+import json
 import base64
 import sys
 
@@ -113,7 +114,10 @@ def main():
         try:
             expect(page.get_by_test_id("question-prompt")).to_contain_text("60 of them are girls", timeout=3000)
         except AssertionError:
-            page.keyboard.press("Alt+Shift+KeyN")
+            # Press again only if the first press really was lost (not just slow).
+            page.wait_for_timeout(500)
+            if not page.get_by_test_id("question-prompt").filter(has_text="60 of them are girls").count():
+                page.keyboard.press("Alt+Shift+KeyN")
             expect(page.get_by_test_id("question-prompt")).to_contain_text("60 of them are girls")
         print("ok  keyboard shortcut Alt+Shift+N -> end-of-concept check (bare N ignored)")
         say(page, "sixty")
@@ -934,6 +938,79 @@ def main():
         expect(rvp.get_by_role("heading", name="Practice 1 of", exact=False)).to_be_visible()
         rv.close()
         print("ok  deeper lessons: worked example spoken in the section; recap and common mistakes come before practice")
+
+        # 16. Phase D: a whole lesson in Gujarati (questions and feedback too), the natural
+        #     recorded voice (a stubbed clip list) with the browser voice for the rest, and Talk freely.
+        wl = browser.new_context()
+        wl.add_init_script("localStorage.setItem('vaani-settings', JSON.stringify({onboarded: true}))")
+        wp = wl.new_page()
+        wp.on("pageerror", lambda e: errors.append(str(e)))
+        wp.goto(BASE + "/learn/math-linear-two-variables")
+        wp.get_by_role("button", name="Start lesson").click()
+        guj = wp.get_by_role("button", name=re.compile(r"^ગુજરાતી"))
+        expect(guj).to_have_text(re.compile(r"whole lesson"))
+        guj.click()
+        expect(transcript(wp)).to_contain_text("ગુજરાતીમાં સમજાવીશ")
+        for _ in range(6):
+            if wp.get_by_test_id("question-prompt").count():
+                break
+            say(wp, "next")
+            wp.wait_for_timeout(250)
+        qp = wp.get_by_test_id("question-prompt")
+        expect(qp).to_have_attribute("lang", re.compile(r"^gu"))
+        expect(qp).to_contain_text(re.compile(r"[\u0A80-\u0AFF]"))
+        prompt = qp.inner_text()
+        answer = "છ" if "10 માં" in prompt else "ઘણા" if "કેટલા ઉકેલ" in prompt else None
+        assert answer, "unexpected first question: " + prompt
+        say(wp, answer)
+        expect(transcript(wp)).to_contain_text("સાચું!")
+        for _ in range(6):
+            if wp.get_by_test_id("question-prompt").count():
+                break
+            say(wp, "next")
+            wp.wait_for_timeout(250)
+        say(wp, "99")
+        expect(transcript(wp)).to_contain_text("બરાબર નથી.")
+        expect(transcript(wp)).to_contain_text("ફરી પ્રયત્ન કરો:")
+        print("ok  whole lesson in Gujarati: question shown and spoken in Gujarati, answered in Gujarati, Gujarati feedback")
+
+        # Talk freely (no AI key here, so replies come from the lesson)
+        talk = wp.get_by_test_id("talk-freely")
+        talk.click()
+        expect(talk).to_have_attribute("aria-pressed", "true")
+        expect(wp.get_by_test_id("talk-status")).to_be_visible()
+        expect(transcript(wp)).to_contain_text("પાઠ પર પાછા")
+        say(wp, "where does a line meet the x axis")
+        expect(transcript(wp)).to_contain_text(re.compile(r"બીજું શું જાણવું છે|What else would you like"), timeout=15000)
+        say(wp, "back to the lesson")
+        expect(talk).to_have_attribute("aria-pressed", "false")
+        expect(transcript(wp)).to_contain_text("સારું, પાઠ પર પાછા.")
+        wl.close()
+        print("ok  talk freely: on by button, a reply that keeps the conversation going, 'back to the lesson' returns")
+
+        rc = browser.new_context()
+        rc.add_init_script("localStorage.setItem('vaani-settings', JSON.stringify({onboarded: true}))")
+        clip_requests = []
+        tone = base64.b64decode("//NAxAAU0Ep4N1gYAjq0xYGds7Xeu9U6x3HZ4BAHF5vWAlo/uPL6entggCAIHMH8/wI7QD/KO7/ggCAIA+D4Pg+DgIAgCAYB8P8oCAIAgD4Pg+D4EBAEDn/8/s/LvxP6UxBTUUAAAAD/80LEAAAAA0gBgAAATEFNRQMACQgABAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD/80DEAAAAA0gBgAAATEFNRQMACQgABAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAP/zQsQAAAADSAGAAABMQU1FAwAJCAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAP/zQMQAAAADSAGAAABMQU1FAwAJCAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA//NCxAAAAANIAYAAAExBTUUDAAkIAAQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA//NAxAAAAANIAYAAAExBTUUDAAkIAAQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD/80LEAAAAA0gBgAAATEFNRQMACQgABAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD/80DEAAAAA0gBgAAATEFNRQMACQgABAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAP/zQsQAAAADSAGAAABMQU1FAwAJCAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAP/zQMQAAAADSAGAAABMQU1FAwAJCAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA//NCxAAAAANIAYAAAExBTUUDAAkIAAQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA//NAxAAAAANIAYAAAExBTUUDAAkIAAQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD/80LEAAAAA0gBwAAATEFNRQMACQgABAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=")
+        rc.route("**/audio/voice/manifest.json", lambda r: r.fulfill(status=200, content_type="application/json", body=json.dumps(
+            {"version": 1, "model": "test", "generated": "", "bytes": len(tone),
+             "clips": {"en-be207b70": {"f": "en-be207b70-test.mp3", "ms": 300}}})))
+        def serve_clip(r):
+            clip_requests.append(r.request.url)
+            r.fulfill(status=200, content_type="audio/mpeg", body=tone)
+        rc.route("**/audio/voice/*.mp3", serve_clip)
+        rp = rc.new_page()
+        rp.on("pageerror", lambda e: errors.append(str(e)))
+        rp.goto(BASE + "/")
+        rp.wait_for_timeout(500)
+        rp.get_by_test_id("hear-vaani").click()
+        rp.wait_for_timeout(1500)
+        assert clip_requests, "the recorded clip for the first Hear VaaNi line was not requested"
+        rp.goto(BASE + "/settings")
+        expect(rp.get_by_role("switch", name="Natural recorded voice")).to_be_checked()
+        expect(rp.get_by_test_id("recorded-voice-status")).to_contain_text("This site has 1 recorded lines")
+        rc.close()
+        print("ok  natural recorded voice: a recorded line plays from its clip; Settings shows the switch and how many lines are recorded")
 
         if errors:
             raise SystemExit("page errors: " + "; ".join(errors))

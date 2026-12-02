@@ -65,7 +65,8 @@ let loading: Promise<VoiceManifest | null> | null = null;
 export function loadVoiceManifest(fetcher: typeof fetch = fetch): Promise<VoiceManifest | null> {
   if (manifest) return Promise.resolve(manifest);
   loading ??= fetcher(MANIFEST_URL)
-    .then((r) => (r.ok ? r.json() : null))
+    // Always finish reading the reply: an unread 404 body keeps the request open in some browsers.
+    .then((r) => (r.ok ? r.json() : r.text().then(() => null)))
     .then((m: VoiceManifest | null) => {
       manifest = m && m.version === 1 && m.clips ? m : null;
       return manifest;
