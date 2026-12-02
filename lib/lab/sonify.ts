@@ -15,6 +15,8 @@ export interface Sound {
   /** -1 (left) .. 1 (right). */
   pan: number;
   gain: number;
+  /** Timbre; defaults by kind (graphs use "sawtooth" below the x axis). */
+  wave?: "sine" | "triangle" | "square" | "sawtooth";
 }
 
 export const LOW_HZ = 220;

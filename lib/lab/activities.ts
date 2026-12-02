@@ -5,8 +5,10 @@ import { PIZZA_HELP } from "./fractions";
 import { PERCENT_HELP } from "./percentBar";
 import { CALC_HELP } from "./calculator";
 import { TRICKS_HELP } from "./tricks";
+import { GRAPH_HELP } from "./graph";
+import { SOLVE_HELP } from "./stepSolve";
 
-export type ActivityId = "line" | "pizza" | "percent" | "calc" | "tricks";
+export type ActivityId = "line" | "pizza" | "percent" | "calc" | "tricks" | "graph" | "solve";
 
 export interface Activity {
   id: ActivityId;
@@ -22,6 +24,8 @@ export const ACTIVITIES: Activity[] = [
   { id: "percent", name: "Percentage bar", blurb: "Hear a percentage fill up, with ticks at each quarter.", help: PERCENT_HELP },
   { id: "calc", name: "Step-by-step calculator", blurb: "Say a sum and go through it one step at a time.", help: CALC_HELP },
   { id: "tricks", name: "Mental maths tricks", blurb: "Learn a shortcut, then build a streak.", help: TRICKS_HELP },
+  { id: "graph", name: "Audio graphs", blurb: "Hear a line or curve, find where it crosses the axes by ear, and compare two lines.", help: GRAPH_HELP },
+  { id: "solve", name: "Solve with me", blurb: "Work out an equation out loud, step by step; VaaNi checks every step.", help: SOLVE_HELP },
 ];
 
 export const activityById = (id: ActivityId) => ACTIVITIES.find((a) => a.id === id)!;
@@ -40,6 +44,8 @@ export function parseActivity(text: string): ActivityId | null {
   if (/^(?:fraction|fractions|pizza|fraction pizza|pizza fractions)$/.test(t)) return "pizza";
   if (/^(?:percentage bar|percent bar|percentages bar|percentage|bar)$/.test(t)) return "percent";
   if (/^(?:step by step )?calculator$|^calculate$|^steps$/.test(t)) return "calc";
+  if (/^(?:audio )?graphs?$|^(?:graph|graphing|plot|plotting|coordinate plane|graph paper)$/.test(t)) return "graph";
+  if (/^(?:solve with me|solve together|equations?|equation solver|step by step solving|solve step by step|work it out)$/.test(t)) return "solve";
   if (/^(?:mental maths?|mental math tricks|mental maths tricks|maths tricks|math tricks|tricks|drills?|speed maths?)$/.test(t)) return "tricks";
   return null;
 }

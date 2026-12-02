@@ -16,6 +16,10 @@ import { MAX_SLICES, START_PIZZA, applyPizza, fractionWords, parsePizza, type Pi
 import { applyPercent, parsePercent } from "@/lib/lab/percentBar";
 import { CALC_EXAMPLES, solve, type Working } from "@/lib/lab/calculator";
 import { STREAK_KEY, TRICKS, drillFor, gradeDrill, parseTrick, type Drill, type Streak, type Trick } from "@/lib/lab/tricks";
+import { GRAPH_EXAMPLES, START_GRAPH, applyGraph, keyToGraph, parseGraph, type GraphState } from "@/lib/lab/graph";
+import { SOLVE_EXAMPLES, applyStep, parseStep, problemFor, sayProblem, startSolve, type SolveState } from "@/lib/lab/stepSolve";
+import { GraphPanel } from "./GraphPanel";
+import { SolvePanel } from "./SolvePanel";
 
 let entryId = 0;
 
@@ -61,14 +65,18 @@ export function MathsLab() {
   const [trick, setTrick] = useState<Trick | null>(null);
   const [drill, setDrill] = useState<Drill | null>(null);
   const [streak, setStreak] = useState<Streak>({ current: 0, best: 0 });
+  const [graph, setGraph] = useState<GraphState>(START_GRAPH);
+  const [solveSt, setSolveSt] = useState<SolveState | null>(null);
+  const problemNo = useRef(0);
+  const walkerRef = useRef<HTMLDivElement>(null);
   const [entries, setEntries] = useState<TranscriptEntry[]>([]);
   const [reply, setReply] = useState("");
   const [text, setText] = useState("");
 
-  const st = useRef({ activity, line, pizza, percent, working, stepIdx, trick, drill, streak });
+  const st = useRef({ activity, line, pizza, percent, working, stepIdx, trick, drill, streak, graph, solveSt });
   const settingsRef = useRef(settings);
   useEffect(() => {
-    st.current = { activity, line, pizza, percent, working, stepIdx, trick, drill, streak };
+    st.current = { activity, line, pizza, percent, working, stepIdx, trick, drill, streak, graph, solveSt };
     settingsRef.current = settings;
   });
   const lastSpoken = useRef("");
@@ -311,6 +319,70 @@ export function MathsLab() {
     return false;
   };
 
+  // ---- audio graphs and solve with me ----------------------------------------
+
+  const graphDo = (raw: string): boolean => {
+    const a = parseGraph(raw, st.current.graph);
+    if (!a) return false;
+    const r = applyGraph(st.current.graph, a);
+    setGraph(r.state);
+    st.current = { ...st.current, graph: r.state };
+    respond(r.speech, r.sounds, { tone: a.kind === "error" ? "notice" : undefined });
+    return true;
+  };
+
+  const earcon = (ok: boolean) => {
+    if (settingsRef.current.earcons) void import("@/lib/audio/earcons").then((m) => m.playEarcon(ok ? "correct" : "incorrect"));
+  };
+
+  const beginSolve = (text: string): boolean => {
+    const s = startSolve(text);
+    if (!s) return false;
+    if ("error" in s) {
+      say(s.error, { tone: "notice" });
+      return true;
+    }
+    setSolveSt(s);
+    st.current = { ...st.current, solveSt: s };
+    quiet();
+    say(`Let's solve ${sayProblem(s)}. What's your first step? Say what you do to both sides, or the new line. Say hint if you're stuck.`);
+    setTimeout(() => inputRef.current?.focus(), 0);
+    return true;
+  };
+
+  const solveDo = (raw: string): boolean => {
+    const c = clean(raw);
+    if (/^(?:new problem|another|another one|next problem|new equation|give me one|give me a problem|give me an equation|next one|different problem)$/.test(c))
+      return beginSolve(problemFor(problemNo.current++));
+    const cur = st.current.solveSt;
+    if (/^solve\b/.test(c) || !cur) {
+      if (beginSolve(raw)) return true;
+      if (!cur) return false;
+    }
+    const inp = parseStep(raw);
+    if (!inp) return false;
+    const r = applyStep(cur, inp);
+    setSolveSt(r.state);
+    st.current = { ...st.current, solveSt: r.state };
+    quiet();
+    if (r.tone === "correct" || r.tone === "incorrect") earcon(r.tone === "correct");
+    say(r.speech, { tone: r.tone === "neutral" ? undefined : r.tone });
+    return true;
+  };
+
+  const onWalkerKey = (e: KeyboardEvent<HTMLDivElement>) => {
+    const g = st.current.graph;
+    const a = keyToGraph(e.key, e.shiftKey, g);
+    if (!a) return;
+    e.preventDefault();
+    if (!g.plots.length) return say("Plot a line first, like y equals 2 x plus 1.");
+    const r = applyGraph(g, a);
+    setGraph(r.state);
+    st.current = { ...st.current, graph: r.state };
+    // Arrow keys: short, and silent in screen-reader mode (the slider's value is read).
+    respond(r.speech, r.sounds, { log: a.kind === "play", announce: a.kind === "play" });
+  };
+
   // ---- the voice/typed command router -----------------------------------
 
   const handle = (raw: string, fromBar = false): boolean => {
@@ -325,7 +397,23 @@ export function MathsLab() {
       switchTo(act);
       return true;
     }
+    // Never stuck: "solve 2x + 3 = 11" and "plot y = 2x + 1" work from any activity.
+    if (cur !== "solve" && /^solve\b/.test(c) && /x/.test(c) && startSolve(input)) {
+      setActivity("solve");
+      st.current = { ...st.current, activity: "solve" };
+      return beginSolve(input);
+    }
+    if (cur !== "graph" && /^(?:plot|graph|draw|sketch)\b|^y (?:equals|is|=)|^y ?=/.test(input.toLowerCase().trim())) {
+      const a = parseGraph(input, st.current.graph);
+      if (a && (a.kind === "plot" || a.kind === "error")) {
+        setActivity("graph");
+        st.current = { ...st.current, activity: "graph" };
+        return graphDo(input);
+      }
+    }
     // Activity commands first: "repeat" means "repeat step" in the calculator.
+    if (cur === "graph" && graphDo(input)) return true;
+    if (cur === "solve" && solveDo(input)) return true;
     if (cur === "calc" && calcDo(t, input)) return true;
     if (cur === "tricks" && tricksDo(t, input)) return true;
     if (/^(?:help|what can i (?:say|do)|commands|options|how does this work)$/.test(c)) {
@@ -405,6 +493,23 @@ export function MathsLab() {
     handleRef.current = handle;
   });
 
+  // Links from lessons and the demo: /lab?graph=y=2x+1, /lab?solve=2x+3=11, /lab?a=graph.
+  useEffect(() => {
+    const q = new URLSearchParams(window.location.search);
+    const g = q.get("graph");
+    const so = q.get("solve");
+    const a = q.get("a");
+    const id = setTimeout(() => {
+      if (g) handleRef.current(/^y\s*=/.test(g) ? g : `y = ${g}`);
+      else if (so) handleRef.current(`solve ${so}`);
+      else if (a) {
+        const act = parseActivity(a);
+        if (act) handleRef.current(act === "graph" ? "audio graphs" : act === "solve" ? "solve with me" : a);
+      }
+    }, 0);
+    return () => clearTimeout(id);
+  }, []);
+
   // The page's "Tell VaaNi" bar sends lab phrases here first.
   useEffect(() => {
     setLabHandler((t) => handleRef.current(t, true));
@@ -461,6 +566,8 @@ export function MathsLab() {
     percent: "25 percent, 60 percent, play",
     calc: `${CALC_EXAMPLES.slice(0, 3).join(", ")}; then next step, why`,
     tricks: trick && drill ? "your answer, hint, explain, skip, other trick" : "times 11, trick 4, squares",
+    graph: GRAPH_EXAMPLES.join(", "),
+    solve: solveSt ? "subtract 3 from both sides, 2 x equals 8, divide by 2, hint, undo" : SOLVE_EXAMPLES.join(", "),
   }[activity];
 
   const span = line.max - line.min;
@@ -668,6 +775,10 @@ export function MathsLab() {
             <p>Type or say a calculation below. For example: {CALC_EXAMPLES.join("; ")}.</p>
           )
         ) : null}
+
+        {activity === "graph" ? <GraphPanel graph={graph} run={(t) => submit(t)} onKey={onWalkerKey} walkerRef={walkerRef} /> : null}
+
+        {activity === "solve" ? <SolvePanel solve={solveSt} run={(t) => submit(t)} /> : null}
 
         {activity === "tricks" ? (
           trick && drill ? (

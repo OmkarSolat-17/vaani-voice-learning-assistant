@@ -1,0 +1,100 @@
+import { describe, expect, it } from "vitest";
+import { START_GRAPH, applyGraph, keyToGraph, meetPoints, parseGraph, roots, sweepSounds, type GraphState } from "@/lib/lab/graph";
+import { parseExpr } from "@/lib/math/expr";
+import { toNum } from "@/lib/math/rational";
+
+const P = (s: string) => {
+  const r = parseExpr(s);
+  if (!r.ok) throw new Error(r.error);
+  return r.value;
+};
+
+function run(lines: string[], s: GraphState = START_GRAPH) {
+  const out: string[] = [];
+  for (const t of lines) {
+    const a = parseGraph(t, s);
+    if (!a) {
+      out.push(`NULL ${t}`);
+      continue;
+    }
+    const r = applyGraph(s, a);
+    s = r.state;
+    out.push(r.speech);
+  }
+  return { s, out };
+}
+
+describe("audio graphs: understanding", () => {
+  it("plots a spoken line and describes it", () => {
+    const { s, out } = run(["plot y equals 2 x plus 1"]);
+    expect(s.plots).toHaveLength(1);
+    expect(out[0]).toMatch(/rising/);
+    expect(out[0]).toMatch(/y axis at 1/);
+    expect(out[0]).toMatch(/x axis at minus 1 half/);
+  });
+  it("finds both intercepts by ear (the done-when test)", () => {
+    const { out } = run(["y = 2x - 4", "where does it cross the x axis", "where does it cross the y axis"]);
+    expect(out[1]).toMatch(/x axis at x 2\b/);
+    expect(out[2]).toMatch(/y minus 4/);
+  });
+  it("walks along a line and reads points", () => {
+    const { s, out } = run(["y = 2x + 1", "walk", "right", "right", "what is y when x is minus 3"]);
+    expect(out[2]).toBe("x 1, y 3.");
+    expect(out[3]).toBe("x 2, y 5.");
+    expect(out[4]).toBe("x -3, y minus 5.".replace("x -3", "x minus 3"));
+    expect(s.cursor).toBe(-3);
+  });
+  it("compares two lines and finds where they meet (pair of linear equations)", () => {
+    const { out } = run(["y = 2x + 1", "compare with y equals minus x plus 4", "where do they meet"]);
+    expect(out[2]).toMatch(/x 1, y 3/);
+    const par = run(["y = 2x + 1", "and y = 2x + 5", "meet"]);
+    expect(par.out[2]).toMatch(/parallel/);
+    const same = run(["y = 2x + 2", "and y = 2(x + 1)", "meet"]);
+    expect(same.out[2]).toMatch(/same line/);
+  });
+  it("handles parabolas: shape, turning point and roots", () => {
+    const { out } = run(["y = x squared minus 4", "turning point", "x axis"]);
+    expect(out[0]).toMatch(/U, opening upwards/);
+    expect(out[1]).toMatch(/lowest point is at x 0, y minus 4/);
+    expect(out[2]).toMatch(/minus 2 and at x 2/);
+    expect(run(["y = x^2 + 1", "x axis"]).out[1]).toMatch(/never meets/);
+    expect(run(["y = -x^2 + 4"]).out[0]).toMatch(/hill/);
+    expect(run(["y = x^2 - 2", "x axis"]).out[1]).toMatch(/about 1.41/);
+  });
+  it("reads a table of values and bar charts", () => {
+    expect(run(["y = 3x", "table"]).out[1]).toMatch(/when x is 2, y is 6/);
+    expect(run(["bar chart 4, 7, 2 and 9"]).out[0]).toMatch(/highest is 9, bar 4.*mean is 5.5/);
+  });
+  it("doesn't claim other phrases", () => {
+    expect(parseGraph("hello there", START_GRAPH)).toBeNull();
+    expect(parseGraph("move 3 right", START_GRAPH)?.kind).toBe("step");
+    expect(parseGraph("2 + 3", START_GRAPH)).toBeNull();
+  });
+  it("gives a friendly answer before anything is plotted", () => {
+    expect(run(["x axis"]).out[0]).toMatch(/no graph yet/);
+  });
+});
+
+describe("audio graphs: maths and sound", () => {
+  it("roots are exact when they can be", () => {
+    expect(roots(P("x^2 - 5x + 6")).exact.map(toNum)).toEqual([2, 3]);
+    expect(roots(P("x^3 - x")).exact.map(toNum)).toEqual([-1, 0, 1]);
+    expect(meetPoints(P("x"), P("4 - x")).xs).toEqual([2]);
+  });
+  it("a rising line rises in pitch, chimes at the x axis and knocks at the y axis", () => {
+    const s = { ...START_GRAPH };
+    const snd = sweepSounds(P("x"), s);
+    const sweeps = snd.filter((x) => x.kind === "sweep");
+    expect(sweeps[0].freq).toBeLessThan(sweeps[sweeps.length - 1].freq);
+    expect(sweeps[0].pan).toBeLessThan(0);
+    expect(sweeps[sweeps.length - 1].pan).toBeGreaterThan(0);
+    expect(snd.some((x) => x.kind === "chime")).toBe(true);
+    expect(snd.some((x) => x.kind === "click")).toBe(true);
+    expect(sweeps[0].wave).toBe("sawtooth"); // below the x axis
+  });
+  it("arrow keys walk", () => {
+    expect(keyToGraph("ArrowRight", false, START_GRAPH)).toEqual({ kind: "step", by: 1 });
+    expect(keyToGraph("ArrowLeft", true, START_GRAPH)).toEqual({ kind: "step", by: -5 });
+    expect(keyToGraph("q", false, START_GRAPH)).toBeNull();
+  });
+});

@@ -37,7 +37,7 @@ export function playSounds(sounds: Sound[], volume = 1): void {
     const end = start + s.dur / 1000;
     const osc = ac.createOscillator();
     const gain = ac.createGain();
-    osc.type = s.kind === "click" ? "square" : s.kind === "chime" ? "triangle" : "sine";
+    osc.type = s.wave ?? (s.kind === "click" ? "square" : s.kind === "chime" ? "triangle" : "sine");
     osc.frequency.setValueAtTime(s.freq, start);
     if (s.kind === "sweep" && s.freq2) osc.frequency.exponentialRampToValueAtTime(s.freq2, end);
     const peak = Math.max(0.0001, s.gain * volume);
