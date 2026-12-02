@@ -16,7 +16,7 @@ from playwright.sync_api import sync_playwright
 BASE = sys.argv[1] if len(sys.argv) > 1 else "http://localhost:3000"
 AXE = (pathlib.Path(__file__).resolve().parent.parent / "node_modules/axe-core/axe.min.js").read_text()
 TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa", "best-practice"]
-PAGES = ["/", "/learn/math-percentages", "/learn/sci-forces", "/learn/ai-evaluation", "/learn/sci-electricity", "/progress", "/revise", "/settings", "/lab", "/phone", "/exam", "/teacher", "/author", "/pilot", "/read", "/guide", "/privacy"]
+PAGES = ["/", "/learn/math-percentages", "/learn/sci-forces", "/learn/ai-evaluation", "/learn/sci-electricity", "/learn/math-linear-two-variables", "/learn/math-trigonometry", "/progress", "/revise", "/settings", "/lab", "/phone", "/exam", "/teacher", "/author", "/pilot", "/read", "/guide", "/privacy"]
 
 
 # Puts one "needs revision" concept into this browser's progress store.
@@ -94,6 +94,17 @@ def main():
             box.press("Enter")
             page.locator('[data-testid="transcript"] li[lang="hi-IN"]').first.wait_for()
             failures += scan(page, f"{theme:8} lesson player (explaining in Hindi)")
+            # a maths section with a worked example, Hear the graph and Solve with me
+            page.goto(BASE + "/learn/math-linear-two-variables")
+            page.get_by_role("button", name="Start lesson").click()
+            for _ in range(20):
+                if page.get_by_test_id("solve-link").count():
+                    break
+                box = page.get_by_test_id("answer-input")
+                box.fill("skip" if page.get_by_test_id("question-prompt").count() else "next")
+                box.press("Enter")
+                page.wait_for_timeout(200)
+            failures += scan(page, f"{theme:8} lesson section with graph and solve tools")
             # a finished lesson in the rewards log, so certificates are shown too
             page.evaluate("""localStorage.setItem('vaani-rewards', JSON.stringify({v: 1, answers: {}, correct: {},
               best: 0, badges: [{id: 'first-lesson', day: '2026-11-30'}], challenges: [], name: '',

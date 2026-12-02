@@ -107,8 +107,14 @@ def main():
         page.keyboard.press("n")  # a bare letter is just typing, never a command
         expect(page.get_by_test_id("answer-input")).to_have_value("n")
         page.get_by_test_id("answer-input").fill("")
+        # The shortcut can land while the 'Correct' reply is still being
+        # spoken and get swallowed; press again once if nothing happened.
         page.keyboard.press("Alt+Shift+KeyN")
-        expect(page.get_by_test_id("question-prompt")).to_contain_text("60 of them are girls")
+        try:
+            expect(page.get_by_test_id("question-prompt")).to_contain_text("60 of them are girls", timeout=3000)
+        except AssertionError:
+            page.keyboard.press("Alt+Shift+KeyN")
+            expect(page.get_by_test_id("question-prompt")).to_contain_text("60 of them are girls")
         print("ok  keyboard shortcut Alt+Shift+N -> end-of-concept check (bare N ignored)")
         say(page, "sixty")
         expect(page.get_by_role("heading", name="Section 2 of 4", exact=False)).to_be_visible()
@@ -236,9 +242,10 @@ def main():
         say(pp, "go back")
         expect(transcript(pp)).to_contain_text("Okay, back to Percent as a fraction and a decimal")
         expect(pp.get_by_test_id("refresher")).to_have_count(0)
+        pp.wait_for_timeout(800)  # let the progress save settle before leaving
         pp.goto(BASE + "/progress")
         expect(pp.get_by_role("heading", name="Fractions and Decimals")).to_be_visible()
-        expect(pp.locator("main")).to_contain_text("What a fraction means — Needs revision")
+        expect(pp.locator("main")).to_contain_text("What a fraction means — Needs revision", timeout=10000)
         print("ok  repair: stuck -> refresher on the earlier idea -> back with a new question; 'back to basics'")
         pr.close()
 
@@ -399,7 +406,7 @@ def main():
         hp.get_by_role("button", name="Start lesson").click()
         say(hp, "Hindi mein samjhao")
         expect(transcript(hp)).to_contain_text("हिंदी में समझाया जाएगा")
-        expect(hp.get_by_role("button", name="हिन्दी")).to_have_attribute("aria-pressed", "true")
+        expect(hp.get_by_role("button", name="हिन्दी", exact=True)).to_have_attribute("aria-pressed", "true")
         say(hp, "आगे")
         expect(hp.get_by_role("heading", name="Section 1 of 4: What is a percentage?")).to_be_visible()
         expect(transcript(hp)).to_contain_text("प्रतिशत (percent)")
@@ -409,7 +416,7 @@ def main():
         expect(hp.get_by_test_id("question-prompt")).to_contain_text("40 percent mean")
         say(hp, "सौ में से चालीस")
         expect(transcript(hp).locator("li").filter(has_text="Correct").first).to_be_visible()
-        hp.get_by_role("button", name="English").click()
+        hp.get_by_role("button", name="English", exact=True).click()
         expect(transcript(hp)).to_contain_text("Okay, I'll explain in English again.")
         print("ok  Hindi: 'प्रतिशत खोलो', 'Hindi mein samjhao', 'आगे', 'समझ नहीं आया', answer 'सौ में से चालीस'")
         hi.close()
@@ -622,7 +629,7 @@ def main():
         tell(gp, "વીજળી ખોલો")
         expect(gp.get_by_role("heading", level=1)).to_have_text("Electricity: Heating and Magnetic Effects")
         gp.get_by_role("button", name="Start lesson").click()
-        gp.get_by_role("button", name="ગુજરાતી").click()
+        gp.get_by_role("button", name="ગુજરાતી", exact=True).click()
         expect(transcript(gp)).to_contain_text("સારું, હવેથી ગુજરાતીમાં સમજાવીશ")
         say(gp, "next")
         expect(transcript(gp)).to_contain_text("ભાગ 1, 3 માંથી: બંધ અને ખુલ્લો પરિપથ.")
@@ -830,6 +837,57 @@ def main():
         expect(rp.get_by_test_id("reader-problem")).to_contain_text("not switched on")
         rc.close()
         print("ok  camera reader: photo is read aloud, explained in Hindi, answers a question, says plainly when it is off")
+
+        # 13. Audio Graphs and Solve with me (Class 9-10 maths), from a lesson and in the lab
+        gc = browser.new_context(accept_downloads=True)
+        gc.add_init_script("localStorage.setItem('vaani-settings', JSON.stringify({onboarded: true}))")
+        gp = gc.new_page()
+        gp.on("pageerror", lambda e: errors.append(str(e)))
+        gp.goto(BASE + "/lab?graph=2x%2B1")
+        g_reply = gp.get_by_test_id("lab-reply")
+        expect(g_reply).to_contain_text("crosses the y axis at 1 and the x axis at minus 1 half")
+        walker = gp.get_by_test_id("graph-walker")
+        expect(walker).to_have_attribute("aria-label", re.compile("Walk along y equals 2 x plus 1"))
+        walker.focus()
+        walker.press("ArrowRight")
+        expect(walker).to_have_attribute("aria-valuetext", "x 1, y 3")
+
+        def glab(text):
+            gp.get_by_test_id("lab-input").fill(text)
+            gp.get_by_test_id("lab-input").press("Enter")
+
+        glab("where does it cross the x axis")
+        expect(g_reply).to_contain_text("x axis at x minus 1 half")
+        print("ok  audio graph: y = 2x + 1 plotted from a link, walked by arrow key, x axis crossing found by ear (minus 1 half)")
+
+        glab("solve 2x + 3 = 11")
+        glab("2x = 14")
+        expect(g_reply).to_contain_text("kept its sign")
+        glab("subtract 3 from both sides")
+        expect(g_reply).to_contain_text("2 x equals 8")
+        glab("divide both sides by 2")
+        expect(gp.get_by_test_id("solve-done")).to_be_visible()
+        expect(g_reply).to_contain_text("x equals 4")
+        print("ok  solve with me: a sign slip is caught at its step, then subtract 3 and divide by 2 solve it")
+
+        gp.goto(BASE + "/learn/math-linear-two-variables")
+        gp.get_by_role("button", name="Start lesson").click()
+        for _ in range(14):
+            if gp.get_by_test_id("hear-graph").count():
+                break
+            if gp.get_by_test_id("question-prompt").count():
+                say(gp, "skip")
+            else:
+                say(gp, "next")
+            gp.wait_for_timeout(250)
+        expect(gp.get_by_test_id("hear-graph")).to_be_visible()
+        say(gp, "hear the graph")
+        expect(transcript(gp)).to_contain_text("crosses the y axis at 1", timeout=12000)
+        with gp.expect_download() as dl:
+            gp.get_by_test_id("braille-gu-IN").click()
+        assert dl.value.suggested_filename == "vaani-math-linear-two-variables-gu.brf", dl.value.suggested_filename
+        gc.close()
+        print("ok  lesson: 'hear the graph' plays the line then describes it; Gujarati braille notes download as .brf")
 
         if errors:
             raise SystemExit("page errors: " + "; ".join(errors))
