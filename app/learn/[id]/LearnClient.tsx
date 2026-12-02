@@ -375,6 +375,33 @@ export function LearnClient({
             keys={keys}
           />
 
+          <section aria-labelledby="talk-heading" className="card flex flex-col gap-2" data-testid="talk-card">
+            <h2 id="talk-heading" className="text-lg font-semibold">
+              Talk freely
+            </h2>
+            <p className="text-muted">
+              Chat about this lesson in your own words, in English, Hindi or Gujarati. VaaNi replies and asks you something back. Or say
+              &ldquo;talk freely&rdquo;.
+            </p>
+            <div>
+              <button
+                type="button"
+                className={session.talking ? "btn btn-primary" : "btn"}
+                aria-pressed={session.talking}
+                onClick={session.talking ? session.stopTalk : session.startTalk}
+                disabled={!!repair}
+                data-testid="talk-freely"
+              >
+                {session.talking ? "Talk freely: on. Back to the lesson" : "Talk freely"}
+              </button>
+            </div>
+            {session.talking ? (
+              <p data-testid="talk-status">
+                On: everything you say goes to the conversation. Say &ldquo;back to the lesson&rdquo; to carry on where you were.
+              </p>
+            ) : null}
+          </section>
+
           {session.explainLangs.length > 1 ? (
             <fieldset className="card">
               <legend className="float-left mb-1 w-full text-lg font-semibold">Explain in</legend>

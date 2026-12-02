@@ -7,7 +7,7 @@ import type { Lesson } from "@/lib/lessons/types";
 // anything). Lesson content and student input are clearly separated, and
 // student text is treated strictly as data.
 
-export type TutorMode = "ask" | "simplify" | "example";
+export type TutorMode = "ask" | "simplify" | "example" | "talk";
 export type ResponseKind = "explanation" | "hint" | "question" | "unsupported";
 
 export const MAX_STUDENT_CHARS = 500;
@@ -75,6 +75,8 @@ const MODE_INSTRUCTION: Record<TutorMode, string> = {
   simplify:
     "The student did not understand. Explain the current concept again, more simply, with one everyday example a school student would know.",
   example: "Give one new, concrete worked example for the current concept, step by step, in under 5 sentences.",
+  talk:
+    "The student has chosen to talk freely about this lesson. Reply like a friendly teacher in conversation: at most 3 short sentences, using only the lesson, then ask the student one short question that makes them think about the lesson. If they talk about something outside the lesson, kindly say what this lesson is about and suggest one thing from it to talk about.",
 };
 
 export interface TutorRequest {

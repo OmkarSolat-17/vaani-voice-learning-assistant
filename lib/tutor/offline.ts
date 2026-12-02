@@ -71,7 +71,7 @@ export function offlineAnswer(
     return { kind: "explanation", text: s.simpler ?? s.narration, source: `section:${s.id}` };
   }
 
-  // ask
+  // ask (and talk: the same lesson search; the shortest fitting text, since it is a conversation)
   // Hindi/Gujarati subject words ("प्रतिशत", "ટકા") are mapped to the lesson's English terms.
   const q = keywords(termsToEnglish(req.text ?? ""));
   if (q.length === 0) {
@@ -96,7 +96,7 @@ export function offlineAnswer(
     const doc = keywords(`${s.title} ${s.narration} ${s.examples.join(" ")}`);
     let score = overlap(q, doc);
     if (s.conceptId === req.conceptId) score += 0.5;
-    consider(score, { kind: "explanation", text: s.narration, source: `section:${s.id}` });
+    consider(score, { kind: "explanation", text: req.mode === "talk" && s.simpler ? s.simpler : s.narration, source: `section:${s.id}` });
   }
 
   const found = best as { score: number; answer: OfflineAnswer } | null;

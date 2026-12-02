@@ -23,6 +23,7 @@ import { contextHelp, orientationText, spellOut } from "./orientation";
 import { scriptLang } from "@/lib/i18n/indic";
 import { workedExampleSpeech } from "@/lib/lab/lessonLinks";
 import { questionStepText, sectionTextEn } from "./stepSpeech";
+import { parseTalk, talkOfflineFollowUp, talkStartLine, talkStopLine, type TalkLang } from "./talk";
 import { reviewText } from "./review";
 import { LOCAL_UI, localQuestion, localRemediation, localWelcome } from "./localLesson";
 import { hasVoiceFor } from "@/lib/speech/adapters/browserTts";
@@ -854,6 +855,11 @@ export function useLearningSession(
         }
       });
       if (!reply) return; // interrupted
+      if (mode === "talk" && reply.source !== "llm") {
+        const more = ` ${talkOfflineFollowUp(explainNow() as TalkLang)}`;
+        full += more;
+        buffer += more;
+      }
       if (speakNow && buffer.trim()) voice.speak(buffer.trim(), { queue: true, lang: scriptLang(buffer) });
       if (!speakNow) announce(full);
       lastSpoken.current = full;
@@ -866,8 +872,8 @@ export function useLearningSession(
         ),
       }));
 
-      // Adaptive loop: verify understanding after an explanation.
-      if (reply.kind !== "unsupported") {
+      // Adaptive loop: verify understanding after an explanation (not while talking freely).
+      if (reply.kind !== "unsupported" && mode !== "talk") {
         const now = sRef.current;
         const check = adhocCheck(now.step, lesson, new Set(now.asked));
         if (check) {
@@ -876,8 +882,34 @@ export function useLearningSession(
         }
       }
     },
-    [addEntry, announce, appVoiceOn, cue, lesson, say, tutor, update, voice],
+    [addEntry, announce, appVoiceOn, cue, explainNow, lesson, say, tutor, update, voice],
   );
+
+  // ---------- talk freely ----------
+
+  const talkRef = useRef(false);
+  const [talking, setTalking] = useState(false);
+  const startTalk = useCallback(
+    (first?: string) => {
+      if (!sRef.current.started) return;
+      talkRef.current = true;
+      setTalking(true);
+      voice.cancelSpeech();
+      const canListen = appVoiceOn() && voice.sttSupported === true;
+      if (first) void runTutor("talk", first);
+      else say(talkStartLine(explainNow() as TalkLang, lesson.topic, canListen), { tone: "notice" });
+    },
+    [appVoiceOn, explainNow, lesson.topic, runTutor, say, voice],
+  );
+  const stopTalk = useCallback(() => {
+    if (!talkRef.current) return;
+    talkRef.current = false;
+    setTalking(false);
+    tutor.abort();
+    voice.cancelSpeech();
+    const st = sRef.current;
+    say(`${talkStopLine(explainNow() as TalkLang)} ${stepText(st.step, st)}`);
+  }, [explainNow, say, stepText, tutor, voice]);
 
   // ---------- explanation language ----------
 
@@ -1218,6 +1250,14 @@ export function useLearningSession(
       if (!st.started) return;
       inputSource.current = source;
 
+      // Talk freely: conversation until "back to the lesson".
+      const talk = parseTalk(t);
+      if (talkRef.current) {
+        if (talk?.kind === "stop") return stopTalk();
+        return void runTutor("talk", t);
+      }
+      if (talk?.kind === "start" && !repairRef.current && !warmRef.current) return startTalk(talk.rest);
+
       // A refresher was offered: yes starts it, repeat re-reads, anything else carries on.
       const off = offerRef.current;
       if (off) {
@@ -1350,6 +1390,8 @@ export function useLearningSession(
       answer,
       back,
       basics,
+      startTalk,
+      stopTalk,
       cue,
       explainLocal,
       explainNow,
@@ -1411,7 +1453,8 @@ export function useLearningSession(
     const t = setTimeout(() => {
       const st = sRef.current;
       const v = voiceRef.current;
-      if (!settingsRef.current.handsFree || !st.started || st.step.kind === "summary") return;
+      // Talking freely keeps the conversation going: listen again after each reply.
+      if (!(settingsRef.current.handsFree || talkRef.current) || !st.started || (st.step.kind === "summary" && !talkRef.current)) return;
       if (v.speaking || v.listening || busyRef.current || !v.sttSupported) return;
       v.startListening();
     }, 450);
@@ -1447,6 +1490,10 @@ export function useLearningSession(
     explainLangs: ["en", ...Object.keys(translations)] as Explain[],
     switchExplain,
     started: s.started,
+    /** Talk freely: conversation mode, until "back to the lesson". */
+    talking,
+    startTalk: () => startTalk(),
+    stopTalk,
     repair,
     warm,
     offer: offer ? { title: offer.r.title, topic: offer.r.topic } : null,

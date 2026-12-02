@@ -6,7 +6,7 @@ import { MAX_HISTORY_TURNS, MAX_STUDENT_CHARS } from "./prompts";
 export const TutorRequestSchema = z
   .object({
     lessonId: z.string().regex(/^[a-z0-9-]{1,64}$/),
-    mode: z.enum(["ask", "simplify", "example"]),
+    mode: z.enum(["ask", "simplify", "example", "talk"]),
     text: z.string().max(MAX_STUDENT_CHARS * 2).optional(),
     conceptId: z.string().regex(/^[a-z0-9-]{1,64}$/).optional(),
     history: z
@@ -15,8 +15,8 @@ export const TutorRequestSchema = z
       .optional(),
   })
   .strict()
-  .refine((r) => r.mode !== "ask" || (r.text ?? "").trim().length > 0, {
-    message: "text is required for ask",
+  .refine((r) => (r.mode !== "ask" && r.mode !== "talk") || (r.text ?? "").trim().length > 0, {
+    message: "text is required for ask and talk",
     path: ["text"],
   });
 
