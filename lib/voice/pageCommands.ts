@@ -22,6 +22,7 @@ export type PageCommand =
   | { kind: "lab" }
   | { kind: "exam" }
   | { kind: "read" }
+  | { kind: "demo" }
   | { kind: "rewards"; which: RewardsCommand }
   | { kind: "where" }
   | { kind: "help" }
@@ -117,6 +118,8 @@ export function parsePageCommand(input: string, catalog: LessonMeta[]): PageComm
     return { kind: "lessons" };
   if (/^(?:(?:open |start |use )?(?:the )?(?:camera|camera reader|page reader|reader)|(?:read|scan) (?:a |my |this |the )?(?:page|book|textbook|worksheet)(?: for me)?|read a page)$/.test(t))
     return { kind: "read" };
+  if (/^(?:(?:play |open |start |show (?:me )?)?(?:the )?(?:judges? )?demo(?: mode)?|asha(?: s)? (?:demo|story)|(?:play )?asha)$/.test(t))
+    return { kind: "demo" };
 
   for (const [kind, re] of INDIC_NAV) if (re.test(t)) return { kind } as PageCommand;
 
@@ -186,7 +189,7 @@ export function progressSummary(catalog: LessonMeta[], rows: (ProgressLike & Rev
 }
 
 export const PAGE_HELP =
-  "You can say: continue, revision, open and a lesson name like open percentages, list lessons, read a page, maths lab, exam practice, how am I doing, my streak, my badges, weekly challenge, certificate, settings, home, where am I, louder, quieter, slower, or faster.";
+  "You can say: continue, revision, open and a lesson name like open percentages, list lessons, read a page, maths lab, demo, exam practice, how am I doing, my streak, my badges, weekly challenge, certificate, settings, home, where am I, louder, quieter, slower, or faster.";
 
 /** Spoken orientation for non-lesson pages. */
 /**
@@ -246,6 +249,8 @@ export function pageOrientation(pathname: string): string {
     return "Pilot study tools, for researchers. Turn an anonymised study log on or off for a participant code, and save it. Students do not need this page.";
   if (pathname.startsWith("/read"))
     return "Read a page. Press Take a photo of a page and hold the phone flat above the page. VaaNi reads it aloud, then you can ask for an explanation or ask questions about it. It needs the internet.";
+  if (pathname.startsWith("/demo"))
+    return "Demo page: Asha's three moments, about three minutes. Press Tab to reach Play all three moments. Press Escape to stop.";
   if (pathname.startsWith("/lab"))
     return "Audio Maths Lab. Hear numbers, fractions and percentages as sound, and work through sums step by step. Say help to hear what you can do.";
   return "VaaNi.";

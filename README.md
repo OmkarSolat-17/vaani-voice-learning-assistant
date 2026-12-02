@@ -14,8 +14,10 @@ speech recognition and no AI provider.
 
 ![status](https://img.shields.io/badge/status-prototype-orange) ![tests](https://img.shields.io/badge/unit%20tests-1821%20passing-brightgreen) ![wcag](https://img.shields.io/badge/axe%20WCAG%202.2%20AA-0%20violations-brightgreen) ![license](https://img.shields.io/badge/license-MIT-blue)
 
-**Judges and teachers:** press **Try it now** on the home page, or follow the 3-step
-guide at `/guide`. No account needed. One-page pitch: [docs/PITCH.md](docs/PITCH.md).
+**Judges and teachers:** open **`/demo`** (or say "judges demo") to hear Asha's three
+moments in under 3 minutes: an Audio Graph, a sign slip caught while solving out loud,
+and the same lesson in Gujarati. Every VaaNi line in the demo comes from the real
+engines. Then press **Try it now**, or follow the 3-step guide at `/guide`. No account needed. One-page pitch: [docs/PITCH.md](docs/PITCH.md).
 Demo video script: [docs/DEMO_SCRIPT.md](docs/DEMO_SCRIPT.md). Tester kit:
 [docs/TESTERS.md](docs/TESTERS.md). How children's data is handled: `/privacy`.
 

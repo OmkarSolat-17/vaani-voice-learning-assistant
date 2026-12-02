@@ -889,6 +889,28 @@ def main():
         gc.close()
         print("ok  lesson: 'hear the graph' plays the line then describes it; Gujarati braille notes download as .brf")
 
+        # 14. Demo mode for judges, and the home page's Hear VaaNi sample
+        dc = browser.new_context()
+        dc.add_init_script("localStorage.setItem('vaani-settings', JSON.stringify({onboarded: true}))")
+        dp = dc.new_page()
+        dp.on("pageerror", lambda e: errors.append(str(e)))
+        dp.goto(BASE + "/")
+        expect(dp.get_by_test_id("hear-vaani")).to_have_text(re.compile("Hear VaaNi"))
+        tell(dp, "judges demo")
+        expect(dp).to_have_url(BASE + "/demo")
+        expect(dp.get_by_role("heading", level=1)).to_have_text("Demo: Asha's three moments")
+        expect(dp.get_by_test_id("demo-play-all")).to_contain_text(re.compile(r"about [23] minutes"))
+        dp.goto(BASE + "/demo?fast=1")
+        dp.get_by_test_id("demo-play-all").click()
+        dt = dp.get_by_test_id("demo-transcript")
+        expect(dt).to_contain_text("Demo finished", timeout=20000)
+        for line in ("crosses the y axis at 1 and the x axis at minus 1 half", "kept its sign", "x equals 4", "ગુજરાતીમાં સમજાવો", "y અક્ષ"):
+            expect(dt).to_contain_text(line)
+        dp.get_by_test_id("demo-moment-solve").get_by_role("link").click()
+        expect(dp.get_by_test_id("lab-reply")).to_contain_text("2 x plus 5 equals 13")
+        dc.close()
+        print("ok  demo mode: 'judges demo' opens Asha's 3 moments; graph, solve slip and Gujarati all play; try-it link opens the solver")
+
         if errors:
             raise SystemExit("page errors: " + "; ".join(errors))
         browser.close()

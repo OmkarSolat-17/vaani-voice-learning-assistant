@@ -6,6 +6,7 @@ import { AudioTour } from "@/components/Onboarding/AudioTour";
 import { RevisionCard } from "@/components/Home/RevisionCard";
 import { strings } from "@/lib/i18n/strings";
 import { groupBySubject, subjectInfo } from "@/lib/lessons/subjects";
+import { HearVaaNi } from "@/components/Home/HearVaaNi";
 
 // A glyph per lesson for the card tile (decorative; the title says it all).
 const GLYPH: Record<string, string> = {
@@ -38,17 +39,15 @@ const SUBJECT_BLURB: Record<string, string> = {
   "Artificial Intelligence": "From CBSE subject 417: what AI is, how an AI project is built, how to judge a model, and how computers understand language.",
 };
 
-const FEATURES = [
-  { title: "Explains out loud", text: "Every idea is told like a teacher would, with Indian examples: rupees, marks, cricket, monsoon winds." },
-  { title: "Answers your questions", text: "Ask “why do we divide by 100?” by voice or keyboard. Answers come from the lesson." },
-  { title: "Never stuck", text: "Say repeat, simpler, example, hint, go back or where am I, at any moment." },
-  { title: "Works with screen readers", text: "Built for NVDA, JAWS, VoiceOver and TalkBack, keyboard only and offline. Explanations in English, Hindi and Gujarati." },
+const MORE = [
+  { href: "/lab", title: "Audio Maths Lab", text: "Hear graphs as sound, solve equations out loud step by step, and play with fractions by ear." },
+  { href: "/read", title: "Read a page", text: "Photograph a textbook page; VaaNi reads it aloud, describes diagrams and explains it." },
+  { href: "/revise", title: "Daily revision", text: "A few spoken questions a day on ideas that are due, so nothing is forgotten." },
+  { href: "/exam", title: "Exam practice", text: "A spoken paper with extra time, no hints and answers read back before you hand in." },
 ];
-
 export default function Home() {
   const lessons = listLessons();
   const catalog = lessons.map(toLessonMeta);
-  const topic = (id: string) => lessons.find((l) => l.id === id)?.topic ?? id;
   const ideas = lessons.reduce((t, l) => t + l.concepts.length, 0);
   const groups = groupBySubject(lessons);
 
@@ -60,12 +59,18 @@ export default function Home() {
           <h1 className="text-5xl font-extrabold sm:text-6xl">{strings.appName}</h1>
           <p className="gradient-text text-2xl font-bold sm:text-3xl">{strings.tagline}</p>
           <p className="max-w-2xl text-lg text-muted">{strings.intro}</p>
-          <p className="flex flex-wrap items-center gap-3">
+          <div className="flex flex-wrap items-start gap-3">
             <Link href="/learn/math-percentages?try=1" className="btn btn-primary btn-lg" data-testid="try-now">
               Try it now: start a lesson
             </Link>
+            <HearVaaNi />
+          </div>
+          <p className="flex flex-wrap gap-x-5 gap-y-1">
+            <Link href="/demo" className="link" data-testid="demo-link">
+              Judges: watch Asha&apos;s 3-minute demo
+            </Link>
             <Link href="/guide" className="link">
-              Judges and teachers: try VaaNi in 3 steps
+              Try VaaNi yourself in 3 steps
             </Link>
           </p>
           <ul className="flex flex-wrap gap-2 text-sm" aria-label="At a glance">
@@ -89,27 +94,6 @@ export default function Home() {
       </header>
 
       <AudioTour />
-
-      <section aria-labelledby="reader-heading" className="card lift relative flex flex-col gap-2 sm:flex-row sm:items-center sm:gap-5">
-        <span
-          aria-hidden="true"
-          className="grid h-14 w-14 shrink-0 place-items-center rounded-2xl text-2xl text-accent-ink"
-          style={{ background: "var(--accent-grad)" }}
-        >
-          📷
-        </span>
-        <div className="flex flex-col gap-1">
-          <h2 id="reader-heading" className="text-2xl font-bold">
-            <Link href="/read" className="text-ink no-underline after:absolute after:inset-0 after:rounded-[1.25rem] hover:underline">
-              New: read any page with your camera
-            </Link>
-          </h2>
-          <p className="text-muted">
-            Photograph a textbook page or worksheet. VaaNi reads it aloud, describes diagrams in words, explains it and
-            answers your questions, in English, Hindi or Gujarati.
-          </p>
-        </div>
-      </section>
 
       <div className="flex flex-col gap-5 lg:flex-row lg:[&>*]:flex-1">
         <ContinueLearning catalog={catalog} />
@@ -140,9 +124,9 @@ export default function Home() {
                   </p>
                 </div>
                 {SUBJECT_BLURB[subject] ? <p className="text-muted">{SUBJECT_BLURB[subject]}</p> : null}
-                <ol className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                <ol className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
                   {list.map((l, i) => (
-                    <li key={l.id} className="card lift relative flex flex-col gap-3">
+                    <li key={l.id} className="card lift relative flex flex-col gap-2 !py-4">
                       <div className="flex items-start gap-3">
                         <span
                           aria-hidden="true"
@@ -166,11 +150,7 @@ export default function Home() {
                           </p>
                         </div>
                       </div>
-                      <p>{l.objectives[0]}</p>
-                      {l.prerequisites.length ? (
-                        <p className="text-sm text-muted">Builds on: {l.prerequisites.map(topic).join(", ")}</p>
-                      ) : null}
-                      <p className="mt-auto">
+                      <p className="mt-auto text-sm">
                         {l.status === "reviewed" && l.review ? (
                           <span className="chip chip-teal">
                             Reviewed by {l.review.reviewer}, {l.review.role}, on {l.review.date}.
@@ -196,25 +176,27 @@ export default function Home() {
         )}
       </section>
 
-      <section aria-labelledby="how-heading" className="flex flex-col gap-4">
-        <h2 id="how-heading" className="text-3xl font-bold">
-          How to use VaaNi
+      <section aria-labelledby="more-heading" className="flex flex-col gap-4">
+        <h2 id="more-heading" className="text-3xl font-bold">
+          More ways to learn
         </h2>
-        <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          {FEATURES.map((f, i) => (
-            <li key={f.title} className="card flex flex-col gap-2">
-              <span aria-hidden="true" className="text-saffron text-sm font-extrabold">
-                0{i + 1}
-              </span>
-              <h3 className="text-lg font-bold">{f.title}</h3>
-              <p className="text-muted">{f.text}</p>
+        <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+          {MORE.map((m) => (
+            <li key={m.href} className="card lift relative flex flex-col gap-1 !py-4">
+              <h3 className="text-lg font-bold">
+                <Link href={m.href} className="text-ink no-underline after:absolute after:inset-0 after:rounded-[1.25rem] hover:underline">
+                  {m.title}
+                </Link>
+              </h3>
+              <p className="text-sm text-muted">{m.text}</p>
             </li>
           ))}
         </ul>
         <p className="text-muted">
-          Press Start, then listen. Say or type <strong className="text-ink">next</strong> to move on. Press{" "}
-          <span className="kbd">Alt+Shift+?</span> in a lesson for keyboard shortcuts. Using a screen reader? Turn on
-          screen-reader mode in{" "}
+          In a lesson, say or type <strong className="text-ink">next</strong>, <strong className="text-ink">repeat</strong>,{" "}
+          <strong className="text-ink">simpler</strong>, <strong className="text-ink">why</strong> or{" "}
+          <strong className="text-ink">where am I</strong> at any moment; press <span className="kbd">Alt+Shift+?</span> for
+          keyboard shortcuts. Using NVDA, JAWS, VoiceOver or TalkBack? Turn on screen-reader mode in{" "}
           <Link href="/settings" className="link">
             Settings
           </Link>{" "}
