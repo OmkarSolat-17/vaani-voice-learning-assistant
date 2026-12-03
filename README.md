@@ -12,14 +12,17 @@ the student stopped.
 Everything works **by keyboard and screen reader alone**, even with no microphone, no
 speech recognition and no AI provider.
 
-![status](https://img.shields.io/badge/status-prototype-orange) ![tests](https://img.shields.io/badge/unit%20tests-2442%20passing-brightgreen) ![wcag](https://img.shields.io/badge/axe%20WCAG%202.2%20AA-0%20violations-brightgreen) ![license](https://img.shields.io/badge/license-MIT-blue)
+![status](https://img.shields.io/badge/status-prototype-orange) ![tests](https://img.shields.io/badge/unit%20tests-2450%20passing-brightgreen) ![wcag](https://img.shields.io/badge/axe%20WCAG%202.2%20AA-0%20violations-brightgreen) ![license](https://img.shields.io/badge/license-MIT-blue)
 
 **Judges and teachers:** open **`/demo`** (or say "judges demo") to hear Asha's three
 moments in under 3 minutes: an Audio Graph, a sign slip caught while solving out loud,
 and the same lesson in Gujarati. Every VaaNi line in the demo comes from the real
 engines. Then press **Try it now**, or follow the 3-step guide at `/guide`. No account needed. One-page pitch: [docs/PITCH.md](docs/PITCH.md).
-Demo video script: [docs/DEMO_SCRIPT.md](docs/DEMO_SCRIPT.md). Tester kit:
-[docs/TESTERS.md](docs/TESTERS.md). How children's data is handled: `/privacy`.
+Demo day (3-minute script, checklist, backup plan, likely questions, 90-second video):
+[docs/DEMO_SCRIPT.md](docs/DEMO_SCRIPT.md). Slides: [docs/VaaNi_pitch.pptx](docs/VaaNi_pitch.pptx)
+(speaker notes included; rebuild with `python3 scripts/make_slides.py`). Teachers and
+researchers: `/teachers`. Tester kit: [docs/TESTERS.md](docs/TESTERS.md). How children's
+data is handled: `/privacy`.
 
 ---
 
@@ -129,7 +132,7 @@ student. Keys are only ever read on the server.
 | --- | --- |
 | `npm run dev` / `build` / `start` | Next.js dev server / production build / serve |
 | `npm run check` | typecheck + lint (0 warnings) + unit tests |
-| `npm test` | 2442 Vitest unit, content, property and API tests |
+| `npm test` | 2450 Vitest unit, content, property and API tests |
 | `npm run e2e` | Keyboard-only acceptance walk-through, 45 checks (needs a running app + Playwright) |
 | `npm run a11y` | axe-core WCAG 2.2 AA scan of every page in all three themes (138 scans) |
 | `npm run budget` | Fails if any page loads more than 260 KB of gzipped JavaScript |
@@ -261,7 +264,8 @@ What was tested automatically and what still needs human testing is listed hones
 
 ```
 app/                     routes: / (home), /learn/[id], /progress, /revise, /lab, /phone,
-                         /exam, /teacher, /author, /pilot, /settings, /api/tutor,
+                         /exam, /read, /demo, /guide, /privacy, /teachers, /teacher,
+                         /author, /pilot, /settings, /api/tutor, /api/read,
                          /api/phone/*, /api/whatsapp/*
 components/              Learn (VoiceStatus, AnswerInput, TranscriptLog), VoiceControls,
                          Home, Progress, Settings, Layout, AccessibleUI (Announcer)
@@ -284,7 +288,8 @@ lib/pilot/               anonymised pilot study log and summary
 lib/settings/, lib/a11y/, lib/audio/, lib/i18n/
 public/sw.js             service worker (offline pages and build files)
 scripts/                 acceptance.py (e2e), axe_audit.py (WCAG scan),
-                         js_budget.mjs, lowend.py (low-end phone check)
+                         js_budget.mjs, lowend.py (low-end phone check),
+                         make_slides.py (pitch deck)
 tests/unit/              Vitest unit + API tests
 docs/                    AUDIT, MASTERY, CURRICULUM, AUTHORING, REVIEW, PILOT (+ pilot/),
                          VISION, LANGUAGES, OFFLINE, PHONE, DEPLOY

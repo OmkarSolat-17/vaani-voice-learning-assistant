@@ -11,7 +11,8 @@ that students use. Nothing is a recording or a mock-up.
 - [Questions judges are likely to ask](#questions-judges-are-likely-to-ask)
 - [The 90-second video](#the-90-second-video)
 
-The story is in [PITCH.md](PITCH.md). Asha is a made-up Class 9 student, blind and in Gujarati medium. Say that
+The story is in [PITCH.md](PITCH.md), and the slides are [VaaNi_pitch.pptx](VaaNi_pitch.pptx) (slide 4 is where the
+live demo goes; the words to say are in the speaker notes). Asha is a made-up Class 9 student, blind and in Gujarati medium. Say that
 she is made up whenever you introduce her.
 
 ## The 3-minute live pitch

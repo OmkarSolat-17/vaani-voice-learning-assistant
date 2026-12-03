@@ -72,11 +72,11 @@ get a weekly report in their own language.
 ## Evidence so far (honest)
 
 - **Tested automatically on every change:**
-  - 2,442 unit tests;
+  - 2,450 unit tests;
   - a 45-step walk-through by keyboard alone, including a whole lesson in Gujarati, the
     demo and offline use;
   - an accessibility scan (axe) of every page in three themes, with 0 violations;
-  - a slow-phone check (7.2 s to a usable lesson on an emulated low-end phone and slow
+  - a slow-phone check (about 7 s to a usable lesson on an emulated low-end phone and slow
     3G).
 - **Not yet tested with blind students or with real screen readers.** The lessons are
   drafts written by the team, and no teacher has reviewed them yet. The Hindi and
@@ -102,3 +102,6 @@ Open the site and press **Judges: watch Asha's 3-minute demo**, then **Try it no
 follow the 3-step guide at `/guide`. No account needed. Teachers: see `/teachers`.
 
 Built by Krishna Kumar Maurya and Omkar Solat.
+
+Slides for the pitch: [VaaNi_pitch.pptx](VaaNi_pitch.pptx), with the words to say in the speaker notes. The live
+demo plan, checklist and backup plan are in [DEMO_SCRIPT.md](DEMO_SCRIPT.md).
