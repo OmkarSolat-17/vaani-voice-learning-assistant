@@ -1,6 +1,7 @@
 # Tester kit: a 30-minute session with a blind student
 
-Use this for the first 3 to 5 testers, before the full pilot in [PILOT.md](PILOT.md).
+Use this for the first 3 to 5 testers, before the full pilot in [PILOT.md](PILOT.md). How to
+find testers and a teacher, with messages ready to send: [OUTREACH.md](OUTREACH.md).
 Get written consent from a parent and the school first (forms in English, Hindi and
 Gujarati in `docs/pilot/`). The student can stop at any time.
 

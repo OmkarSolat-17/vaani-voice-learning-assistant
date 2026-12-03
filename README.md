@@ -21,7 +21,8 @@ engines. Then press **Try it now**, or follow the 3-step guide at `/guide`. No a
 Demo day (3-minute script, checklist, backup plan, likely questions, 90-second video):
 [docs/DEMO_SCRIPT.md](docs/DEMO_SCRIPT.md). Slides: [docs/VaaNi_pitch.pptx](docs/VaaNi_pitch.pptx)
 (speaker notes included; rebuild with `python3 scripts/make_slides.py`). Teachers and
-researchers: `/teachers`. Tester kit: [docs/TESTERS.md](docs/TESTERS.md). How children's
+researchers: `/teachers`. Tester kit: [docs/TESTERS.md](docs/TESTERS.md). Reaching schools,
+teachers and testers: [docs/OUTREACH.md](docs/OUTREACH.md). How children's
 data is handled: `/privacy`.
 
 ---

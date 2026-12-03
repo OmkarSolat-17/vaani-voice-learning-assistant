@@ -83,7 +83,8 @@ get a weekly report in their own language.
   Gujarati are drafts awaiting a native speaker. The recorded voice has not been listened
   to by students.
 - Ready for a pilot: a tester kit, a session plan, consent forms in three languages and a
-  letter for schools ([TESTERS.md](TESTERS.md), [PILOT.md](PILOT.md)).
+  letter for schools ([TESTERS.md](TESTERS.md), [PILOT.md](PILOT.md),
+  [OUTREACH.md](OUTREACH.md)).
 - *Tester sessions and teacher reviews: to be added here as they happen. We will report
   what went wrong as well as what worked.*
 

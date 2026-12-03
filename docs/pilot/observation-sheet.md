@@ -14,7 +14,7 @@ Print it, or copy it into a document on the study computer. See [PILOT.md](../PI
 | Device and browser | phone / laptop / desktop; Chrome / Edge; version ______ |
 | Screen reader | none / TalkBack / NVDA / JAWS / VoiceOver / other ______ |
 | Input mostly used | voice / keyboard / screen reader / mix |
-| Language | English / Hindi / Gujarati help |
+| Language | English / Hindi / Gujarati |
 | Study log on in `/pilot` | yes / no |
 | Facilitator / observer initials | ____ / ____ |
 
