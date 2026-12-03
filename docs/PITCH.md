@@ -72,7 +72,7 @@ get a weekly report in their own language.
 ## Evidence so far (honest)
 
 - **Tested automatically on every change:**
-  - 2,450 unit tests;
+  - 2,455 unit tests;
   - a 45-step walk-through by keyboard alone, including a whole lesson in Gujarati, the
     demo and offline use;
   - an accessibility scan (axe) of every page in three themes, with 0 violations;

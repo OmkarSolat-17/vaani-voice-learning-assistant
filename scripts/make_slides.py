@@ -389,14 +389,14 @@ footer(s, "Progress stays on the device. Nothing is uploaded unless the student 
 s = new_slide(
     "Evidence so far",
     "What we've tested, and what we haven't",
-    "Here is what we have tested, and what we haven't. Every change is tested automatically: 2,450 unit tests, a 45-step walk-through by keyboard alone that includes a whole lesson in Gujarati, "
+    "Here is what we have tested, and what we haven't. Every change is tested automatically: 2,455 unit tests, a 45-step walk-through by keyboard alone that includes a whole lesson in Gujarati, "
     "the demo and offline use, and an accessibility scan of every page. But no blind student has used VaaNi yet, no screen-reader user has tested it, "
     "no teacher has reviewed the lessons and no native speaker has checked the Hindi and Gujarati. Every lesson is labelled as a draft. We have a pilot kit ready.",
 )
 card(s, 0.7, 2.0, 5.85, 4.5)
 text(s, 0.95, 2.15, 5.4, 0.6, [[("Tested automatically", {"bold": True, "color": ACCENT, "size": 26})]])
 bullets(s, 0.95, 2.85, 5.4, 3.6, [
-    "2,450 unit tests",
+    "2,455 unit tests",
     "A 45-step keyboard walk-through, with a whole Gujarati lesson and offline use",
     "0 accessibility violations in 138 scans",
 ], size=22, mark="✓")

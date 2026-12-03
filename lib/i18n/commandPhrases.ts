@@ -127,14 +127,17 @@ export const INDIC_COMMANDS: Partial<Record<CommandKind, string[]>> = {
   inHindi: [
     "hindi mein samjhao", "hindi me samjhao", "hindi mein batao", "hindi me batao", "hindi mein", "hindi me", "in hindi", "explain in hindi", "hindi",
     "हिंदी में समझाओ", "हिंदी में बताओ", "हिंदी में", "हिन्दी में समझाओ", "हिन्दी में",
-    "hindi ma samjavo", "હિન્દીમાં સમજાવો",
+    "hindi ma samjavo", "hindi mein samjao", "hindi me samjao", "hindi ma samjao", "હિન્દીમાં સમજાવો",
   ],
   inGujarati: [
     "gujarati ma samjavo", "gujarati ma", "gujarati mein samjhao", "in gujarati", "explain in gujarati", "gujarati",
+    "gujarati ma samjao", "gujarati ma samjhavo", "gujarati me samjao", "gujarati mein samjao", "gujarati me samjhao",
+    "gujrati ma samjavo", "gujrati ma samjao", "gujrati",
     "ગુજરાતીમાં સમજાવો", "ગુજરાતીમાં", "ગુજરાતી માં સમજાવો", "गुजराती में समझाओ",
   ],
   inEnglish: [
     "english mein samjhao", "english me samjhao", "english mein", "english me", "in english", "explain in english", "english", "english ma samjavo",
+    "english ma samjao", "english me samjao", "english mein samjao",
     "इंग्लिश में समझाओ", "अंग्रेजी में समझाओ", "इंग्लिश में", "અંગ્રેજીમાં સમજાવો", "ઇંગ્લિશમાં",
   ],
 };

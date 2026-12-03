@@ -12,7 +12,7 @@ the student stopped.
 Everything works **by keyboard and screen reader alone**, even with no microphone, no
 speech recognition and no AI provider.
 
-![status](https://img.shields.io/badge/status-prototype-orange) ![tests](https://img.shields.io/badge/unit%20tests-2450%20passing-brightgreen) ![wcag](https://img.shields.io/badge/axe%20WCAG%202.2%20AA-0%20violations-brightgreen) ![license](https://img.shields.io/badge/license-MIT-blue)
+![status](https://img.shields.io/badge/status-prototype-orange) ![tests](https://img.shields.io/badge/unit%20tests-2455%20passing-brightgreen) ![wcag](https://img.shields.io/badge/axe%20WCAG%202.2%20AA-0%20violations-brightgreen) ![license](https://img.shields.io/badge/license-MIT-blue)
 
 **Judges and teachers:** open **`/demo`** (or say "judges demo") to hear Asha's three
 moments in under 3 minutes: an Audio Graph, a sign slip caught while solving out loud,
@@ -133,7 +133,7 @@ student. Keys are only ever read on the server.
 | --- | --- |
 | `npm run dev` / `build` / `start` | Next.js dev server / production build / serve |
 | `npm run check` | typecheck + lint (0 warnings) + unit tests |
-| `npm test` | 2450 Vitest unit, content, property and API tests |
+| `npm test` | 2455 Vitest unit, content, property and API tests |
 | `npm run e2e` | Keyboard-only acceptance walk-through, 45 checks (needs a running app + Playwright) |
 | `npm run a11y` | axe-core WCAG 2.2 AA scan of every page in all three themes (138 scans) |
 | `npm run budget` | Fails if any page loads more than 260 KB of gzipped JavaScript |

@@ -163,3 +163,15 @@ describe("glossary and Hindi navigation", () => {
     expect(parsePageCommand(said, catalog).kind).toBe(kind);
   });
 });
+
+describe("everyday spellings of 'explain in …'", () => {
+  it.each([
+    ["gujarati ma samjao", "inGujarati"],
+    ["Gujarati ma samjhavo", "inGujarati"],
+    ["gujrati ma samjavo", "inGujarati"],
+    ["hindi me samjao", "inHindi"],
+    ["english ma samjao", "inEnglish"],
+  ])("%s switches the language", (said, kind) => {
+    expect(matchCommand(said)).toBe(kind);
+  });
+});

@@ -273,7 +273,7 @@ export function RevisionSession({
     <div className="flex flex-col gap-6">
       <h1 className="text-3xl font-bold">Daily revision</h1>
 
-      {phase === "loading" ? <p className="text-muted">Loading…</p> : null}
+      {phase === "loading" ? <p className="text-muted" role="status">Finding the ideas that are due today…</p> : null}
 
       {phase === "ready" ? (
         items.length === 0 ? (
