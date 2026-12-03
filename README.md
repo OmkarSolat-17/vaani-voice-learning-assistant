@@ -131,7 +131,7 @@ student. Keys are only ever read on the server.
 | `npm run check` | typecheck + lint (0 warnings) + unit tests |
 | `npm test` | 2442 Vitest unit, content, property and API tests |
 | `npm run e2e` | Keyboard-only acceptance walk-through, 45 checks (needs a running app + Playwright) |
-| `npm run a11y` | axe-core WCAG 2.2 AA scan of every page in all three themes (135 scans) |
+| `npm run a11y` | axe-core WCAG 2.2 AA scan of every page in all three themes (138 scans) |
 | `npm run budget` | Fails if any page loads more than 260 KB of gzipped JavaScript |
 | `npm run lowend` | Lesson load time with a 6× slower CPU and slow 3G (a ~₹8,000 phone) |
 | `npm run lesson:check` | Checks every lesson for the ear (symbols, sight words, long sentences) and grades every answer, also as spoken ([docs/AUTHORING.md](docs/AUTHORING.md)) |

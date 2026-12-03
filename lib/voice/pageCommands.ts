@@ -193,8 +193,7 @@ export function progressSummary(catalog: LessonMeta[], rows: (ProgressLike & Rev
   return parts.join(" ") + next;
 }
 
-export const PAGE_HELP =
-  "You can say: continue, revision, open and a lesson name like open percentages, list lessons, read a page, maths lab, demo, exam practice, how am I doing, my streak, my badges, weekly challenge, certificate, settings, home, where am I, louder, quieter, slower, or faster.";
+export { PAGE_HELP } from "@/lib/voice/pageHelp";
 
 /** Spoken orientation for non-lesson pages. */
 /**

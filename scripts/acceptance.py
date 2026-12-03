@@ -458,8 +458,13 @@ def main():
         expect(transcript(op).locator("li").filter(has_text="Correct").first).to_be_visible()
         op.get_by_role("link", name="Maths Lab").first.click()
         expect(op.get_by_role("heading", level=1, name="Audio Maths Lab")).to_be_visible()
+        # Page voice commands load on first use; they must still work offline.
+        tell(op, "for teachers")
+        expect(op.get_by_role("heading", level=1, name="For teachers and researchers")).to_be_visible()
+        tell(op, "list lessons")
+        expect(op.get_by_test_id("page-reply")).to_contain_text("Percentages")
         of.set_offline(False)
-        print("ok  offline: all pages saved; with no internet a lesson, tutor answers, grading and the lab work")
+        print("ok  offline: all pages saved; with no internet a lesson, tutor answers, grading, the lab and voice commands work")
         of.close()
 
         # 10j. Phone line: webhooks are off without keys; the simulator runs a call
@@ -588,7 +593,8 @@ def main():
         share_path = dl.value.path()
         assert dl.value.suggested_filename.startswith("vaani-asha-"), dl.value.suggested_filename
         exp_.goto(BASE + "/")
-        exp_.get_by_role("link", name="Teacher view").click()
+        exp_.get_by_role("navigation", name="Main").get_by_role("link", name="For teachers").click()
+        exp_.get_by_role("link", name="Teacher view", exact=True).click()
         expect(exp_.get_by_role("heading", level=1, name="Teacher view")).to_be_visible()
         exp_.get_by_test_id("teacher-files").set_input_files(share_path)
         expect(exp_.get_by_role("heading", name="What the class needs to revise")).to_be_focused()

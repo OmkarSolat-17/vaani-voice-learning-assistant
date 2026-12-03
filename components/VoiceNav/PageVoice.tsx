@@ -11,17 +11,14 @@ import { ariaShortcut, shortcutLabel } from "@/lib/a11y/shortcuts";
 import { recommendNext, type LessonMeta } from "@/lib/learning/recommend";
 import { getProgressRepository, getStudentId } from "@/lib/progress/store";
 import { dueCards, revisionInvite } from "@/lib/learning/revision";
-import {
-  PAGE_HELP,
-  arrivalText,
-  lessonsList,
-  pageOrientation,
-  parsePageCommand,
-  progressSummary,
-} from "@/lib/voice/pageCommands";
+import { PAGE_HELP } from "@/lib/voice/pageHelp";
 import { tryLab } from "@/lib/lab/bus";
 import { currentRewards } from "@/lib/motivation/store";
-import { localDay, rewardsReply } from "@/lib/motivation/rewards";
+
+// The command parser and the spoken page texts load on first use, so they
+// don't add to every page (lesson pages never show this bar). The service
+// worker saves lazily loaded files too, so this works offline.
+const loadCommands = () => import("@/lib/voice/pageCommands");
 
 const ACTION_WORD = { continue: "Continuing", start: "Starting", revise: "Revising", review: "Reviewing", done: "Reviewing" };
 
@@ -78,7 +75,15 @@ export function PageVoice({ catalog }: { catalog: LessonMeta[] }) {
     async (input: string) => {
       // In the Maths Lab, lab phrases ("move 3 right", "50 percent") go to the lab first.
       if (pathname.startsWith("/lab") && tryLab(input)) return;
-      const cmd = parsePageCommand(input, catalog);
+      let pc: Awaited<ReturnType<typeof loadCommands>>;
+      let rw: typeof import("@/lib/motivation/rewards");
+      try {
+        [pc, rw] = await Promise.all([loadCommands(), import("@/lib/motivation/rewards")]);
+      } catch {
+        return say("Sorry, voice commands could not load. Please reload the page.");
+      }
+      const { arrivalText, lessonsList, pageOrientation, progressSummary } = pc;
+      const cmd = pc.parsePageCommand(input, catalog);
       const topic = (id: string) => catalog.find((l) => l.id === id)?.topic ?? "the lesson";
       switch (cmd.kind) {
         case "open":
@@ -131,7 +136,7 @@ export function PageVoice({ catalog }: { catalog: LessonMeta[] }) {
           router.push("/lab");
           return say(arrivalOn() ? "Opening the Maths Lab." : pageOrientation("/lab"));
         case "rewards":
-          return say(rewardsReply(cmd.which, currentRewards(), localDay(), { lang: settingsRef.current.lang, where: "page" }));
+          return say(rw.rewardsReply(cmd.which, currentRewards(), rw.localDay(), { lang: settingsRef.current.lang, where: "page" }));
         case "where":
           return say(arrivalText(pathname, catalog, await progressRows(), new Date().toISOString()));
         case "help":
@@ -179,9 +184,11 @@ export function PageVoice({ catalog }: { catalog: LessonMeta[] }) {
     if (first && !activated) return;
     if (!arrivalOn() || !settingsRef.current.onboarded) return;
     let alive = true;
-    void progressRows().then((rows) => {
-      if (alive) say(arrivalText(pathname, catalog, rows, new Date().toISOString()), { queue: true });
-    });
+    void Promise.all([progressRows(), loadCommands()])
+      .then(([rows, pc]) => {
+        if (alive) say(pc.arrivalText(pathname, catalog, rows, new Date().toISOString()), { queue: true });
+      })
+      .catch(() => {});
     return () => {
       alive = false;
     };
