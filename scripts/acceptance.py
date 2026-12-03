@@ -934,7 +934,31 @@ def main():
         dp.get_by_test_id("demo-moment-solve").get_by_role("link").click()
         expect(dp.get_by_test_id("lab-reply")).to_contain_text("2 x plus 5 equals 13")
         dc.close()
-        print("ok  demo mode: 'judges demo' opens Asha's 3 moments; graph, solve slip and Gujarati all play; try-it link opens the solver")
+        # A device with no Gujarati voice: Moment 3 says so instead of going silent.
+        fake_voices = """
+          window.SpeechSynthesisUtterance = class { constructor(t) { this.text = t; } };
+          speechSynthesis.getVoices = () => VOICES;
+          speechSynthesis.speak = (u) => setTimeout(() => u.onend && u.onend(), 20);
+          speechSynthesis.cancel = () => {};
+        """
+        for voices, warned in (('[{name: "Test English", lang: "en-US", default: true, localService: true}]', True),
+                               ('[{name: "Test English", lang: "en-US", default: true, localService: true}, {name: "Test Gujarati", lang: "gu-IN", default: false, localService: true}]', False)):
+            nc = browser.new_context()
+            nc.add_init_script("localStorage.setItem('vaani-settings', JSON.stringify({onboarded: true}))")
+            nc.add_init_script(fake_voices.replace("VOICES", voices))
+            np_ = nc.new_page()
+            np_.on("pageerror", lambda e: errors.append(str(e)))
+            np_.goto(BASE + "/demo")
+            np_.get_by_role("button", name="Play Moment 3: Asha switches to Gujarati").click()
+            ndt = np_.get_by_test_id("demo-transcript")
+            expect(ndt).to_contain_text("ગુજરાતીમાં સમજાવો", timeout=20000)
+            if warned:
+                expect(ndt).to_contain_text("This device has no Gujarati voice")
+            else:
+                expect(ndt).not_to_contain_text("no Gujarati voice")
+            np_.keyboard.press("Escape")
+            nc.close()
+        print("ok  demo mode: 'judges demo' opens Asha's 3 moments; graph, solve slip and Gujarati all play; try-it link opens the solver; warns when the device has no Gujarati voice")
 
         # 15. Deeper lessons: worked example spoken in the section, then recap and common mistakes before practice
         rv = browser.new_context()

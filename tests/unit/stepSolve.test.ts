@@ -109,3 +109,19 @@ describe("Solve with me: steps said in words", () => {
     expect(parseStep("what is the capital of france")).toBeNull();
   });
 });
+
+describe("decimals in a spoken or typed step", () => {
+  const s = startSolve("2x+5=13") as SolveState;
+  it("keeps the decimal point: 6.5 is not 6 times 5", () => {
+    const st = parseStep("x = 6.5");
+    expect(st).toMatchObject({ kind: "line", eq: { right: [{ n: 13, d: 2 }] } });
+    expect(applyStep(s, st!).speech).toMatch(/divide by 2/);
+  });
+  it("still ignores a full stop at the end", () => {
+    expect(parseStep("x = 4.")).toMatchObject({ kind: "line", eq: { right: [{ n: 4, d: 1 }] } });
+    expect(parseStep("x = 0.5.")).toMatchObject({ kind: "line", eq: { right: [{ n: 1, d: 2 }] } });
+  });
+  it("reads a decimal in an operation", () => {
+    expect(parseStep("subtract 2.5 from both sides")).toMatchObject({ kind: "op", op: "sub", value: [{ n: 5, d: 2 }] });
+  });
+});

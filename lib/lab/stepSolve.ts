@@ -168,7 +168,8 @@ const termPoly = (s: string): Poly | null => {
 export function parseStep(raw: string): StepInput | null {
   const c = raw
     .toLowerCase()
-    .replace(/[.?!,]/g, " ")
+    // A full stop ends a sentence, but a decimal point ("x = 6.5") must stay.
+    .replace(/[?!,]|\.(?!\d)|(?<!\d)\./g, " ")
     .replace(/\s+/g, " ")
     .trim();
   if (/^(?:hint|help|clue|give me a hint|what next|what now|what do i do|what should i do|next step|i am stuck|i'm stuck|stuck)$/.test(c)) return { kind: "hint" };

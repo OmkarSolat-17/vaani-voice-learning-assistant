@@ -8,6 +8,8 @@ import { playSounds, stopSounds } from "@/lib/lab/player";
 import { soundsLength } from "@/lib/lab/sonify";
 import { estimateMs, type DemoMoment, type DemoSpeaker } from "@/lib/demo/script";
 import { speakLine, stopSpeaking, wait, warmVoice } from "@/lib/demo/speakLine";
+import { hasVoiceFor } from "@/lib/speech/adapters/browserTts";
+import { findClip, loadVoiceManifest } from "@/lib/voice/recorded";
 
 const WHO: Record<DemoSpeaker, string> = { asha: "Asha", vaani: "VaaNi", guide: "Demo" };
 
@@ -63,6 +65,25 @@ export function DemoPlayer({ moments, totalSeconds }: { moments: DemoMoment[]; t
       for (const m of list) {
         if (ctl.signal.aborted) return;
         setNow(m.title);
+        // A device without a Gujarati voice would read Moment 3 silently or in
+        // an English voice. Say so, rather than leave a judge in silence.
+        // Recorded clips don't need a device voice; an empty voice list means
+        // "not loaded yet", so no warning then.
+        const guSteps = m.steps.filter((st) => st.lang === "gu-IN");
+        if (guSteps.length && !fast) await Promise.race([loadVoiceManifest(), wait(400, ctl.signal)]);
+        const noGu =
+          !fast &&
+          settingsRef.current.autoSpeak &&
+          !settingsRef.current.screenReaderMode &&
+          guSteps.some((st) => !findClip(st.text)) &&
+          "speechSynthesis" in window &&
+          window.speechSynthesis.getVoices().length > 0 &&
+          !hasVoiceFor("gu-IN");
+        if (noGu) {
+          const note = "This device has no Gujarati voice, so read the Gujarati lines on screen. The English meaning is shown in brackets.";
+          setLines((l) => [...l, { id: ++id, who: "guide", text: note, lang: "en-IN" }]);
+          await speakLine(note, { lang: "en-IN", rate: settingsRef.current.rate, volume: settingsRef.current.volume, pitch: 0.9, maxMs: 12000, speak: true }, ctl.signal);
+        }
         for (const step of m.steps) {
           if (ctl.signal.aborted) return;
           const s = settingsRef.current;

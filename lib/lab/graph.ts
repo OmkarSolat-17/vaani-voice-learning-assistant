@@ -72,7 +72,8 @@ const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v
 const lowerTidy = (s: string) =>
   s
     .toLowerCase()
-    .replace(/[.?!,]/g, " ")
+    // A full stop ends a sentence, but a decimal point ("0.5x") must stay.
+    .replace(/[?!,]|\.(?!\d)|(?<!\d)\./g, " ")
     .replace(/[−–—]/g, "-")
     .replace(/\s+/g, " ")
     .trim();

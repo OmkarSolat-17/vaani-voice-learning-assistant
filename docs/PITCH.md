@@ -50,7 +50,9 @@ Judges can press **Try it now** straight after and do the same things themselves
   back* work at any moment. A misheard answer is read back to the student instead of
   being marked wrong. Everything also works by keyboard and screen reader alone.
 - **Works where students are.**
-  - On a ₹8,000 Android phone, and offline once saved.
+  - On a slow, cheap phone (checked in an emulation of a ~₹8,000 Android phone on slow
+    3G: a lesson is usable after about 7 s on the first visit and under 1 s after that;
+    not yet on a real phone), and offline once saved.
   - With screen readers: built for NVDA, JAWS, VoiceOver and TalkBack, but not yet tested
     with them.
   - On a basic keypad phone, through a missed-call practice line.

@@ -98,3 +98,18 @@ describe("audio graphs: maths and sound", () => {
     expect(keyToGraph("q", false, START_GRAPH)).toBeNull();
   });
 });
+
+describe("decimals in a graph", () => {
+  const speak = (t: string) => {
+    const a = parseGraph(t, START_GRAPH);
+    return a ? applyGraph(START_GRAPH, a).speech : "";
+  };
+  it("keeps the decimal point: 0.5x is a half, not 0 then 5x", () => {
+    expect(speak("plot y = 0.5x + 1")).toMatch(/^y equals x over 2 plus 1\. A straight line rising/);
+    expect(speak("plot y = 1.5x - 3")).toMatch(/^y equals 3 x over 2 minus 3/);
+    expect(speak("plot y equals 0.5 x plus 1")).toMatch(/x axis at minus 2/);
+  });
+  it("still ignores a full stop at the end", () => {
+    expect(speak("plot y = 2x + 1.")).toMatch(/^y equals 2 x plus 1\./);
+  });
+});
