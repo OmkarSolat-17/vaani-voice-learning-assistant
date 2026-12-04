@@ -129,7 +129,7 @@ Answer honestly. Saying "not yet" earns more trust than a stretch.
   don't work by ear. No teacher has reviewed them yet, and every lesson says *draft, teacher review pending*. The
   Hindi and Gujarati text is waiting for a native-speaker review.
 - **Does it work with screen readers?** It is built for NVDA, JAWS, VoiceOver and TalkBack, and the code is
-  checked automatically for accessibility (0 axe violations in 138 page scans). It has not yet been tested by
+  checked automatically for accessibility (0 axe violations in 141 page scans). It has not yet been tested by
   a screen-reader user. That is the first thing the pilot will check.
 - **What does it cost to run?** Lessons, grading, graphs and the offline tutor run on the phone, so they cost
   nothing per student. The AI tutor and page reader use Gemini's free tier, and VaaNi falls back to offline answers
@@ -143,8 +143,8 @@ Answer honestly. Saying "not yet" earns more trust than a stretch.
 - **What about children's data?** Progress stays on the device. Nothing is uploaded unless a student saves a file
   for their teacher, and India's DPDP rules on children's data are covered on the `/privacy` page
   and [PILOT.md](PILOT.md).
-- **How many lessons?** 20 lessons: 12 maths (Class 8, plus 5 for Classes 9 and 10), 4 science and 4 AI. That's about
-  2 hours 9 minutes of teaching on the main path (about 2 hours 37 minutes with the extras), and every lesson has
+- **How many lessons?** 21 lessons: 13 maths (Class 8, plus 6 for Classes 9 and 10), 4 science and 4 AI. That's about
+  2 hours 16 minutes of teaching on the main path (about 2 hours 45 minutes with the extras), and every lesson has
   Hindi and Gujarati files.
 - **What next?** The pilot with a school, a teacher review of the lessons, native-speaker checks, and then more
   Class 9–10 chapters.

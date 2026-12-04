@@ -41,8 +41,9 @@ Judges can press **Try it now** straight after and do the same things themselves
   labels.
 - **Solve with me.** The student says each step of an equation, and VaaNi checks that
   step: the sign slips, wrong divisions and half-done steps that teachers see every day.
-- **Teaching, not just answers.** 20 lessons and 76 ideas, with about 157 minutes of
-  spoken teaching and 83 worked examples. Each lesson has a recap of common mistakes,
+- **Teaching, not just answers.** 21 lessons and 80 ideas, with about 165 minutes of
+  spoken teaching and 88 worked examples. Bar charts play as notes, and VaaNi
+  works out the mean, median and mode with the student. Each lesson has a recap of common mistakes,
   mastery tracked idea by idea, and spaced revision. Students can ask any question, or
   say *talk freely* to chat about the topic and then *back to the lesson*.
 - **Built for the ear first.** Every lesson line is checked by a script for words that
@@ -73,7 +74,7 @@ get a weekly report in their own language.
 
 - **Tested automatically on every change:**
   - 2,455 unit tests;
-  - a 45-step walk-through by keyboard alone, including a whole lesson in Gujarati, the
+  - a 46-step walk-through by keyboard alone, including a whole lesson in Gujarati, the
     demo and offline use;
   - an accessibility scan (axe) of every page in three themes, with 0 violations;
   - a slow-phone check (about 7 s to a usable lesson on an emulated low-end phone and slow

@@ -16,7 +16,7 @@ from playwright.sync_api import sync_playwright
 BASE = sys.argv[1] if len(sys.argv) > 1 else "http://localhost:3000"
 AXE = (pathlib.Path(__file__).resolve().parent.parent / "node_modules/axe-core/axe.min.js").read_text()
 TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa", "best-practice"]
-PAGES = ["/", "/learn/math-percentages", "/learn/sci-forces", "/learn/ai-evaluation", "/learn/sci-electricity", "/learn/math-linear-two-variables", "/learn/math-trigonometry", "/progress", "/revise", "/settings", "/lab", "/phone", "/exam", "/teacher", "/author", "/pilot", "/read", "/guide", "/privacy", "/demo", "/teachers"]
+PAGES = ["/", "/learn/math-percentages", "/learn/sci-forces", "/learn/ai-evaluation", "/learn/sci-electricity", "/learn/math-linear-two-variables", "/learn/math-trigonometry", "/learn/math-statistics", "/progress", "/revise", "/settings", "/lab", "/phone", "/exam", "/teacher", "/author", "/pilot", "/read", "/guide", "/privacy", "/demo", "/teachers"]
 
 
 # Puts one "needs revision" concept into this browser's progress store.

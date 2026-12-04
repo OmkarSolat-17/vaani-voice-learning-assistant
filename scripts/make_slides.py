@@ -327,13 +327,13 @@ bullets(s, 7.9, 2.0, 4.8, 4.6, [
 s = new_slide(
     "Behind the demo",
     "Teaching, not just answers",
-    "Behind the demo there is a full course: 20 lessons, 12 in maths from Class 8 to Class 10 trigonometry, 4 in science and 4 in AI. "
-    "76 ideas, 314 questions, and about 157 minutes of spoken teaching. Mastery is tracked idea by idea, with daily revision, exam practice with extra time, "
+    "Behind the demo there is a full course: 21 lessons, 13 in maths from Class 8 to Class 10 trigonometry, 4 in science and 4 in AI. "
+    "80 ideas, 332 questions, and about 165 minutes of spoken teaching. Mastery is tracked idea by idea, with daily revision, exam practice with extra time, "
     "a teacher view, a weekly report for parents in their language, and a missed-call practice line for basic keypad phones.",
 )
 tiles = [
-    ("20", "lessons: 12 maths, 4 science, 4 AI"),
-    ("76", "ideas, 314 questions"),
+    ("21", "lessons: 13 maths, 4 science, 4 AI"),
+    ("80", "ideas, 332 questions"),
     ("157", "minutes of spoken teaching"),
     ("22", "common mistakes recognised"),
     ("3", "languages: English, हिंदी, ગુજરાતી"),
@@ -365,7 +365,7 @@ bullets(s, 0.7, 2.0, 6.0, 4.6, [
 bullets(s, 7.0, 2.0, 5.7, 4.6, [
     "Keyboard alone, and a screen-reader mode",
     "Built for NVDA, JAWS, VoiceOver, TalkBack",
-    "0 accessibility violations in 138 automatic page scans",
+    "0 accessibility violations in 141 automatic page scans",
     [("Not yet tested by screen-reader users", {"bold": True, "color": SAFFRON})],
 ], size=24)
 
@@ -389,7 +389,7 @@ footer(s, "Progress stays on the device. Nothing is uploaded unless the student 
 s = new_slide(
     "Evidence so far",
     "What we've tested, and what we haven't",
-    "Here is what we have tested, and what we haven't. Every change is tested automatically: 2,455 unit tests, a 45-step walk-through by keyboard alone that includes a whole lesson in Gujarati, "
+    "Here is what we have tested, and what we haven't. Every change is tested automatically: 2,637 unit tests, a 46-step walk-through by keyboard alone that includes a whole lesson in Gujarati, "
     "the demo and offline use, and an accessibility scan of every page. But no blind student has used VaaNi yet, no screen-reader user has tested it, "
     "no teacher has reviewed the lessons and no native speaker has checked the Hindi and Gujarati. Every lesson is labelled as a draft. We have a pilot kit ready.",
 )
@@ -398,7 +398,7 @@ text(s, 0.95, 2.15, 5.4, 0.6, [[("Tested automatically", {"bold": True, "color":
 bullets(s, 0.95, 2.85, 5.4, 3.6, [
     "2,455 unit tests",
     "A 45-step keyboard walk-through, with a whole Gujarati lesson and offline use",
-    "0 accessibility violations in 138 scans",
+    "0 accessibility violations in 141 scans",
 ], size=22, mark="✓")
 card(s, 6.8, 2.0, 5.85, 4.5, SAFFRON)
 text(s, 7.05, 2.15, 5.4, 0.6, [[("Not yet", {"bold": True, "color": SAFFRON, "size": 26})]])

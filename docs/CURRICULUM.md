@@ -54,11 +54,12 @@ students actually use.
 | Linear Equations in Two Variables and Their Graphs | `linear-two-variables.json` | Class 9 "Linear Equations in Two Variables", Class 10 "Pair of Linear Equations in Two Variables" | Linear Equations in One Variable | 4 Audio Graphs (a line, steep or gentle, meeting the axes, two lines); solve out loud for the intercepts and by substitution. Whole lesson in Hindi and Gujarati; the demo lesson |
 | Coordinate Geometry | `coordinate-geometry.json` | Class 9 and 10 "Coordinate Geometry" (distance and midpoint) | Rational Numbers | plane, quadrants and points described in words |
 | Polynomials | `polynomials.json` | Class 9 and 10 "Polynomials" | Linear Equations in One Variable | 2 Audio Graphs (hear the zeroes, how many zeroes); solve out loud for the zeroes |
+| Statistics: Bar Charts, Mean, Median and Mode | `statistics.json` | Class 9 "Statistics" (graphical representation; the rationalised book keeps only bar graphs, histograms and frequency polygons), with mean, median and mode from Class 7 "Data Handling", revised before Class 10 "Statistics". Mapping unverified; the new 2026-27 Class 9 book is not yet mapped | Fractions and Decimals | 3 bar charts you can hear (library books, test marks, shoe sizes); the Maths Lab works out mean, median, mode and range with the student |
 | Quadratic Equations | `quadratic-equations.json` | Class 10 "Quadratic Equations" | Polynomials | 2 Audio Graphs (zero product, the discriminant) |
 | Introduction to Trigonometry | `trigonometry.json` | Class 10 "Introduction to Trigonometry", "Some Applications of Trigonometry" | Coordinate Geometry | triangles described in words; heights and distances without a figure |
 
 Each has 5 concepts and is longer than the Class 8 lessons (about 8.5 to 11 minutes of
-teaching audio along the lesson path). These lessons were written last: the team's
+teaching audio along the lesson path); Statistics (added in Phase 13) has 4 concepts and is shorter. These lessons were written last: the team's
 self-check (`lesson:selfcheck`) is **still to be recorded**, and like every lesson they
 need a teacher's review. `mappingVerified` is `false`.
 
