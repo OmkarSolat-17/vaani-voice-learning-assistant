@@ -23,7 +23,8 @@
     "lesson:review": "vite-node --config vitest.config.mts scripts/lesson.ts review",
     "lesson:selfcheck": "vite-node --config vitest.config.mts scripts/lesson.ts selfcheck",
     "lesson:stats": "vite-node --config vitest.config.mts scripts/lesson.ts stats",
-    "voice:record": "vite-node --config vitest.config.mts scripts/record-voice.ts --"
+    "voice:record": "vite-node --config vitest.config.mts scripts/record-voice.ts --",
+    "smoke": "node scripts/smoke.mjs"
   },
   "dependencies": {
     "next": "16.4.6",

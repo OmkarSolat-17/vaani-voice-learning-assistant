@@ -66,6 +66,9 @@ Give the judge the keyboard. The links under each moment on `/demo` open the sam
 
 ### The day before
 
+- [ ] Run `npm run smoke -- https://your-site.vercel.app --expect-ai` from the project folder. It should say
+      **PASSED**, and that Gemini answered. If it says the lesson answered, check the key and the free-tier quota
+      in Google AI Studio; the demo still works without the AI.
 - [ ] The deployed site opens, and `/demo`, `/lab` and `/learn/math-linear-two-variables` all load.
 - [ ] Open **Settings** once with internet and wait for **Ready to use offline**. Every page is now saved on the
       device.
@@ -87,6 +90,8 @@ Give the judge the keyboard. The links under each moment on `/demo` open the sam
 
 ### 30 minutes before
 
+- [ ] Run `npm run smoke -- https://your-site.vercel.app` once more. It also wakes the site up, so the first page
+      the judges see opens quickly.
 - [ ] Volume at about 70 percent. Turn off notifications (Focus Assist on Windows, Do Not Disturb on phones).
 - [ ] Close other tabs that might play sound.
 - [ ] In **Settings**: **Speak automatically** on, **Screen-reader mode** off (for the demo only; with it on, the

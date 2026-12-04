@@ -135,6 +135,21 @@ These need a paid Twilio account and are off unless you set `TWILIO_AUTH_TOKEN`.
 `PHONE_PUBLIC_URL` to your Vercel address (for example `https://vaani-learn.vercel.app`)
 and follow [PHONE.md](PHONE.md). Phone and WhatsApp practice are maths only.
 
+## Check it in 30 seconds
+
+On your own computer, in the project folder:
+
+```bash
+npm run smoke -- https://your-site.vercel.app              # every page, the tutor, the reader, the voice
+npm run smoke -- https://your-site.vercel.app --expect-ai  # after step 5: fails if the AI is not answering
+```
+
+It opens every page a student can use (all lessons, the Lab demo links and the offline
+files), asks the tutor one question and tells you whether **Gemini** or **the lesson**
+answered, checks that the reader has its key (without sending a photo), and looks for the
+recorded voice. Nothing to install; it needs only Node.js. `FAILED` means something a
+student needs is broken; a `note` is only for your information.
+
 ## After that
 
 - **Every `git push` to `main` redeploys the site by itself** within a few minutes.
