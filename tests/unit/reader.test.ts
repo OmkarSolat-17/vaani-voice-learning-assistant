@@ -140,7 +140,7 @@ describe("POST /api/read", () => {
   it("explains a wrong key, a busy model and an empty reply in plain words", async () => {
     const h = (f: typeof fetch) => createReaderHandler({ getConfig: () => config, limiter: allow, fetchImpl: f });
     expect((await (await h(reply("", 401))(post({ image: IMG }))).json()).message).toMatch(/key was not accepted/);
-    expect((await (await h(reply("", 429))(post({ image: IMG }))).json()).message).toMatch(/wait a minute/);
+    expect((await (await h(reply("", 429))(post({ image: IMG }))).json()).message).toMatch(/busy, or has used up its free limit.*try again in a minute.*still work without it/);
     const empty = await h(reply(""))(post({ image: IMG }));
     expect(empty.status).toBe(502);
     const down = await h((async () => {
@@ -156,5 +156,20 @@ describe("photo shrinking", () => {
     expect(fitWithin(4000, 3000)).toEqual({ width: 1600, height: 1200 });
     expect(fitWithin(3000, 4000)).toEqual({ width: 1200, height: 1600 });
     expect(fitWithin(800, 600)).toEqual({ width: 800, height: 600 });
+  });
+});
+
+describe("the reader when the free AI is busy or slow (Phase 13)", () => {
+  const h = (f: typeof fetch) => createReaderHandler({ getConfig: () => config, limiter: allow, fetchImpl: f });
+  it("a 503 overload is 'busy' too", async () => {
+    expect((await (await h(reply("", 503))(post({ image: IMG }))).json()).message).toMatch(/busy, or has used up its free limit/);
+  });
+  it("a timeout says so, and suggests a smaller or clearer photo", async () => {
+    const slow = (async () => {
+      throw Object.assign(new Error("t"), { name: "TimeoutError" });
+    }) as unknown as typeof fetch;
+    const res = await h(slow)(post({ image: IMG }));
+    expect(res.status).toBe(504);
+    expect((await res.json()).message).toMatch(/took too long.*smaller or clearer photo/);
   });
 });

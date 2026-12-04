@@ -125,7 +125,11 @@ Vercel's free Hobby plan step by step (about 15 minutes, no AI key or credit car
 
 If `openai` is selected without a key, or the provider fails or times out
 (`LLM_TIMEOUT_MS`, default 20 s), VaaNi falls back to the on-device tutor and tells the
-student. Keys are only ever read on the server.
+student in plain words: *busy* when the free tier's limit is reached (429 or 503), *taking
+too long* when the AI has said nothing within 8 seconds (a listener cannot see a spinner),
+and if the AI stops part-way the lesson's answer finishes the reply. The browser also gives
+up after 15 seconds of silence. The page reader says when the free limit is used up and
+reassures every 15 seconds while a photo is read. Keys are only ever read on the server.
 
 ### Scripts
 

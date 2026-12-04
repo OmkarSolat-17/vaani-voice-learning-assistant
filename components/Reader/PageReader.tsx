@@ -22,6 +22,10 @@ const LANGS: { code: ReaderLang; label: string }[] = [
 export const TIPS =
   "Put the page on a table in good light. Hold the phone flat, about one ruler's length above the page, with the camera facing down. Keep the whole page in view, hold still, and take the photo. If the photo is not clear, VaaNi will tell you how to move the phone.";
 
+/** The server gives up after 45 s; the page waits a little longer, then says so. */
+const READ_LIMIT_MS = 55_000;
+const STILL_MS = 15_000;
+
 const BUSY: Record<ReaderMode, string> = {
   read: "Reading the page. This takes a few seconds.",
   explain: "Working out an explanation.",
@@ -97,11 +101,14 @@ export function PageReader() {
       setProblem(null);
       cue("thinking");
       announce(BUSY[mode]);
+      // Reassure every 15 seconds, and never wait for ever: a listener cannot see a spinner.
+      const still = setInterval(() => announce("Still working on it, please wait."), STILL_MS);
       try {
         const res = await fetch("/api/read", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ image, mode, lang, question: q }),
+          signal: AbortSignal.timeout(READ_LIMIT_MS),
         });
         const data = (await res.json().catch(() => null)) as (ReaderResult & { message?: string }) | null;
         if (!res.ok || !data || typeof data.speech !== "string") {
@@ -113,13 +120,17 @@ export function PageReader() {
           return null;
         }
         return data;
-      } catch {
-        const msg = "The connection dropped while reading the photo. Please try again.";
+      } catch (e) {
+        const msg =
+          (e as Error)?.name === "TimeoutError"
+            ? "Reading the photo took too long. Please try again, perhaps with a smaller or clearer photo."
+            : "The connection dropped while reading the photo. Please try again.";
         setProblem(msg);
         say(msg);
         focusSoon(problemRef);
         return null;
       } finally {
+        clearInterval(still);
         setBusy(null);
       }
     },

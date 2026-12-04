@@ -11,6 +11,9 @@ import { createRateLimiter } from "@/lib/tutor/rateLimit";
 
 const limiter = createRateLimiter({ capacity: 20, refillPerMinute: 10 });
 
+// The first word must come within 8 seconds or the lesson answers; a full answer streams within 20.
+export const maxDuration = 30;
+
 export const POST = createTutorHandler({
   getProvider: () => createTutorProvider(process.env),
   limiter,

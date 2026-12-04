@@ -60,11 +60,12 @@ describe("POST /api/tutor", () => {
     };
     const evs = await events(await handler(failing)(req(ask)));
     const meta = evs.filter((e) => e.type === "meta").at(-1);
-    expect(meta).toMatchObject({ source: "offline", notice: expect.stringMatching(/not available/) });
+    // 503 is the provider saying it is overloaded: the student hears "busy".
+    expect(meta).toMatchObject({ source: "offline", notice: expect.stringMatching(/busy right now/) });
     expect(text(evs).length).toBeGreaterThan(20);
   });
 
-  it("reports an error if the provider fails mid-reply", async () => {
+  it("finishes with the lesson's answer if the provider fails mid-reply", async () => {
     const partial: TutorProvider = {
       name: "partial",
       async *stream() {
@@ -73,7 +74,9 @@ describe("POST /api/tutor", () => {
       },
     };
     const evs = await events(await handler(partial)(req(ask)));
-    expect(evs.at(-1)).toEqual({ type: "error", message: "cut" });
+    expect(text(evs)).toMatch(/^Half an ans \.\.\. The AI stopped part-way, so here is the answer from the lesson\. ./);
+    expect(evs.some((e) => e.type === "error")).toBe(false);
+    expect(evs.at(-1)).toEqual({ type: "done" });
   });
 
   it("rejects invalid JSON, invalid shape and unknown lessons", async () => {
@@ -91,5 +94,71 @@ describe("POST /api/tutor", () => {
     const blocked = await h(req(ask, ip));
     expect(blocked.status).toBe(429);
     expect(blocked.headers.get("retry-after")).toBeTruthy();
+  });
+});
+
+// ---- quota and failures degrade gracefully (Phase 13) -----------------------------------
+import { fallbackNotice } from "@/lib/tutor/handler";
+import { OpenAiCompatibleProvider } from "@/lib/tutor/client";
+
+describe("when the free AI is busy, slow or failing", () => {
+  const providerWith = (fetchImpl: typeof fetch, timeoutMs = 20_000) =>
+    new OpenAiCompatibleProvider("https://ai.test/v1", "k", "m", timeoutMs, fetchImpl);
+  const quick = (provider: TutorProvider, firstWordMs = 8_000) =>
+    createTutorHandler({ getProvider: () => provider, limiter: createRateLimiter({ capacity: 100, refillPerMinute: 1 }), firstWordMs });
+  const offlineMeta = (evs: TutorEvent[]) => evs.find((e) => e.type === "meta");
+
+  it("a quota 429 from the provider: 'busy', then the lesson's answer", async () => {
+    const f = (async () => new Response('{"error":{"code":429,"status":"RESOURCE_EXHAUSTED"}}', { status: 429 })) as typeof fetch;
+    const evs = await events(await quick(providerWith(f))(req(ask)));
+    expect(offlineMeta(evs)).toMatchObject({ source: "offline", notice: "The AI tutor is busy right now, so I am answering from the lesson." });
+    expect(text(evs)).toMatch(/percent means out of one hundred/i);
+    expect(evs.at(-1)).toEqual({ type: "done" });
+  });
+
+  it("a wrong key (401) or a server error: 'not available', never the provider's message", async () => {
+    for (const status of [401, 500]) {
+      const f = (async () => new Response("secret details key=abc", { status })) as typeof fetch;
+      const res = await quick(providerWith(f))(req(ask));
+      const body = await res.text();
+      expect(body).toMatch(/not available right now/);
+      expect(body).not.toMatch(/secret|abc/);
+    }
+  });
+
+  it("a provider that never answers: the lesson answers after the first-word deadline", async () => {
+    const hang = (async (_u: unknown, init?: RequestInit) =>
+      new Promise<Response>((_, reject) => init?.signal?.addEventListener("abort", () => reject(Object.assign(new Error("aborted"), { name: "AbortError" }))))) as typeof fetch;
+    const t = Date.now();
+    const evs = await events(await quick(providerWith(hang), 50)(req(ask)));
+    expect(Date.now() - t).toBeLessThan(2000);
+    expect(offlineMeta(evs)).toMatchObject({ source: "offline", notice: expect.stringMatching(/taking too long/) });
+    expect(text(evs)).toMatch(/percent/i);
+  });
+
+  it("even a provider that ignores the stop signal cannot hang the reply", async () => {
+    const deaf: TutorProvider = {
+      name: "deaf",
+      async *stream() {
+        await new Promise(() => {});
+        yield "never";
+      },
+    };
+    const evs = await events(await quick(deaf, 30)(req(ask)));
+    expect(offlineMeta(evs)).toMatchObject({ notice: expect.stringMatching(/taking too long/) });
+  });
+
+  it("the provider's own timeout is 'taking too long' too", async () => {
+    const slow = (async (_u: unknown, init?: RequestInit) =>
+      new Promise<Response>((_, reject) => init?.signal?.addEventListener("abort", () => reject(Object.assign(new Error("t"), { name: "TimeoutError" }))))) as typeof fetch;
+    const evs = await events(await quick(providerWith(slow, 20), 5_000)(req(ask)));
+    expect(offlineMeta(evs)).toMatchObject({ notice: expect.stringMatching(/taking too long/) });
+  });
+
+  it("fallbackNotice in plain words", () => {
+    expect(fallbackNotice(new ProviderError("x", 429), false)).toMatch(/busy/);
+    expect(fallbackNotice(new ProviderError("x", 503), false)).toMatch(/busy/);
+    expect(fallbackNotice(new ProviderError("x", 401), false)).toMatch(/not available/);
+    expect(fallbackNotice(new Error("x"), true)).toMatch(/too long/);
   });
 });

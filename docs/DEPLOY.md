@@ -168,6 +168,7 @@ student needs is broken; a `note` is only for your information.
 | Vercel build fails with a Node.js version message | Project → Settings → **Build and Deployment** → Node.js Version → choose 22.x (or 20.x or newer) and redeploy. |
 | Build fails with a lesson error | A lesson file was edited by hand and has a mistake. Run `npm ci && npm run lesson:check` on your computer: it names the file and line. |
 | Microphone button does nothing | Use Chrome or Edge, allow the microphone, and make sure the address starts with `https://`. Typing always works. |
+| "The AI tutor is busy right now" | The free tier's limit for the minute or the day is used up (or the model is overloaded). VaaNi answers from the lesson meanwhile, and the next question tries the AI again. Wait, or pick a lighter model such as `gemini-3.1-flash-lite` for `LLM_MODEL`. |
 | AI answers do not appear | Check the four variables in step 5, then redeploy. Without them VaaNi answers from the lesson, which is expected. |
 | `/api/phone/...` shows 404 | Expected: the phone line is off until Twilio is set up. |
 | The site shows an old version | Reload twice: the offline helper updates saved pages after a new deployment. |

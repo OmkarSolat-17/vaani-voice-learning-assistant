@@ -13,6 +13,10 @@ const json = (body: unknown, status: number, headers: Record<string, string> = {
 export const NOT_CONFIGURED =
   "The camera reader needs an AI key, and this copy of VaaNi does not have one. Lessons, practice and the Maths Lab still work. A teacher can add a key: see docs/DEPLOY.md.";
 const PROVIDER_FAILED = "I could not read the photo just now. Please try again in a minute.";
+/** The provider's own limit (a free tier allows only so many photos a minute and a day). */
+export const BUSY =
+  "The AI that reads photos is busy, or has used up its free limit for now. Please try again in a minute. Lessons, practice and the Maths Lab still work without it.";
+const SLOW = "Reading the photo took too long. Please try again, perhaps with a smaller or clearer photo.";
 
 /**
  * POST /api/read: { image (data URL), mode, lang, question? } -> ReaderResult.
@@ -47,14 +51,15 @@ export function createReaderHandler(deps: ReaderHandlerDeps) {
         }),
         signal: AbortSignal.timeout(config.timeoutMs),
       });
-    } catch {
-      return json({ error: "provider", message: PROVIDER_FAILED }, 502);
+    } catch (e) {
+      const slow = (e as Error)?.name === "TimeoutError";
+      return json({ error: slow ? "timeout" : "provider", message: slow ? SLOW : PROVIDER_FAILED }, slow ? 504 : 502);
     }
     if (!res.ok) {
       const status = res.status;
       const message =
-        status === 429
-          ? "Too many photos are being read right now. Please wait a minute and try again."
+        status === 429 || status === 503
+          ? BUSY
           : status === 401 || status === 403
             ? "The AI key was not accepted. A teacher should check the key in the settings of this deployment."
             : PROVIDER_FAILED;
