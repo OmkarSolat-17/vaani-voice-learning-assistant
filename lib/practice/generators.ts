@@ -11,30 +11,10 @@ import { SENIOR_MATH_TEMPLATES } from "./mathSenior";
 // Prompts are written to be spoken: words like "over", "to" and "percent"
 // instead of the symbols / : %.
 
-// ---------- seeded randomness (reproducible questions) ----------
-
-export interface Rng {
-  next(): number;
-  int(min: number, max: number): number;
-  pick<T>(items: readonly T[]): T;
-}
-
-/** mulberry32: tiny, fast, good enough for picking numbers. */
-export function seededRng(seed: number): Rng {
-  let a = seed >>> 0 || 1;
-  const next = () => {
-    a = (a + 0x6d2b79f5) >>> 0;
-    let t = a;
-    t = Math.imul(t ^ (t >>> 15), t | 1);
-    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-  };
-  return {
-    next,
-    int: (min, max) => min + Math.floor(next() * (max - min + 1)),
-    pick: (items) => items[Math.floor(next() * items.length)],
-  };
-}
+// Seeded randomness lives in ./rng so pages that only need dice (the Lab's
+// mental-maths tricks) don't download every question template.
+import { seededRng, type Rng } from "./rng";
+export { seededRng, type Rng };
 
 // ---------- helpers ----------
 

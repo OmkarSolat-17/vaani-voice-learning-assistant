@@ -1,7 +1,7 @@
 // Mental-maths tricks: short, named shortcuts with quick spoken drills and a
 // streak. Deterministic (seeded) so the same seed always gives the same drill.
 
-import { seededRng, type Rng } from "@/lib/practice/generators";
+import { seededRng, type Rng } from "@/lib/practice/rng";
 import { lastNumber } from "@/lib/quiz/numbers";
 
 export interface Trick {

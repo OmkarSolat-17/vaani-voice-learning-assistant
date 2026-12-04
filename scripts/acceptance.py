@@ -914,6 +914,33 @@ def main():
         gc.close()
         print("ok  lesson: 'hear the graph' plays the line then describes it; Gujarati braille notes download as .brf")
 
+        # 13b. Bar charts by ear: a statistics lesson, then mean and median in the lab
+        bc = browser.new_context()
+        bc.add_init_script("localStorage.setItem('vaani-settings', JSON.stringify({onboarded: true}))")
+        bp = bc.new_page()
+        bp.on("pageerror", lambda e: errors.append(str(e)))
+        bp.goto(BASE + "/learn/math-statistics")
+        bp.get_by_role("button", name="Start lesson").click()
+        for _ in range(6):
+            if bp.get_by_test_id("hear-bars").count():
+                break
+            say(bp, "next")
+            bp.wait_for_timeout(250)
+        expect(bp.get_by_test_id("hear-bars")).to_be_visible()
+        say(bp, "hear the bar chart")
+        expect(transcript(bp)).to_contain_text("The tallest is bar 2, Tuesday, at 18", timeout=12000)
+        bp.get_by_role("link", name=re.compile("Explore the bar chart in the Maths Lab")).click()
+        b_reply = bp.get_by_test_id("lab-reply")
+        expect(b_reply).to_contain_text("5 bars, from left to right: 12, 18, 9, 15, 6")
+        bp.get_by_test_id("lab-input").fill("what is the median")
+        bp.get_by_test_id("lab-input").press("Enter")
+        expect(b_reply).to_contain_text("So the median is 12")
+        bp.get_by_test_id("lab-input").fill("mean")
+        bp.get_by_test_id("lab-input").press("Enter")
+        expect(b_reply).to_contain_text("60 divided by 5 gives a mean of 12")
+        bc.close()
+        print("ok  bar chart: a statistics lesson plays its bar chart, then the lab finds the median and mean with the working")
+
         # 14. Demo mode for judges, and the home page's Hear VaaNi sample
         dc = browser.new_context()
         dc.add_init_script("localStorage.setItem('vaani-settings', JSON.stringify({onboarded: true}))")
