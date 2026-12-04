@@ -8,7 +8,7 @@ describe("lesson registry", () => {
 
   it("ships twelve mathematics, four science and four AI lessons", () => {
     const of = (s: string) => lessons.filter((l) => l.subject === s).map((l) => l.id);
-    expect(lessons).toHaveLength(20);
+    expect(lessons).toHaveLength(21);
     expect(of("Science")).toEqual(["sci-forces", "sci-pressure", "sci-matter", "sci-electricity"]);
     expect(of("Artificial Intelligence")).toEqual(["ai-what-is-ai", "ai-project-cycle", "ai-evaluation", "ai-nlp"]);
     expect(of("Mathematics").sort()).toEqual([
@@ -23,6 +23,7 @@ describe("lesson registry", () => {
       "math-quadratic-equations",
       "math-ratio-proportion",
       "math-rational-numbers",
+      "math-statistics",
       "math-trigonometry",
     ]);
   });
@@ -118,11 +119,11 @@ describe("subjects", () => {
     const all = listLessons();
     expect(lessonPosition("sci-forces", all)).toBe("Science lesson 1 of 4");
     expect(lessonPosition("ai-evaluation", all)).toBe("Artificial Intelligence lesson 3 of 4");
-    expect(lessonPosition("math-percentages", all)).toBe("Mathematics lesson 2 of 12");
+    expect(lessonPosition("math-percentages", all)).toBe("Mathematics lesson 2 of 13");
     expect(lessonPosition("nope", all)).toBeNull();
     expect(lessonPosition("b", [{ id: "a" }, { id: "b" }])).toBe("lesson 2 of 2");
     expect(groupBySubject(all).map(([s, ls]) => [s, ls.length])).toEqual([
-      ["Mathematics", 12],
+      ["Mathematics", 13],
       ["Science", 4],
       ["Artificial Intelligence", 4],
     ]);

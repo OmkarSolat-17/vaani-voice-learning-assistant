@@ -2,7 +2,7 @@ import type { Rng, Template } from "./generators";
 
 // Question generators for the Class 9 and 10 mathematics lessons: linear
 // equations in two variables, coordinate geometry, polynomials, quadratic
-// equations and trigonometry. Each template computes the right answer AND
+// equations, trigonometry and statistics. Each template computes the right answer AND
 // the wrong answers that reveal the lesson's known misconceptions, so the
 // remediation fires on generated questions too. Prompts are written to be
 // spoken: "over" instead of /, "the point 3 comma 2" instead of (3, 2).
@@ -13,6 +13,7 @@ const CG = "math-coordinate-geometry";
 const POLY = "math-polynomials";
 const QE = "math-quadratic-equations";
 const TRIG = "math-trigonometry";
+const STAT = "math-statistics";
 
 const gcd = (a: number, b: number): number => (b === 0 ? Math.abs(a) : gcd(b, a % b));
 /** Spoken signed number: -3 -> "minus 3". */
@@ -31,6 +32,11 @@ const nonZero = (r: Rng, min: number, max: number) => {
     if (v !== 0) return v;
   }
 };
+/** Spoken list: [4, 7, 2] -> "4, 7 and 2". */
+const listOf = (v: number[]) => `${v.slice(0, -1).join(", ")} and ${v[v.length - 1]}`;
+/** n whole numbers from min to max. */
+const values = (r: Rng, n: number, min: number, max: number) => Array.from({ length: n }, () => r.int(min, max));
+const sorted = (v: number[]) => [...v].sort((a, b) => a - b);
 const point = (x: number, y: number) => `the point ${say(x)} comma ${say(y)}`;
 
 /** A spoken polynomial from coefficients, highest power first: [1, -5, 6] -> "x squared minus 5 x plus 6". */
@@ -825,6 +831,173 @@ export const SENIOR_MATH_TEMPLATES: Template[] = [
         hints: ["Height over length is sine of 30 degrees, which is a half.", "So height is length times a half."],
         explanation: `${len} times a half is ${len / 2} metres.`,
         mis: [[len * 2, "m-sine-divide"]],
+      };
+    },
+  },
+  // ---------- Statistics ----------
+  {
+    id: "st-range",
+    lessonId: STAT,
+    conceptId: "data-range",
+    make(r) {
+      const n = r.int(4, 6);
+      let v = values(r, n, 3, 40);
+      while (Math.max(...v) === Math.min(...v)) v = values(r, n, 3, 40);
+      const what = r.pick(["marks in a test", "runs in some matches", "temperatures in degrees", "heights of plants in centimetres", "books read by friends"]);
+      const hi = Math.max(...v);
+      const lo = Math.min(...v);
+      return {
+        prompt: `The ${what} were ${listOf(v)}. What is the range?`,
+        expected: hi - lo,
+        type: "numeric",
+        hints: ["The range is the highest value minus the lowest.", `The highest is ${hi}.`],
+        explanation: `The highest is ${hi} and the lowest is ${lo}. ${hi} minus ${lo} is ${hi - lo}.`,
+        mis: [[hi, "m-range-highest"]],
+      };
+    },
+  },
+  {
+    id: "st-bar-tallest",
+    lessonId: STAT,
+    conceptId: "bar-charts",
+    make(r) {
+      const n = r.int(4, 6);
+      let v = values(r, n, 2, 30);
+      // the tallest bar is never the last one played, so "the last note" is always wrong
+      while (new Set(v).size !== n || v[n - 1] === Math.max(...v)) v = values(r, n, 2, 30);
+      const top = Math.max(...v);
+      const what = r.pick(["books borrowed each day", "rainfall in millimetres each month", "students in each club", "goals scored by each team"]);
+      return {
+        prompt: `A bar chart of ${what} plays ${n} notes, one for each of ${listOf(v)}. What is the value of the highest note?`,
+        expected: top,
+        type: "numeric",
+        hints: ["A taller bar gives a higher note.", "So find the biggest value."],
+        explanation: `${top} is the biggest value, so its bar is the tallest and its note is the highest.`,
+        mis: [[v[n - 1], "m-tallest-last"]],
+      };
+    },
+  },
+  {
+    id: "st-bar-difference",
+    lessonId: STAT,
+    conceptId: "bar-charts",
+    make(r) {
+      const days = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"];
+      const v = values(r, 5, 3, 25);
+      let i = r.int(0, 4);
+      let j = r.int(0, 4);
+      while (j === i || v[i] === v[j]) {
+        j = r.int(0, 4);
+        if (j !== i && v[i] === v[j]) v[j] += 1;
+      }
+      if (v[i] < v[j]) [i, j] = [j, i];
+      return {
+        prompt: `A bar chart shows books borrowed: ${days.map((d, k) => `${d} ${v[k]}`).join(", ")}. How many more books were borrowed on ${days[i]} than on ${days[j]}?`,
+        expected: v[i] - v[j],
+        type: "numeric",
+        hints: [`${days[i]} has ${v[i]} and ${days[j]} has ${v[j]}.`, "Subtract the smaller from the bigger."],
+        explanation: `${v[i]} minus ${v[j]} is ${v[i] - v[j]}.`,
+      };
+    },
+  },
+  {
+    id: "st-mean",
+    lessonId: STAT,
+    conceptId: "mean",
+    make(r) {
+      const n = r.int(3, 6);
+      const m = r.int(4, 30);
+      // n values around the mean whose differences from it add up to 0, so the mean is a whole number
+      const v = Array.from({ length: n }, () => m);
+      for (let k = 0; k < n; k++) {
+        const a = r.int(0, n - 1);
+        const b = r.int(0, n - 1);
+        const d = r.int(1, Math.min(4, m - 1));
+        if (a !== b && v[b] - d >= 1) {
+          v[a] += d;
+          v[b] -= d;
+        }
+      }
+      const total = m * n;
+      const what = r.pick(["marks", "runs", "pencils", "minutes of reading", "kilometres cycled"]);
+      return {
+        prompt: `Find the mean of these ${what}: ${listOf(v)}.`,
+        expected: m,
+        type: "numeric",
+        hints: ["Add them all up first.", `The total is ${total}. Now divide by ${n}.`],
+        explanation: `The total is ${total}. There are ${n} values, and ${total} divided by ${n} is ${m}.`,
+        mis: [[total, "m-mean-total"]],
+      };
+    },
+  },
+  {
+    id: "st-median-odd",
+    lessonId: STAT,
+    conceptId: "median-mode",
+    make(r) {
+      const n = r.pick([3, 5, 7]);
+      let v = values(r, n, 1, 30);
+      const mid = Math.floor(n / 2);
+      // the middle of the list as given is NOT the median, so forgetting to sort is caught
+      while (new Set(v).size !== n || v[mid] === sorted(v)[mid]) v = values(r, n, 1, 30);
+      const s = sorted(v);
+      return {
+        prompt: `Find the median of ${listOf(v)}.`,
+        expected: s[mid],
+        type: "numeric",
+        hints: ["Put the numbers in order first.", `In order: ${listOf(s)}.`],
+        explanation: `In order: ${listOf(s)}. The middle one, number ${mid + 1} of ${n}, is ${s[mid]}.`,
+        mis: [[v[mid], "m-median-unsorted"]],
+      };
+    },
+  },
+  {
+    id: "st-median-even",
+    lessonId: STAT,
+    conceptId: "median-mode",
+    make(r) {
+      const n = r.pick([4, 6]);
+      let v = values(r, n, 1, 30);
+      const s0 = () => sorted(v);
+      // two different middle values, an even sum so the median is a whole number
+      while (new Set(v).size !== n || (s0()[n / 2 - 1] + s0()[n / 2]) % 2 !== 0) v = values(r, n, 1, 30);
+      const s = sorted(v);
+      const a = s[n / 2 - 1];
+      const b = s[n / 2];
+      return {
+        prompt: `Find the median of ${listOf(v)}.`,
+        expected: (a + b) / 2,
+        type: "numeric",
+        hints: ["Put the numbers in order first.", `With ${n} values, two are in the middle: ${a} and ${b}. Find halfway between them.`],
+        explanation: `In order: ${listOf(s)}. The two middle values are ${a} and ${b}. Halfway between them is ${(a + b) / 2}.`,
+        mis: [
+          [a, "m-median-even"],
+          [b, "m-median-even"],
+        ],
+      };
+    },
+  },
+  {
+    id: "st-mode",
+    lessonId: STAT,
+    conceptId: "median-mode",
+    make(r) {
+      // one value three times, a bigger value once, a few others once
+      const mode = r.int(1, 15);
+      const big = mode + r.int(3, 10);
+      const others = [r.int(1, 25), r.int(1, 25)].filter((x) => x !== mode && x !== big && x < big);
+      const v = [mode, mode, mode, big, ...new Set(others)];
+      for (let k = v.length - 1; k > 0; k--) {
+        const j = r.int(0, k);
+        [v[k], v[j]] = [v[j], v[k]];
+      }
+      return {
+        prompt: `Find the mode of ${listOf(v)}.`,
+        expected: mode,
+        type: "numeric",
+        hints: ["The mode is the value that comes most often.", "Count how many times each value comes."],
+        explanation: `${mode} comes three times, more than any other value, so the mode is ${mode}.`,
+        mis: [[big, "m-mode-largest"]],
       };
     },
   },

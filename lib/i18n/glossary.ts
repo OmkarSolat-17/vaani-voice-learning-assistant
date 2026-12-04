@@ -48,6 +48,11 @@ export const GLOSSARY: Term[] = [
   { en: "simplest form", hi: ["सरलतम रूप"], gu: ["અતિસંક્ષિપ્ત સ્વરૂપ"], latin: ["saraltam roop"] },
   // Class 9 and 10 mathematics
   { en: "polynomial", hi: ["बहुपद"], gu: ["બહુપદી"], latin: ["bahupad", "bahupadi"] },
+  { en: "mean", hi: ["माध्य", "औसत"], gu: ["મધ્યક", "સરેરાશ"], latin: ["madhya", "ausat", "madhyak", "sarerash"] },
+  { en: "median", hi: ["माध्यिका"], gu: ["મધ્યસ્થ"], latin: ["madhyika", "madhyasth"] },
+  { en: "mode", hi: ["बहुलक"], gu: ["બહુલક"], latin: ["bahulak"] },
+  { en: "bar chart", hi: ["दंड आलेख"], gu: ["સ્તંભાલેખ"], latin: ["dand alekh", "stambhalekh"] },
+  { en: "range", hi: ["परिसर"], gu: ["વિસ્તાર"], latin: ["parisar", "vistar"] },
   { en: "quadratic", hi: ["द्विघात", "द्विघाती"], gu: ["દ્વિઘાત"], latin: ["dvighat", "dwighat"] },
   { en: "trigonometry", hi: ["त्रिकोणमिति"], gu: ["ત્રિકોણમિતિ"], latin: ["trikonmiti"] },
   { en: "hypotenuse", hi: ["कर्ण"], gu: ["કર્ણ"], latin: ["karn", "karna"] },

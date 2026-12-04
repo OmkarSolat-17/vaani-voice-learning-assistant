@@ -63,7 +63,7 @@ describe("audio graphs: understanding", () => {
   });
   it("reads a table of values and bar charts", () => {
     expect(run(["y = 3x", "table"]).out[1]).toMatch(/when x is 2, y is 6/);
-    expect(run(["bar chart 4, 7, 2 and 9"]).out[0]).toMatch(/highest is 9, bar 4.*mean is 5.5/);
+    expect(run(["bar chart 4, 7, 2 and 9"]).out[0]).toMatch(/4 bars, from left to right: 4, 7, 2, 9\. The tallest is bar 4, at 9\. The shortest is bar 3, at 2\..*mean, median, mode or range/);
   });
   it("doesn't claim other phrases", () => {
     expect(parseGraph("hello there", START_GRAPH)).toBeNull();
@@ -158,5 +158,46 @@ describe("graph inputs people really type", () => {
     const q = applyGraph(START_GRAPH, parseGraph("plot y = x^2", START_GRAPH)!).state;
     expect(say("x when y is 4", q)).toMatch(/x is minus 2 and when x is 2/);
     expect(say("x when y is -1", q)).toMatch(/never reaches y minus 1/);
+  });
+});
+
+describe("bar charts by ear: mean, median, mode and range", () => {
+  const chart = (extra: string[]) => run(["bar chart 4, 7, 2, 9, 7", ...extra]);
+  it("answers statistics questions with the working", () => {
+    const { out } = chart(["what is the mean", "median", "what is the mode", "range", "tallest bar", "shortest", "put them in order", "total"]);
+    expect(out[1]).toMatch(/total is 29\. There are 5 bars\. 29 divided by 5 gives a mean of about 5\.8\./);
+    expect(out[2]).toMatch(/In order: 2, 4, 7, 7, 9\. The middle one, number 3 of 5, is 7\. So the median is 7\./);
+    expect(out[3]).toMatch(/The mode is 7\. It comes 2 times/);
+    expect(out[4]).toMatch(/9 minus 2 gives a range of 7/);
+    expect(out[5]).toMatch(/tallest is bar 4, at 9/);
+    expect(out[6]).toMatch(/shortest is bar 3, at 2/);
+    expect(out[7]).toMatch(/smallest to largest: 2, 4, 7, 7, 9/);
+    expect(out[8]).toMatch(/total is 29/);
+  });
+  it("handles an even count, no mode and two modes", () => {
+    expect(run(["bars 3, 9, 5, 11", "median"]).out[1]).toMatch(/two in the middle, 5 and 9\. Halfway between them is 7/);
+    expect(run(["bars 1, 2, 4", "mode"]).out[1]).toMatch(/no mode/);
+    expect(run(["bars 2, 2, 5, 5, 8", "mode"]).out[1]).toMatch(/2 modes: 2 and 5/);
+    expect(run(["bars 10, 20, 30, 40", "average"]).out[1]).toMatch(/mean of 25\./);
+  });
+  it("understands Hindi and Gujarati words for the statistics", () => {
+    expect(run(["bars 2, 4, 6", "औसत"]).out[1]).toMatch(/mean of 4/);
+    expect(run(["bars 2, 4, 6", "મધ્યસ્થ"]).out[1]).toMatch(/median is 4/);
+    expect(run(["bars 2, 2, 6", "બહુલક"]).out[1]).toMatch(/mode is 2/);
+  });
+  it("steps bar by bar, with a sound for each", () => {
+    const r = chart(["walk", "right", "right", "bar 5", "right"]);
+    expect(r.out.slice(1)).toEqual(["bar 1: 4. Say right or left, or use the arrow keys, to go from bar to bar.", "bar 2: 7.", "bar 3: 2.", "bar 5: 7.", "bar 5: 7. That's the last bar."]);
+    const s = chart(["walk"]).s;
+    expect(applyGraph(s, { kind: "step", by: 1 }).sounds).toHaveLength(1);
+    expect(run(["bars 1, 2", "bar 7"]).out[1]).toMatch(/only 2 bars/);
+  });
+  it("plays the tallest bar again when asked, and keeps line commands for lines", () => {
+    expect(applyGraph(chart([]).s, { kind: "barStat", stat: "max" }).sounds).toHaveLength(1);
+    expect(applyGraph(START_GRAPH, { kind: "barStat", stat: "mean" }).speech).toMatch(/no bar chart yet/);
+    // after plotting a line, "mean" is not a bar question
+    expect(parseGraph("mean", run(["y = 2x"]).s)).toBeNull();
+    // a new bar chart replaces the lines
+    expect(run(["y = 2x", "bar graph of 1, 2, 3"]).s.plots).toHaveLength(0);
   });
 });

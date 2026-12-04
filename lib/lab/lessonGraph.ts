@@ -4,7 +4,8 @@
 // axis, a chime where it crosses the x axis), then VaaNi describes it in
 // words, so the student never has to rely on the sound alone.
 
-import { START_GRAPH, applyGraph, parseGraph, type GraphState } from "./graph";
+import { describeBars } from "./bars";
+import { START_GRAPH, applyGraph, barSounds, parseGraph, type GraphState } from "./graph";
 import { soundsLength, type Sound } from "./sonify";
 
 export interface LessonGraph {
@@ -36,4 +37,14 @@ export function lessonGraph(plots: readonly string[]): LessonGraph | null {
   };
 }
 
-export { labGraphHref, labSolveHref, workedExampleSpeech } from "./lessonLinks";
+/** A lesson's bar chart: the tones first, then every bar in words with the tallest and shortest. */
+export function lessonBars(b: { title: string; values: readonly number[]; labels?: readonly string[] }): Omit<LessonGraph, "state"> {
+  const sounds = barSounds([...b.values]);
+  return {
+    sounds,
+    speech: `${b.title}. ${describeBars(b.values, b.labels)} Say hear the graph to play it again, or open it in the Maths Lab to ask for the mean, median and mode.`,
+    ms: soundsLength(sounds),
+  };
+}
+
+export { labBarsHref, labGraphHref, labSolveHref, workedExampleSpeech } from "./lessonLinks";

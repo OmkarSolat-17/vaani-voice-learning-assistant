@@ -34,11 +34,13 @@ import guNlp from "@/content/lessons/ai/gu/natural-language-processing.json";
 import hiLinearTwo from "@/content/lessons/math/hi/linear-two-variables.json";
 import hiCoordinate from "@/content/lessons/math/hi/coordinate-geometry.json";
 import hiPolynomials from "@/content/lessons/math/hi/polynomials.json";
+import hiStatistics from "@/content/lessons/math/hi/statistics.json";
 import hiQuadratic from "@/content/lessons/math/hi/quadratic-equations.json";
 import hiTrigonometry from "@/content/lessons/math/hi/trigonometry.json";
 import guLinearTwo from "@/content/lessons/math/gu/linear-two-variables.json";
 import guCoordinate from "@/content/lessons/math/gu/coordinate-geometry.json";
 import guPolynomials from "@/content/lessons/math/gu/polynomials.json";
+import guStatistics from "@/content/lessons/math/gu/statistics.json";
 import guQuadratic from "@/content/lessons/math/gu/quadratic-equations.json";
 import guTrigonometry from "@/content/lessons/math/gu/trigonometry.json";
 
@@ -81,11 +83,13 @@ const sources: [string, unknown][] = [
   ["content/lessons/math/hi/linear-two-variables.json", hiLinearTwo],
   ["content/lessons/math/hi/coordinate-geometry.json", hiCoordinate],
   ["content/lessons/math/hi/polynomials.json", hiPolynomials],
+  ["content/lessons/math/hi/statistics.json", hiStatistics],
   ["content/lessons/math/hi/quadratic-equations.json", hiQuadratic],
   ["content/lessons/math/hi/trigonometry.json", hiTrigonometry],
   ["content/lessons/math/gu/linear-two-variables.json", guLinearTwo],
   ["content/lessons/math/gu/coordinate-geometry.json", guCoordinate],
   ["content/lessons/math/gu/polynomials.json", guPolynomials],
+  ["content/lessons/math/gu/statistics.json", guStatistics],
   ["content/lessons/math/gu/quadratic-equations.json", guQuadratic],
   ["content/lessons/math/gu/trigonometry.json", guTrigonometry],
 ];

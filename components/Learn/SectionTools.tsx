@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import type { LessonSection } from "@/lib/lessons/types";
-import { labGraphHref, labSolveHref } from "@/lib/lab/lessonLinks";
+import { labBarsHref, labGraphHref, labSolveHref } from "@/lib/lab/lessonLinks";
 
 /** Spoken form for link text: "2x - 4 = 0" -> "2x minus 4 equals 0" (screen readers skip some symbols). */
 const sayEq = (e: string) =>
@@ -28,8 +28,8 @@ export function SectionTools({
   onHearGraph: () => void;
   onWorkedExample: () => void;
 }) {
-  const { graph, solve, workedExample } = section;
-  if (!graph && !solve && !workedExample) return null;
+  const { graph, bars, solve, workedExample } = section;
+  if (!graph && !bars && !solve && !workedExample) return null;
   return (
     <div className="flex flex-col gap-4">
       {workedExample ? (
@@ -53,7 +53,7 @@ export function SectionTools({
           </p>
         </section>
       ) : null}
-      {graph || solve ? (
+      {graph || bars || solve ? (
         <div role="group" aria-label="Maths tools for this section" className="flex flex-wrap gap-2">
           {graph ? (
             <>
@@ -66,6 +66,16 @@ export function SectionTools({
                 aria-label={`Explore the graph in the Maths Lab: ${graph.plots.map(sayEq).join(" and ")}`}
               >
                 Explore the graph in the Maths Lab
+              </Link>
+            </>
+          ) : null}
+          {bars ? (
+            <>
+              <button type="button" className="btn btn-primary" onClick={onHearGraph} data-testid="hear-bars">
+                Hear the bar chart
+              </button>
+              <Link href={labBarsHref(bars.values)} className="btn" aria-label={`Explore the bar chart in the Maths Lab: ${bars.title}`}>
+                Explore the bar chart in the Maths Lab
               </Link>
             </>
           ) : null}

@@ -18,6 +18,7 @@ import nlp from "@/content/lessons/ai/natural-language-processing.json";
 import linearTwoVariables from "@/content/lessons/math/linear-two-variables.json";
 import coordinateGeometry from "@/content/lessons/math/coordinate-geometry.json";
 import polynomials from "@/content/lessons/math/polynomials.json";
+import statistics from "@/content/lessons/math/statistics.json";
 import quadraticEquations from "@/content/lessons/math/quadratic-equations.json";
 import trigonometry from "@/content/lessons/math/trigonometry.json";
 
@@ -36,6 +37,7 @@ const sources: [file: string, raw: unknown][] = [
   ["content/lessons/math/linear-two-variables.json", linearTwoVariables],
   ["content/lessons/math/coordinate-geometry.json", coordinateGeometry],
   ["content/lessons/math/polynomials.json", polynomials],
+  ["content/lessons/math/statistics.json", statistics],
   ["content/lessons/math/quadratic-equations.json", quadraticEquations],
   ["content/lessons/math/trigonometry.json", trigonometry],
   ["content/lessons/science/exploring-forces.json", exploringForces],

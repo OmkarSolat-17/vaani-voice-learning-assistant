@@ -117,7 +117,7 @@ describe("arrivalText (spoken when a page opens)", () => {
   });
   it("lesson: position in the path and the next key press", () => {
     expect(arrivalText("/learn/math-percentages", catalog, [], NOW)).toBe(
-      "Understanding Percentages, Mathematics lesson 2 of 12. The Start lesson button is next: press Tab, then Enter.",
+      "Understanding Percentages, Mathematics lesson 2 of 13. The Start lesson button is next: press Tab, then Enter.",
     );
     expect(arrivalText("/learn/math-percentages", catalog, started, NOW)).toMatch(/You have started this lesson\. The Continue button is next/);
     expect(arrivalText("/learn/nope", catalog, [], NOW)).toBe("Lesson page.");

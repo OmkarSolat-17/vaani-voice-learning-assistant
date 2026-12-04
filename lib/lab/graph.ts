@@ -7,6 +7,7 @@
 // by ear, walk along it one step at a time, and compare two lines to find
 // where they meet (a pair of linear equations). Bar charts play as tones.
 
+import { barName, barStatWords, describeBars, type BarStat } from "./bars";
 import { panFor, pitchFor, type Sound } from "./sonify";
 import { labText } from "./text";
 import {
@@ -74,6 +75,8 @@ export type GraphAction =
   | { kind: "clear" }
   | { kind: "switch" }
   | { kind: "bars"; values: number[] }
+  | { kind: "barStat"; stat: BarStat }
+  | { kind: "bar"; i: number }
   | { kind: "error"; message: string };
 
 const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v));
@@ -141,12 +144,34 @@ export function readFunction(text: string): PlotInput | { error: string } | null
   return { poly: r.value, label: `y = ${showPoly(r.value)}` };
 }
 
+/** "what is the mean", "average", "middle value", "most common", "tallest bar", "in order". */
+function barQuestion(t: string): BarStat | null {
+  if (/^walk/.test(t)) return null;
+  if (/\b(?:mean|average|avg|औसत|माध्य|સરેરાશ|મધ્યક)\b|(?:औसत|माध्य|સરેરાશ|મધ્યક)/.test(t)) return "mean";
+  if (/\b(?:median|middle value|middle number|the middle)\b|(?:माध्यिका|મધ્યસ્થ)/.test(t)) return "median";
+  if (/\b(?:mode|modes|most common|most often|most frequent|comes most|appears most)\b|(?:बहुलक|બહુલક)/.test(t)) return "mode";
+  if (/^(?:what is the |find the |the )?(?:range|spread)(?: of (?:the )?(?:data|bars|values|chart))?$/.test(t)) return "range";
+  if (/\b(?:tallest|highest|biggest|largest|maximum|max|most)\b/.test(t)) return "max";
+  if (/\b(?:shortest|lowest|smallest|minimum|min|least|fewest)\b/.test(t)) return "min";
+  if (/\b(?:in order|sort|sorted|order them|put them in order|ascending)\b/.test(t)) return "order";
+  if (/\b(?:total|sum|add them(?: up)?|altogether)\b/.test(t)) return "total";
+  if (/^how many (?:bars|values|numbers)/.test(t)) return "count";
+  return null;
+}
+
 /** Understands graph phrases. Returns null when it isn't about the graph. */
 export function parseGraph(raw: string, s: GraphState): GraphAction | null {
   const t = lowerTidy(raw);
   let m: RegExpMatchArray | null;
 
-  if (/^(?:play|play it|play again|again|hear it|listen|sweep|play the graph|play the line|play both)$/.test(t)) return { kind: "play" };
+  if (/^(?:play|play it|play again|again|hear it|listen|sweep|play the graph|play the line|play both|play the bars|play the chart)$/.test(t)) return { kind: "play" };
+  // Questions about a bar chart (only while one is playing).
+  if (s.bars) {
+    const stat = barQuestion(t);
+    if (stat) return { kind: "barStat", stat };
+    const b = labText(t).match(/^(?:what is |read |go to |hear )?bar (?:number )?(\d+)$/);
+    if (b) return { kind: "bar", i: Number(b[1]) - 1 };
+  }
   if (/^(?:describe|describe it|describe the graph|what is it|what does it look like|tell me about it|what shape|shape|what is the equation|which line|which graph|read it|read the equation|what is plotted|what did i plot)$/.test(t))
     return { kind: "describe" };
   if (/(?:x axis|x-axis|roots?|zeroe?s|x intercepts?|x-intercepts?)/.test(t) && !/^(?:plot|graph|draw)/.test(t)) return { kind: "xint" };
@@ -179,7 +204,7 @@ export function parseGraph(raw: string, s: GraphState): GraphAction | null {
   if (/^zoom out$/.test(t)) return { kind: "range", min: s.xMin * 2, max: s.xMax * 2 };
   if (/^zoom in$/.test(t)) return { kind: "range", min: Math.round(s.xMin / 2), max: Math.round(s.xMax / 2) };
 
-  if ((m = lt.match(/^(?:bar chart|bars|chart|data|plot data|plot the data|marks)(?: of)? (.+)$/))) {
+  if ((m = lt.match(/^(?:bar chart|bar graph|bars|chart|data|plot data|plot the data|marks)(?: of)? (.+)$/))) {
     const values = m[1]
       .split(/(?:\s|,|\band\b)+/)
       .filter(Boolean)
@@ -471,11 +496,11 @@ export function applyGraph(s: GraphState, a: GraphAction): GraphResult {
       return { state: next, speech: `${speech} Say walk to step along it, or play to hear it again.`, sounds: allSweeps(next) };
     }
     case "play":
-      if (s.bars) return { state: s, speech: barWords(s.bars), sounds: barSounds(s.bars) };
+      if (s.bars) return { state: s, speech: describeBars(s.bars), sounds: barSounds(s.bars) };
       if (!cur) return none();
       return { state: s, speech: s.plots.map((p) => sayLabel(p)).join(", then ") + ".", sounds: allSweeps(s) };
     case "describe":
-      if (s.bars) return { state: s, speech: barWords(s.bars), sounds: [] };
+      if (s.bars) return { state: s, speech: describeBars(s.bars), sounds: [] };
       if (!cur) return none();
       return { state: s, speech: s.plots.map(describePlot).join(" ") + (s.plots.length === 2 ? ` ${meetWords(meetPoints(s.plots[0].poly, s.plots[1].poly))}` : ""), sounds: [] };
     case "atY": {
@@ -546,6 +571,12 @@ export function applyGraph(s: GraphState, a: GraphAction): GraphResult {
       return { state: s, speech: meetWords(mp), sounds: markSounds(mp.xs, s) };
     }
     case "walk": {
+      if (s.bars && !cur)
+        return {
+          state: { ...s, cursor: 0 },
+          speech: `${barName(0)}: ${sayNum(s.bars[0])}. Say right or left, or use the arrow keys, to go from bar to bar.`,
+          sounds: [{ ...barSounds(s.bars)[0], at: 0 }],
+        };
       if (!cur) return none();
       const x = Math.round(clamp(0, s.xMin, s.xMax));
       return {
@@ -556,6 +587,12 @@ export function applyGraph(s: GraphState, a: GraphAction): GraphResult {
     }
     case "step":
     case "at": {
+      if (s.bars && !cur) {
+        const i = a.kind === "step" ? s.cursor + a.by : Math.round(a.x) - 1;
+        const at = clamp(i, 0, s.bars.length - 1);
+        const edge = at !== i ? (i < 0 ? " That's the first bar." : " That's the last bar.") : "";
+        return { state: { ...s, cursor: at }, speech: `${barName(at)}: ${sayNum(s.bars[at])}.${edge}`, sounds: [{ ...barSounds(s.bars)[at], at: 0 }] };
+      }
       if (!cur) return none();
       const target = a.kind === "at" ? a.x : s.cursor + a.by;
       const x = clamp(target, s.xMin, s.xMax);
@@ -587,7 +624,26 @@ export function applyGraph(s: GraphState, a: GraphAction): GraphResult {
       return { state: { ...s, on }, speech: `Now on ${sayLabel(p)}. ${pt(sayNum(s.cursor), yAtWords(p.poly, s.cursor))}.`, sounds: pointSounds(p.poly, s.cursor, s) };
     }
     case "bars":
-      return { state: { ...s, bars: a.values }, speech: barWords(a.values), sounds: barSounds(a.values) };
+      return {
+        state: { ...s, plots: [], on: 0, bars: a.values, cursor: 0 },
+        speech: `${describeBars(a.values)} Ask for the mean, median, mode or range, or say right to step through the bars.`,
+        sounds: barSounds(a.values),
+      };
+    case "barStat": {
+      if (!s.bars) return { state: s, speech: "There's no bar chart yet. Say bar chart, then the numbers, like bar chart 4, 7, 2 and 9.", sounds: [] };
+      const v = s.bars;
+      const hi = Math.max(...v);
+      const lo = Math.min(...v);
+      // the bars the answer is about, played again
+      const at = a.stat === "max" ? v.map((x, i) => (x === hi ? i : -1)) : a.stat === "min" ? v.map((x, i) => (x === lo ? i : -1)) : [];
+      const sounds = barSounds(v).filter((_, i) => at.includes(i)).map((snd, k) => ({ ...snd, at: k * 420 }));
+      return { state: s, speech: barStatWords(a.stat, v), sounds };
+    }
+    case "bar": {
+      if (!s.bars) return { state: s, speech: "There's no bar chart yet.", sounds: [] };
+      if (a.i < 0 || a.i >= s.bars.length) return { state: s, speech: `There are only ${s.bars.length} bars.`, sounds: [] };
+      return { state: { ...s, cursor: a.i }, speech: `${barName(a.i)}: ${sayNum(s.bars[a.i])}.`, sounds: [{ ...barSounds(s.bars)[a.i], at: 0 }] };
+    }
   }
 }
 
@@ -598,17 +654,6 @@ function meetWords(mp: ReturnType<typeof meetPoints>): string {
   return `They meet at ${mp.words.join(", and at ")}. ${mp.words.length === 1 ? "That point is the solution of both equations together." : ""}`.trim();
 }
 
-export function barWords(values: number[]): string {
-  const max = Math.max(...values);
-  const min = Math.min(...values);
-  const mean = values.reduce((a, b) => a + b, 0) / values.length;
-  const ord = (i: number) => `bar ${i + 1}`;
-  return (
-    `${values.length} bars: ${values.map(sayNum).join(", ")}. ` +
-    `The highest is ${sayNum(max)}, ${ord(values.indexOf(max))}. The lowest is ${sayNum(min)}, ${ord(values.indexOf(min))}. ` +
-    `The mean is ${sayNum(mean)}.`
-  );
-}
 
 /** Arrow keys on the graph: walk along the current plot. */
 export function keyToGraph(key: string, shift: boolean, s: GraphState): GraphAction | null {

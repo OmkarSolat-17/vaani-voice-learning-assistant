@@ -65,6 +65,18 @@ export const SectionGraphSchema = z.object({
   plots: z.array(text).min(1).max(2),
 });
 
+/**
+ * A bar chart the student can hear in this section: one tone per bar, left to
+ * right, higher pitch for a taller bar. `labels` name the bars (days, subjects).
+ */
+export const SectionBarsSchema = z
+  .object({
+    title: text,
+    values: z.array(z.number()).min(2).max(12),
+    labels: z.array(text).optional(),
+  })
+  .refine((b) => !b.labels || b.labels.length === b.values.length, { message: "bars: one label per value" });
+
 export const SectionSchema = z.object({
   id,
   conceptId: id,
@@ -75,6 +87,7 @@ export const SectionSchema = z.object({
   examples: z.array(text).default([]),
   workedExample: WorkedExampleSchema.optional(),
   graph: SectionGraphSchema.optional(),
+  bars: SectionBarsSchema.optional(),
   /** A linear equation to work out step by step in "Solve with me", like "2x + 3 = 11". */
   solve: text.optional(),
 });

@@ -38,3 +38,32 @@ describe("lessonGraph", () => {
     for (const p of graphs) expect(lessonGraph(p), p.join(" & ")).not.toBeNull();
   });
 });
+
+describe("lesson bar charts", () => {
+  it("plays every bar, then says it with labels", async () => {
+    const { lessonBars, labBarsHref } = await import("@/lib/lab/lessonGraph");
+    const g = lessonBars({ title: "Books borrowed", values: [12, 18, 9], labels: ["Monday", "Tuesday", "Wednesday"] });
+    expect(g.sounds).toHaveLength(3);
+    expect(g.ms).toBeGreaterThan(500);
+    expect(g.speech).toMatch(/^Books borrowed\. 3 bars, from left to right: Monday 12, Tuesday 18, Wednesday 9\. The tallest is bar 2, Tuesday, at 18\. The shortest is bar 3, Wednesday, at 9\./);
+    expect(labBarsHref([3, 5, 2])).toBe("/lab?bars=3,5,2");
+  });
+  it("every bar chart in a lesson is valid and has a matching Lab link", async () => {
+    const { listLessons } = await import("@/lib/lessons/loader");
+    const { SectionBarsSchema } = await import("@/lib/lessons/schema");
+    const charts = listLessons().flatMap((l) => l.sections.flatMap((s) => (s.bars ? [s.bars] : [])));
+    expect(charts.length).toBeGreaterThanOrEqual(3);
+    expect(SectionBarsSchema.safeParse({ title: "x", values: [1, 2], labels: ["a"] }).success).toBe(false);
+    expect(SectionBarsSchema.safeParse({ title: "x", values: [1] }).success).toBe(false);
+    const { parseGraph, START_GRAPH } = await import("@/lib/lab/graph");
+    for (const b of charts) {
+      const href = (await import("@/lib/lab/lessonLinks")).labBarsHref(b.values);
+      const q = new URLSearchParams(href.split("?")[1]).get("bars")!;
+      expect(parseGraph(`bar chart ${q.split(",").join(", ")}`, START_GRAPH)).toEqual({ kind: "bars", values: b.values });
+    }
+  });
+  it("hear the bar chart is a lesson command", async () => {
+    const { parseCommand } = await import("@/lib/tutor/commands");
+    for (const u of ["hear the bar chart", "play the bars", "listen to the chart", "chart sunao"]) expect(parseCommand(u).kind).toBe("graph");
+  });
+});

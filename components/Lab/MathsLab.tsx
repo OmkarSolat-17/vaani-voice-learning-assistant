@@ -427,9 +427,9 @@ export function MathsLab() {
       st.current = { ...st.current, activity: "solve" };
       return beginSolve(input);
     }
-    if (cur !== "graph" && /^(?:plot|graph|draw|sketch)\b|^y (?:equals|is|=)|^y ?=/.test(input.toLowerCase().trim())) {
+    if (cur !== "graph" && /^(?:plot|graph|draw|sketch|bar chart|bar graph)\b|^y (?:equals|is|=)|^y ?=/.test(input.toLowerCase().trim())) {
       const a = parseGraph(input, st.current.graph);
-      if (a && (a.kind === "plot" || a.kind === "error")) {
+      if (a && (a.kind === "plot" || a.kind === "bars" || a.kind === "error")) {
         setActivity("graph");
         st.current = { ...st.current, activity: "graph" };
         return graphDo(input);
@@ -517,12 +517,13 @@ export function MathsLab() {
     handleRef.current = handle;
   });
 
-  // Links from lessons and the demo: /lab?graph=y=2x+1 (&graph2=y=-x+4), /lab?solve=2x+3=11, /lab?a=graph.
+  // Links from lessons and the demo: /lab?graph=y=2x+1 (&graph2=y=-x+4), /lab?solve=2x+3=11, /lab?bars=4,7,2,9, /lab?a=graph.
   useEffect(() => {
     const q = new URLSearchParams(window.location.search);
     const g = q.get("graph");
     const g2 = q.get("graph2");
     const so = q.get("solve");
+    const bars = q.get("bars");
     const a = q.get("a");
     // preload the solver; a ?solve= link waits for it
     const ready = import("@/lib/lab/stepSolve").then((m) => {
@@ -534,7 +535,8 @@ export function MathsLab() {
         handleRef.current(/^y\s*=/.test(g) ? g : `y = ${g}`);
         // a lesson's second line: "compare with" adds it and describes both
         if (g2) handleRef.current(`compare with ${/^y\s*=/.test(g2) ? g2 : `y = ${g2}`}`);
-      } else if (so) void ready.then(() => handleRef.current(`solve ${so}`));
+      } else if (bars && /^-?\d+(?:\.\d+)?(?:,-?\d+(?:\.\d+)?){1,11}$/.test(bars)) handleRef.current(`bar chart ${bars.split(",").join(", ")}`);
+      else if (so) void ready.then(() => handleRef.current(`solve ${so}`));
       else if (a) {
         const act = parseActivity(a);
         if (act) handleRef.current(act === "graph" ? "audio graphs" : act === "solve" ? "solve with me" : a);

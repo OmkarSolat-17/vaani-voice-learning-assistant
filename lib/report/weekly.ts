@@ -30,6 +30,7 @@ const TOPIC: Record<string, Record<ReportLang, string>> = {
   "math-linear-two-variables": { en: "Linear Equations in Two Variables", hi: "दो चर वाले रैखिक समीकरण", gu: "બે ચલવાળાં સુરેખ સમીકરણો" },
   "math-coordinate-geometry": { en: "Coordinate Geometry", hi: "निर्देशांक ज्यामिति", gu: "યામ ભૂમિતિ" },
   "math-polynomials": { en: "Polynomials", hi: "बहुपद", gu: "બહુપદીઓ" },
+  "math-statistics": { en: "Statistics", hi: "सांख्यिकी", gu: "આંકડાશાસ્ત્ર" },
   "math-quadratic-equations": { en: "Quadratic Equations", hi: "द्विघात समीकरण", gu: "દ્વિઘાત સમીકરણો" },
   "math-trigonometry": { en: "Introduction to Trigonometry", hi: "त्रिकोणमिति का परिचय", gu: "ત્રિકોણમિતિનો પરિચય" },
   "sci-forces": { en: "Forces", hi: "बल", gu: "બળ" },

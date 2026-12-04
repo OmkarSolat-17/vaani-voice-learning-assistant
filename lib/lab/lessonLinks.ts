@@ -5,6 +5,11 @@ export function labGraphHref(plots: readonly string[]): string {
   return `/lab?graph=${encodeURIComponent(plots[0])}${plots[1] ? `&graph2=${encodeURIComponent(plots[1])}` : ""}`;
 }
 
+/** Link into the Maths Lab's bar chart with these values already playing. */
+export function labBarsHref(values: readonly number[]): string {
+  return `/lab?bars=${values.join(",")}`;
+}
+
 /** Link into Solve with me with this equation already started. */
 export function labSolveHref(equation: string): string {
   return `/lab?solve=${encodeURIComponent(equation)}`;

@@ -1191,7 +1191,7 @@ export function useLearningSession(
       const st = sRef.current;
       if (st.step.kind === "section") return lesson.sections[st.step.index];
       const cid = conceptOf(st.step, lesson);
-      return lesson.sections.find((x) => x.conceptId === cid && (!want || x[want])) ?? undefined;
+      return lesson.sections.find((x) => x.conceptId === cid && (!want || x[want] || (want === "graph" && x.bars))) ?? undefined;
     },
     [lesson],
   );
@@ -1209,8 +1209,21 @@ export function useLearningSession(
   );
   const hearGraph = useCallback(() => {
     const sec = sectionNow("graph");
+    if (sec?.bars) {
+      const bars = sec.bars;
+      voice.cancelSpeech();
+      if (graphTimer.current) clearTimeout(graphTimer.current);
+      void Promise.all([import("@/lib/lab/lessonGraph"), import("@/lib/lab/player")]).then(([lg, player]) => {
+        graphLoaded.current = true;
+        const g = lg.lessonBars(bars);
+        player.playSounds(g.sounds, settingsRef.current.volume);
+        announce("Playing the bar chart: left to right, a higher note for a taller bar.");
+        graphTimer.current = setTimeout(() => say(g.speech), g.ms + 200);
+      });
+      return;
+    }
     if (!sec?.graph) {
-      const any = lesson.sections.find((x) => x.graph);
+      const any = lesson.sections.find((x) => x.graph || x.bars);
       return say(
         any
           ? `This part has no graph. Section ${lesson.sections.indexOf(any) + 1}, ${any.title}, has one.`
