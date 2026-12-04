@@ -113,3 +113,50 @@ describe("decimals in a graph", () => {
     expect(speak("plot y = 2x + 1.")).toMatch(/^y equals 2 x plus 1\./);
   });
 });
+
+// ---- what judges type into Audio Graphs (Phase 13) --------------------------------------
+describe("graph inputs people really type", () => {
+  const say = (t: string, s: GraphState = START_GRAPH) => {
+    const a = parseGraph(t, s);
+    if (!a) return "NULL";
+    return applyGraph(s, a).speech;
+  };
+  it.each([
+    ["plot y = -x + 3", /falling.*y axis at 3 and the x axis at 3/],
+    ["plot y = x² - 4", /parabola.*opening upwards/],
+    ["plot y equals minus x plus 3", /y equals minus x plus 3/],
+    ["plot y = x by 2", /y equals x over 2/],
+    ["plot y = twice x", /y equals 2 x\./],
+    ["plot y = 2x + 1 please", /y equals 2 x plus 1/],
+    ["Plot Y = 2X + 1", /y axis at 1 and the x axis at minus 1 half/],
+    ["plot y = (x+1)(x-2)", /x squared minus x minus 2/],
+  ])("%s", (t, re) => expect(say(t)).toMatch(re));
+  it("NCERT's ax + by = c form is plotted as the same line", () => {
+    expect(say("plot 2x + 3y = 6")).toMatch(/^2 x plus 3 y equals 6\. That is the same line as y equals minus 2 x over 3 plus 2\./);
+    expect(say("x + y = 5")).toMatch(/same line as y equals minus x plus 5/);
+    expect(say("plot 2y = 4x + 2")).toMatch(/same line as y equals 2 x plus 1/);
+    expect(say("plot y - 1 = 2x")).toMatch(/same line as y equals 2 x plus 1/);
+  });
+  it("two lines at once, and where they meet", () => {
+    expect(say("plot y = 2x + 1 and y = x")).toMatch(/^Two lines\..*meet at x minus 1, y minus 1/);
+    expect(say("x + y = 5 and x - y = 1")).toMatch(/meet at x 3, y 2/);
+    const a = parseGraph("plot x + y = 5 and x - y = 1", START_GRAPH)!;
+    expect(applyGraph(START_GRAPH, a).state.plots).toHaveLength(2);
+  });
+  it("things it can't play get a clear reason, never silence", () => {
+    expect(say("plot x = 3")).toMatch(/vertical line.*x 3/);
+    expect(say("plot y = 1/x")).toMatch(/Dividing by x isn't supported/);
+    expect(say("plot y = sin x")).toMatch(/Trigonometry/);
+    expect(say("plot y = |x|")).toMatch(/absolute values/);
+    expect(say("plot xy = 4")).toMatch(/multiplied together/);
+  });
+  it("x when y is …, and asking what is plotted", () => {
+    const s = applyGraph(START_GRAPH, parseGraph("plot y = 2x + 1", START_GRAPH)!).state;
+    expect(say("what is x when y is 5", s)).toBe("y is 5 when x is 2. That point is x 2, y 5.");
+    expect(say("x when y = 0", s)).toMatch(/x is minus 1 half/);
+    expect(say("what is the equation", s)).toMatch(/^y equals 2 x plus 1/);
+    const q = applyGraph(START_GRAPH, parseGraph("plot y = x^2", START_GRAPH)!).state;
+    expect(say("x when y is 4", q)).toMatch(/x is minus 2 and when x is 2/);
+    expect(say("x when y is -1", q)).toMatch(/never reaches y minus 1/);
+  });
+});

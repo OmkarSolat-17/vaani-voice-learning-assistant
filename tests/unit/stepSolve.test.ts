@@ -125,3 +125,80 @@ describe("decimals in a spoken or typed step", () => {
     expect(parseStep("subtract 2.5 from both sides")).toMatchObject({ kind: "op", op: "sub", value: [{ n: 5, d: 2 }] });
   });
 });
+
+// ---- what judges and students actually type (Phase 13) ---------------------------------
+import { nextStep, renameNote } from "@/lib/lab/stepSolve";
+
+describe("following every hint finishes the problem", () => {
+  // The parseable part of a hint: the phrase after "Say", else the sentence after ":".
+  const core = (h: string) => h.match(/Say ([^.]+)\./)?.[1] ?? (h.split(":").slice(1).join(":") || h).split(/\.(?!\d)/)[0].trim();
+  const problems = [
+    "3x - 7 = 2x + 1", "x/2 + 1 = 4", "2(x + 3) = 10", "3(x - 2) = 12", "0.5x + 2 = 3", "3x/4 = 6", "(x+1)/2 = 3",
+    "4(2x - 1) = 3(x + 2)", "5x = 2x + 9", "x/3 - 2 = 1", "2(x - 1) + 3 = 9", "x + 0.25 = 1", "2x/3 + 1 = 5", "x/2 + x/3 = 5",
+    "3(x + 1) - 2(x - 1) = 10", "-2(x - 3) = 4", "x - 1/2 = 3/4", "1.2x = 3.6", "2x + 1 = -x + 10", "6 = 3(x - 1)",
+  ];
+  it.each(problems)("%s", (p) => {
+    let s = begin(`solve ${p}`);
+    for (let i = 0; i < 12 && !s.done; i++) {
+      const phrase = core(nextStep(s)[1]);
+      const input = parseStep(phrase);
+      expect(input, phrase).not.toBeNull();
+      s = applyStep(s, input!).state;
+    }
+    expect(s.done).toBe(true);
+  });
+  it("decimals are cleared with 10, as in school", () => {
+    expect(nextStep(begin("1.2x = 3.6"))[1]).toMatch(/by 10 to clear the decimals/);
+    expect(nextStep(begin("x/2 + 1 = 4"))[1]).toMatch(/by 2 to clear the fractions/);
+  });
+});
+
+describe("starting a problem the way people type it", () => {
+  it.each([
+    ["5 - 2x = 1", "5 minus 2 x equals 1"],
+    ["solve 12 - 3x = 0 please", "12 minus 3 x equals 0"],
+    ["find x: 0.5x + 2 = 3", "0.5 x plus 2 equals 3"],
+    ["solve twice x plus 5 equals 13", "2 times x plus 5 equals 13"],
+    ["1/2 x + 3 = 5", "1 half x plus 3 equals 5"],
+    ["3(x - 2) = 12", "3 bracket x minus 2 close bracket equals 12"],
+  ])("%s is read back as written", (t, said) => {
+    expect(sayProblem(begin(t))).toBe(said);
+  });
+  it("another letter is solved as x, and the student is told", () => {
+    const s = begin("solve 2y + 3 = 7");
+    expect(s.renamed).toBe("y");
+    expect(renameNote(s)).toMatch(/You used y\. I'll call it x/);
+    expect(renameNote(begin("2x + 3 = 7"))).toBe("");
+  });
+  it("no equals sign, or two equations, gets a helpful reply", () => {
+    expect(startSolve("solve 2x + 3")).toEqual({ error: expect.stringMatching(/no equals sign/) });
+    expect(startSolve("solve 2x + 3 = 7 = 9")).toEqual({ error: expect.stringMatching(/one equation at a time/) });
+    expect(startSolve("what is the weather")).toBeNull();
+  });
+});
+
+describe("more ways to say a step", () => {
+  const sub5 = { kind: "op", op: "sub", value: [{ n: 5, d: 1 }] };
+  it.each([
+    "minus 5 from both sides", "-5 both sides", "subtract 5 from both sides to clear the fractions",
+    "5 घटाओ", "दोनों तरफ से 5 घटाओ", "पांच घटाओ", "5 ko ghatao", "5 ghatao dono taraf se", "5 બાદ કરો", "બંને બાજુથી પાંચ બાદ કરો",
+  ])("%s", (t) => expect(parseStep(t)).toEqual(sub5));
+  it("divide, multiply and add in Hindi and Gujarati", () => {
+    expect(parseStep("2 से भाग दो")).toMatchObject({ op: "div", value: [{ n: 2 }] });
+    expect(parseStep("दो से भाग दो")).toMatchObject({ op: "div", value: [{ n: 2 }] });
+    expect(parseStep("2 વડે ભાગો")).toMatchObject({ op: "div", value: [{ n: 2 }] });
+    expect(parseStep("3 se guna karo")).toMatchObject({ op: "mul", value: [{ n: 3 }] });
+    expect(parseStep("3 जोड़ो")).toMatchObject({ op: "add", value: [{ n: 3 }] });
+    expect(parseStep("3 ઉમેરો")).toMatchObject({ op: "add", value: [{ n: 3 }] });
+    expect(parseStep("कोष्ठक खोलो")).toEqual({ kind: "expand" });
+    expect(parseStep("halve both sides")).toMatchObject({ op: "div", value: [{ n: 2 }] });
+  });
+  it("a bare number or Hindi 'barabar' is an answer line", () => {
+    const four = { kind: "line", eq: { left: [{ n: 0, d: 1 }, { n: 1, d: 1 }], right: [{ n: 4, d: 1 }] } };
+    expect(parseStep("4")).toEqual(four);
+    expect(parseStep("x बराबर चार")).toEqual(four);
+    expect(parseStep("x बराबर 4 है")).toEqual(four);
+    const r = applyStep(begin("2x + 5 = 13"), parseStep("4")!);
+    expect(r.state.done).toBe(true);
+  });
+});

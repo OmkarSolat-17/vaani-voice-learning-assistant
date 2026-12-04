@@ -79,6 +79,10 @@ export function speechToMath(raw: string): string {
     .replace(/\b(?:minus|negative)\b/g, " - ")
     .replace(/\b(?:times|multiplied by|into)\b/g, " * ")
     .replace(/\b(?:divided by|over|upon)\b/g, " / ")
+    // Indian English: "x by 2" is x divided by 2; "twice x" is 2x.
+    .replace(/\b(x|\d+(?:\.\d+)?) by (\d+(?:\.\d+)?)\b/g, "$1 / $2")
+    .replace(/\btwice\b/g, " 2 * ")
+    .replace(/\bthrice\b/g, " 3 * ")
     .replace(/\b(?:to the power of|to the power|power|raised to)\s*(\d)\b/g, "^$1")
     .replace(/\b(?:squared|square)\b/g, "^2")
     .replace(/\b(?:cubed|cube)\b/g, "^3")
@@ -281,3 +285,35 @@ export const sayEquation = (e: Equation) => `${sayPoly(e.left)} equals ${sayPoly
 
 export const linear = (a: Rat, b: Rat): Poly => trim([b, a]);
 export { sub as rsub };
+
+const SAY_WORD: Record<string, string> = { "=": "equals", "+": "plus", "-": "minus", "*": "times", "/": "over", "(": "bracket", ")": "close bracket" };
+
+/**
+ * Says maths text in the order it was written: "5 - 2x = 1" -> "5 minus 2 x
+ * equals 1", "2x + 3y = 6" -> "2 x plus 3 y equals 6". Null when the text has
+ * anything else in it (then say the tidied polynomial instead).
+ */
+export function sayMath(t: string): string | null {
+  if (/[^\dxy\s+\-*/=().^]/.test(t)) return null;
+  const toks = t
+    .replace(/\^\s*2/g, " squared ")
+    .replace(/\^\s*3/g, " cubed ")
+    .replace(/([+\-*/=()])/g, " $1 ")
+    .replace(/(\d)\s*([xy])/g, "$1 $2")
+    .replace(/([xy])([xy])/g, "$1 $2")
+    .split(/\s+/)
+    .filter(Boolean);
+  if (toks.some((k) => k.includes("^"))) return null;
+  const out: string[] = [];
+  for (let i = 0; i < toks.length; i++) {
+    const [a, op, b] = [toks[i], toks[i + 1], toks[i + 2]];
+    // a plain fraction of two numbers is one number: "1/2 x" -> "1 half x"
+    if (/^\d+$/.test(a) && op === "/" && /^\d+$/.test(b ?? "") && toks[i - 1] !== "/" && toks[i + 3] !== "(" && Number(b) !== 0) {
+      out.push(sayRat(rat(Number(a), Number(b))));
+      i += 2;
+      continue;
+    }
+    out.push(SAY_WORD[a] ?? a);
+  }
+  return out.join(" ");
+}

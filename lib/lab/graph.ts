@@ -14,8 +14,11 @@ import {
   degree,
   evalExact,
   evalPoly,
+  parseEquation,
   parseExpr,
+  pscale,
   psub,
+  sayMath,
   sayPoly,
   showPoly,
   speechToMath,
@@ -46,8 +49,16 @@ export const START_GRAPH: GraphState = { plots: [], xMin: -10, xMax: 10, cursor:
 export const MAX_PLOTS = 2;
 const SWEEP_MS = 3000;
 
+/** A line or curve to plot; `from` is the equation as the student said it, when it wasn't "y = …". */
+export interface PlotInput {
+  poly: Poly;
+  label: string;
+  from?: string;
+}
+
 export type GraphAction =
-  | { kind: "plot"; poly: Poly; label: string; add: boolean }
+  | { kind: "plot"; poly: Poly; label: string; add: boolean; from?: string; second?: PlotInput }
+  | { kind: "atY"; y: number }
   | { kind: "play" }
   | { kind: "describe" }
   | { kind: "xint" }
@@ -76,11 +87,52 @@ const lowerTidy = (s: string) =>
     .replace(/[?!,]|\.(?!\d)|(?<!\d)\./g, " ")
     .replace(/[−–—]/g, "-")
     .replace(/\s+/g, " ")
-    .trim();
+    .trim()
+    .replace(/\s+(?:please|for me|thanks|thank you)$/, "");
 
-/** Reads "y = 2x + 1" (symbols, with or without "y ="). */
-export function readFunction(text: string): { poly: Poly; label: string } | { error: string } | null {
+const UNSUPPORTED =
+  "Audio graphs can play lines and curves made from powers of x, like y equals 2 x plus 1 or y equals x squared minus 4.";
+
+/**
+ * Any linear equation in x and y, as NCERT writes it ("2x + 3y = 6",
+ * "x + y = 5", "2y = 4x + 2"), turned into y = … . Puts 0, 1 and 2 in for y
+ * to find how y appears; y must appear once, as a number times y.
+ */
+function readImplicit(m: string): PlotInput | { error: string } | null {
+  if ((m.match(/=/g) ?? []).length !== 1 || /[a-wz]/.test(m)) return null;
+  const at = (v: number) => {
+    const r = parseEquation(m.replace(/y/g, `(${v})`));
+    return r.ok ? psub(r.value.left, r.value.right) : null;
+  };
+  const [d0, d1, d2] = [at(0), at(1), at(2)];
+  if (!d0 || !d1 || !d2) return null;
+  const k = trim(psub(d1, d0));
+  const said = sayMath(m) ?? m;
+  if (!/y/.test(m) || (degree(k) === 0 && k[0].n === 0)) {
+    // no y: "x = 3" is a vertical line
+    if (degree(d0) === 1) {
+      const x = div(neg(coef(d0, 0)), coef(d0, 1));
+      return {
+        error: `${said} is a vertical line: every point on it has x ${sayRat(x)}. Audio graphs play y as x moves from left to right, so a vertical line has no sound to play. It crosses the x axis at x ${sayRat(x)}.`,
+      };
+    }
+    return null;
+  }
+  if (degree(k) !== 0) return { error: `In ${said}, x and y are multiplied together. Audio graphs need y on its own, like y equals 2 x plus 1.` };
+  if (!trim(psub(d2, d0)).every((c, i) => (i === 0 ? c.n * k[0].d === 2 * k[0].n * c.d : c.n === 0))) return { error: `${said} has y squared or a higher power. Audio graphs need y on its own, like y equals x squared.` };
+  const poly = pscale(d0, neg(div(rat(1), k[0])));
+  return { poly, label: `y = ${showPoly(poly)}`, from: said };
+}
+
+/** Reads "y = 2x + 1" (symbols, with or without "y ="), or any linear equation in x and y. */
+export function readFunction(text: string): PlotInput | { error: string } | null {
   const m = speechToMath(text);
+  if (/\b(?:sin|cos|tan|log|ln|sqrt|root|mod)\b|\||√/.test(m)) return { error: `${UNSUPPORTED} Trigonometry, roots and absolute values aren't supported yet.` };
+  if (/\/\s*(?:x|\([^)]*x)/.test(m)) return { error: `${UNSUPPORTED} Dividing by x isn't supported yet.` };
+  if (!/^y ?=/.test(m) || /=.*=/.test(m) || /y/.test(m.replace(/^y ?=/, ""))) {
+    const imp = readImplicit(m);
+    if (imp) return imp;
+  }
   const body = m.replace(/^y ?= ?/, "");
   if (!/x|\d/.test(body)) return null;
   if (/=/.test(body) || /[a-wz]/i.test(body.replace(/x/g, ""))) return null;
@@ -95,7 +147,7 @@ export function parseGraph(raw: string, s: GraphState): GraphAction | null {
   let m: RegExpMatchArray | null;
 
   if (/^(?:play|play it|play again|again|hear it|listen|sweep|play the graph|play the line|play both)$/.test(t)) return { kind: "play" };
-  if (/^(?:describe|describe it|describe the graph|what is it|what does it look like|tell me about it|what shape|shape)$/.test(t))
+  if (/^(?:describe|describe it|describe the graph|what is it|what does it look like|tell me about it|what shape|shape|what is the equation|which line|which graph|read it|read the equation|what is plotted|what did i plot)$/.test(t))
     return { kind: "describe" };
   if (/(?:x axis|x-axis|roots?|zeroe?s|x intercepts?|x-intercepts?)/.test(t) && !/^(?:plot|graph|draw)/.test(t)) return { kind: "xint" };
   if (/(?:y axis|y-axis|y intercepts?|y-intercepts?|starts? at)/.test(t) && !/^(?:plot|graph|draw)/.test(t)) return { kind: "yint" };
@@ -117,6 +169,8 @@ export function parseGraph(raw: string, s: GraphState): GraphAction | null {
     ))
   )
     return { kind: "at", x: Number(m[1]) };
+  if ((m = lt.match(/^(?:(?:what is |what's |find )?x (?:when|at|if) y (?:is |equals |= ?)?|when is y (?:equal to )?|where is y (?:equal to )?|y (?:is |equals |= ?))(-?\d+(?:\.\d+)?)$/)))
+    return { kind: "atY", y: Number(m[1]) };
   if ((m = lt.match(/^(?:range|zoom|x from|from)(?: from)? (-?\d+) (?:to|-) (-?\d+)$/))) {
     const a = Number(m[1]);
     const b = Number(m[2]);
@@ -136,19 +190,32 @@ export function parseGraph(raw: string, s: GraphState): GraphAction | null {
     return { kind: "bars", values };
   }
 
+  // Two at once: "plot y = 2x + 1 and y = x", "x + y = 5 and x - y = 1".
+  if ((m = t.match(/^(?:(?:plot|graph|draw|sketch|compare)(?: the)?(?: graphs? of| lines?)?\s+)?(.+?=.+?)\s+(?:and|with|vs|versus)\s+(.+?=.+)$/))) {
+    const [f1, f2] = [readFunction(m[1]), readFunction(m[2])];
+    if (f1 && f2) {
+      if ("error" in f1) return { kind: "error", message: f1.error };
+      if ("error" in f2) return { kind: "error", message: f2.error };
+      return { kind: "plot", ...f1, add: false, second: f2 };
+    }
+  }
+
   // "plot y = 2x + 1", "compare with y = x", "add y = 3 - x", or just "y = 2x + 1".
   const add = /^(?:add|also|and|compare(?: it)? with|compare to|against|with|another|second(?: line)?)\b/.test(t);
   const body = t
     .replace(/^(?:add|also|and|compare(?: it)? with|compare to|against|with|another|second(?: line)?)\s*/, "")
     .replace(/^(?:plot|graph|draw|show|play|hear|sketch|make)(?: me)?(?: the)?(?: graph of| line| curve)?\s*/, "");
-  const explicit = /^(?:y|why|f of x|f\(x\))\s*(?:=|equals|is)/.test(body) || /^(?:plot|graph|draw|sketch)/.test(t) || add;
+  const explicit =
+    /^(?:y|why|f of x|f\(x\))\s*(?:=|equals|is)/.test(body) || /^(?:plot|graph|draw|sketch)/.test(t) || add ||
+    // a linear equation in x and y, as NCERT writes it: "2x + 3y = 6"
+    (/y/.test(speechToMath(body)) && /x/.test(speechToMath(body)) && /=/.test(speechToMath(body)));
   // In the graph activity a bare expression with x ("2x + 1") is plotted too.
   if (!explicit && !/^[\dx+\-*/^() .]+$/.test(speechToMath(body).replace(/\s+/g, " ")) ) return null;
   if (!explicit && !/x/.test(speechToMath(body))) return null;
   const f = readFunction(body);
   if (!f) return null;
   if ("error" in f) return { kind: "error", message: f.error };
-  return { kind: "plot", poly: f.poly, label: f.label, add: add && s.plots.length > 0 };
+  return { kind: "plot", poly: f.poly, label: f.label, add: add && s.plots.length > 0, ...(f.from ? { from: f.from } : {}) };
 }
 
 // ---- maths about the graph ------------------------------------------------------
@@ -386,12 +453,20 @@ export function applyGraph(s: GraphState, a: GraphAction): GraphResult {
       return { state: s, speech: a.message, sounds: [] };
     case "plot": {
       const plot = { label: a.label, poly: a.poly };
-      const plots = a.add ? [...s.plots.slice(0, MAX_PLOTS - 1), plot] : [plot];
+      const same = (p: PlotInput | undefined) => (p?.from ? `${p.from}. That is the same line as ` : "");
+      const plots = a.second
+        ? [plot, { label: a.second.label, poly: a.second.poly }]
+        : a.add
+          ? [...s.plots.slice(0, MAX_PLOTS - 1), plot]
+          : [plot];
       const next: GraphState = { ...s, plots, on: plots.length - 1, cursor: 0, bars: null };
-      let speech = describePlot(plot);
-      if (plots.length === 2) {
+      let speech = `${same(a)}${describePlot(plot)}`;
+      if (a.second) {
         const mp = meetPoints(plots[0].poly, plots[1].poly);
-        speech = `First ${sayLabel(plots[0])}, then ${describePlot(plot)} ${meetWords(mp)}`;
+        speech = `Two lines. First ${same(a)}${sayLabel(plots[0])}. Then ${same(a.second)}${describePlot(plots[1])} ${meetWords(mp)}`;
+      } else if (plots.length === 2) {
+        const mp = meetPoints(plots[0].poly, plots[1].poly);
+        speech = `First ${sayLabel(plots[0])}, then ${same(a)}${describePlot(plot)} ${meetWords(mp)}`;
       }
       return { state: next, speech: `${speech} Say walk to step along it, or play to hear it again.`, sounds: allSweeps(next) };
     }
@@ -403,6 +478,18 @@ export function applyGraph(s: GraphState, a: GraphAction): GraphResult {
       if (s.bars) return { state: s, speech: barWords(s.bars), sounds: [] };
       if (!cur) return none();
       return { state: s, speech: s.plots.map(describePlot).join(" ") + (s.plots.length === 2 ? ` ${meetWords(meetPoints(s.plots[0].poly, s.plots[1].poly))}` : ""), sounds: [] };
+    case "atY": {
+      if (!cur) return none();
+      const yv = rat(Math.round(a.y * 1e6), 1e6);
+      const r = rootWords(psub(cur.poly, [yv]));
+      if (roots(psub(cur.poly, [yv])).all) return { state: s, speech: `y is ${sayRat(yv)} everywhere on this line.`, sounds: [] };
+      if (!r.words.length) return { state: s, speech: `${sayLabel(cur)} never reaches y ${sayRat(yv)}.`, sounds: [] };
+      return {
+        state: s,
+        speech: `y is ${sayRat(yv)} when x is ${r.words.join(" and when x is ")}.${r.words.length === 1 ? ` That point is x ${r.words[0]}, y ${sayRat(yv)}.` : ""}`,
+        sounds: markSounds(r.xs, s),
+      };
+    }
     case "xint": {
       if (!cur) return none();
       const r = rootWords(cur.poly);

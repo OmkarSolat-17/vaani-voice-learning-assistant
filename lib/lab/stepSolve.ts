@@ -16,6 +16,7 @@ import {
   peq,
   pscale,
   psub,
+  sayMath,
   padd,
   sayEquation,
   sayPoly,
@@ -39,6 +40,8 @@ export interface Line {
 export interface SolveState {
   /** The problem as the student or lesson gave it ("3(x - 2) = 12"). */
   startText: string;
+  /** The letter the student used for the unknown, when it wasn't x ("y"). */
+  renamed?: string;
   hasBrackets: boolean;
   lines: Line[];
   solution: Solution;
@@ -82,25 +85,58 @@ export function solutionOf(e: Equation): Solution {
 const sameSolution = (s: Solution, t: Solution) =>
   s.kind === t.kind && (s.kind !== "one" || (t.kind === "one" && eq(s.x, t.x)));
 
-export function readEquation(raw: string): { eq: Equation; brackets: boolean } | { error: string } | null {
-  const m = speechToMath(raw).replace(/^solve(?: with me)?\s*/, "");
+/**
+ * The equation as maths text: "Solve: 2y + 3 = 7, please" -> "2x + 3 = 7"
+ * (renamed "y"). A single unknown with another letter is renamed x, so a
+ * student or judge who writes 2a + 3 = 7 isn't turned away.
+ */
+export function problemText(raw: string): { m: string; renamed?: string } {
+  let m = speechToMath(raw)
+    .replace(/^(?:solve|find x|find the value of x)(?: with me)?\s*(?:for x\s*)?:?\s*(?:(?:if|when|in)\s+)?/, "")
+    .replace(/\s+(?:please|for x|for me|thanks|thank you)$/, "")
+    .trim();
+  const letters = new Set(m.match(/[a-z]/g) ?? []);
+  if (letters.size === 1 && !letters.has("x")) {
+    const [v] = letters;
+    // only when the letter stands alone as a variable (not part of a word)
+    if (!new RegExp(`[a-z]${v}|${v}[a-z]`).test(m)) {
+      m = m.replace(new RegExp(v, "g"), "x");
+      return { m, renamed: v };
+    }
+  }
+  return { m };
+}
+
+export function readEquation(raw: string): { eq: Equation; brackets: boolean; renamed?: string } | { error: string } | null {
+  const { m, renamed } = problemText(raw);
   if (!m.includes("=")) return null;
   if (/[a-wyz]/i.test(m)) return null;
   const r = parseEquation(m);
   if (!r.ok) return r.error === "not maths" || r.error === "not an equation" ? null : { error: r.error };
   if (degree(r.value.left) > 1 || degree(r.value.right) > 1)
     return { error: "Solve with me works with linear equations for now, where x has no powers. For curves, try the audio graphs." };
-  return { eq: r.value, brackets: m.includes("(") };
+  return { eq: r.value, brackets: m.includes("("), renamed };
 }
 
 export function startSolve(text: string): SolveState | { error: string } | null {
   const r = readEquation(text);
-  if (!r || "error" in r) return r;
+  if (!r) {
+    // "solve 2x + 3": helpful, rather than "I didn't understand"
+    const { m } = problemText(text);
+    if (/^solve\b/i.test(text.trim()) && /x/.test(m)) {
+      const n = (m.match(/=/g) ?? []).length;
+      if (n === 0) return { error: "That has no equals sign, so there's nothing to solve yet. Say a whole equation, like solve 2 x plus 3 equals 7." };
+      if (n > 1) return { error: "Let's take one equation at a time. Say just one, like solve 2 x plus 3 equals 7." };
+    }
+    return null;
+  }
+  if ("error" in r) return r;
   const solution = solutionOf(r.eq);
   if (degree(psub(r.eq.left, r.eq.right)) === 0)
     return { error: solution.kind === "all" ? "Both sides are always equal, so every x works. Try an equation with one answer." : "Those sides can never be equal, so there is no answer. Try another equation." };
   return {
     startText: tidyStart(text),
+    ...(r.renamed ? { renamed: r.renamed } : {}),
     hasBrackets: r.brackets,
     lines: [{ eq: r.eq, how: "start" }],
     solution,
@@ -111,7 +147,7 @@ export function startSolve(text: string): SolveState | { error: string } | null 
   };
 }
 
-const tidyStart = (t: string) => speechToMath(t).replace(/^solve(?: with me)?\s*/, "").replace(/\s+/g, " ").trim();
+const tidyStart = (t: string) => problemText(t).m.replace(/\s+/g, " ").trim();
 export const current = (s: SolveState) => s.lines[s.lines.length - 1].eq;
 
 /** x = v (either way round). */
@@ -165,9 +201,31 @@ const termPoly = (s: string): Poly | null => {
 };
 
 /** Understands a step. Returns null when the words aren't a step. */
+// Steps said in Hindi or Gujarati (script or Roman letters), turned into the English
+// phrase before number words are read: "5 घटाओ", "dono taraf se 5 ghatao",
+// "2 से भाग दो", "બંને બાજુથી 5 બાદ કરો", "2 વડે ભાગો".
+const BOTH_IN = String.raw`(?:दोनों (?:तरफ|ओर|पक्षों|साइड) (?:से|में)|dono (?:taraf|or|side) (?:se|me|mein)|બંને બાજુ(?:થી|એ|માંથી|માં)?|banne baju(?:thi|e)?)`;
+const INDIC_STEPS: [RegExp, string][] = [
+  [/^(.+?) (?:को |ko |ને |ne )?(?:घटाओ|घटा दो|घटाइए|घटाएं|ghatao|ghata do|ghatayein|બાદ કરો|બાદ કર|ઓછા કરો|baad karo|bad karo|ocha karo)$/, "subtract $1 from both sides"],
+  [/^(.+?) (?:को |ko |ને |ne )?(?:जोड़ो|जोडो|जोड़ दो|जोड दो|जोड़िए|मिलाओ|jodo|jod do|milao|ઉમેરો|ઉમેર|umero|umer)$/, "add $1 to both sides"],
+  [/^(.+?) (?:से |se |વડે |થી |vade |thi )(?:भाग दो|भाग करो|भाग|bhag do|bhaag do|bhag karo|divide karo|ભાગો|ભાગાકાર કરો|bhago)$/, "divide both sides by $1"],
+  [/^(.+?) (?:से |se |વડે |થી |vade |thi )(?:गुणा करो|गुणा|guna karo|gunaa karo|multiply karo|ગુણો|ગુણાકાર કરો|guno)$/, "multiply both sides by $1"],
+  [/^(?:कोष्ठक खोलो|ब्रैकेट खोलो|bracket kholo|koshthak kholo|કૌંસ ખોલો|kauns kholo)$/, "open the brackets"],
+  [/^(?:संकेत|मदद|sanket|madad|સંકેત|મદદ|madad karo)$/, "hint"],
+];
+function fromIndic(c: string): string {
+  let t = c
+    .replace(/\b(?:बराबर|barabar|બરાબર|braabar)\b|(?:^|\s)(?:बराबर|બરાબર)(?=\s|$)/g, " equals ")
+    .replace(/\s(?:है|छे|che|hai)$/, "")
+    .replace(/\s+/g, " ")
+    .trim();
+  t = t.replace(new RegExp(`^${BOTH_IN} `), "").replace(new RegExp(` ${BOTH_IN}$`), "");
+  for (const [re, en] of INDIC_STEPS) if (re.test(t)) return t.replace(re, en);
+  return t;
+}
+
 export function parseStep(raw: string): StepInput | null {
-  const c = raw
-    .toLowerCase()
+  const c = fromIndic(raw.toLowerCase().replace(/\s+/g, " ").trim())
     // A full stop ends a sentence, but a decimal point ("x = 6.5") must stay.
     .replace(/[?!,]|\.(?!\d)|(?<!\d)\./g, " ")
     .replace(/\s+/g, " ")
@@ -185,12 +243,20 @@ export function parseStep(raw: string): StepInput | null {
     .replace(/\b(?:minus|negative) (\d)/g, "-$1")
     .replace(/\b(\d+) (?=x\b)/g, "$1")
     .replace(/\b(?:ex|eks)\b/g, "x")
-    .replace(/\bthe (?=\d|x|-)/g, "");
+    .replace(/\bthe (?=\d|x|-)/g, "")
+    // the reason repeated from a hint: "multiply both sides by 2 to clear the fractions"
+    .replace(/ (?:to|so as to|in order to) (?:clear|get rid of|remove|cancel)(?: all)?(?: the)? (?:fractions?|decimals?|denominators?|bottoms?)$/, "");
   const TERM = String.raw`(-?\d+(?:\.\d+)?(?:/\d+)?x?|x)`;
   const BOTH = String.raw`(?: (?:from|to|on|with|for) (?:both|each) sides?| both sides?| on both sides| from each side)?`;
   let m: RegExpMatchArray | null;
   if ((m = t.match(new RegExp(`^(?:subtract|take away|minus|remove|take off|take)(?: off)? ${TERM}${BOTH}$`)))) return op("sub", m[1]);
   if ((m = t.match(new RegExp(`^(?:add|plus|put)(?: on)? ${TERM}${BOTH}$`)))) return op("add", m[1]);
+  // "minus 5 from both sides" (read as -5), "+5 on both sides"
+  const BOTH_REQ = String.raw`(?: (?:from|to|on|with|for) (?:both|each) sides?| both sides?| on both sides| from each side)`;
+  if ((m = t.match(new RegExp(`^- ?(\\d+(?:\\.\\d+)?(?:/\\d+)?x?|x)${BOTH_REQ}$`)))) return op("sub", m[1]);
+  if ((m = t.match(new RegExp(`^\\+ ?(\\d+(?:\\.\\d+)?(?:/\\d+)?x?|x)${BOTH_REQ}$`)))) return op("add", m[1]);
+  if (/^(?:halve|half)(?: both sides| each side| everything)?$/.test(t)) return op("div", "2");
+  if (/^double(?: both sides| each side| everything)?$/.test(t)) return op("mul", "2");
   if ((m = t.match(new RegExp(`^(?:divide|divide both sides|divide each side|divide everything|share)(?: both sides| each side)? by ${TERM}$`)))) return op("div", m[1]);
   if ((m = t.match(new RegExp(`^(?:multiply|multiply both sides|multiply each side|multiply everything|times)(?: both sides| each side)?(?: by)? ${TERM}$`)))) return op("mul", m[1]);
   if ((m = t.match(new RegExp(`^(?:move|take|bring|shift|transpose|send|carry)(?: the)? (?:plus |\\+ ?)?${TERM}(?: (?:to|across|over|on)(?: to)?(?: the)?(?: other side| right(?: side)?| left(?: side)?| right hand side| left hand side| rhs| lhs)?| across| over)?$`)))) {
@@ -200,7 +266,8 @@ export function parseStep(raw: string): StepInput | null {
   // A new line of working: "2 x equals 8", "x = 4", "so x is 4".
   const line = readEquation(c.replace(/^(?:so|then|now|that gives|which gives|i get|i got|we get|answer is|the answer is|it is|it's)\s+/, ""));
   if (line && !("error" in line)) return { kind: "line", eq: line.eq };
-  if ((m = t.match(/^(?:the answer is|answer|it is|x is|so x is) (-?\d+(?:\.\d+)?(?:\/\d+)?)$/))) {
+  // "the answer is 4", or just "4" when asked for x
+  if ((m = t.match(/^(?:(?:the answer is|answer|it is|x is|so x is) )?(-?\d+(?:\.\d+)?(?:\/\d+)?)$/))) {
     const p = termPoly(m[1]);
     if (p) return { kind: "line", eq: { left: [ZERO, ONE], right: p } };
   }
@@ -247,7 +314,12 @@ export function nextStep(s: SolveState): [string, string] {
   if (s.hasBrackets && s.lines.length === 1)
     return ["What happens to the number in front of the bracket?", "Open the brackets first: multiply every term inside by the number outside. Say open the brackets."];
   const L = lcmDen(e);
-  if (L > 1) return ["There are fractions. What number would clear all the bottoms?", `Multiply both sides by ${L} to clear the fractions.`];
+  if (L > 1) {
+    // Typed as decimals (1.2x = 3.6): clear them with 10 or 100, as in school.
+    const ten = /\d\.\d/.test(s.startText) ? [10, 100, 1000].find((p) => p % L === 0) : undefined;
+    if (ten) return ["There are decimals. What could you multiply by to get whole numbers?", `Multiply both sides by ${ten} to clear the decimals.`];
+    return ["There are fractions. What number would clear all the bottoms?", `Multiply both sides by ${L} to clear the fractions.`];
+  }
   const a = coef(e.left, 1);
   const b = coef(e.left, 0);
   const c = coef(e.right, 1);
@@ -568,22 +640,14 @@ export function problemFor(n: number): string {
   return SOLVE_PROBLEMS[((n % SOLVE_PROBLEMS.length) + SOLVE_PROBLEMS.length) % SOLVE_PROBLEMS.length].text;
 }
 
-export const sayProblem = (s: SolveState) => {
-  const e = s.lines[0].eq;
-  if (!s.hasBrackets) return sayLine(e);
-  // keep the brackets in the spoken start: "3 bracket x minus 2 close bracket equals 12"
-  return s.startText
-    .replace(/(\d)\(/g, "$1 bracket ")
-    .replace(/\(/g, "bracket ")
-    .replace(/\)/g, " close bracket")
-    .replace(/\s*=\s*/g, " equals ")
-    .replace(/\s*\+\s*/g, " plus ")
-    .replace(/\s+-\s*|^-/g, " minus ")
-    .replace(/(\d)x/g, "$1 x")
-    .replace(/\s*\/\s*/g, " over ")
-    .replace(/\s+/g, " ")
-    .trim();
-};
+/** Said once at the start when the student's letter was renamed: "2y + 3 = 7". */
+export const renameNote = (s: SolveState) =>
+  s.renamed ? `You used ${s.renamed}. I'll call it x while we work, so the x we find is your ${s.renamed}. ` : "";
+
+export const sayProblem = (s: SolveState) =>
+  // In the student's own order ("5 minus 2 x equals 1", not "minus 2 x plus 5"),
+  // keeping any brackets.
+  (!/[a-wyz]/.test(s.startText) && sayMath(s.startText)) || sayLine(s.lines[0].eq);
 
 export { SOLVE_HELP } from "./solveExamples";
 

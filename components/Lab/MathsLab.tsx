@@ -364,7 +364,7 @@ export function MathsLab() {
     setSolveSt(s);
     st.current = { ...st.current, solveSt: s };
     quiet();
-    say(`Let's solve ${m.sayProblem(s)}. What's your first step? Say what you do to both sides, or the new line. Say hint if you're stuck.`);
+    say(`Let's solve ${m.sayProblem(s)}. ${m.renameNote(s)}What's your first step? Say what you do to both sides, or the new line. Say hint if you're stuck.`);
     setTimeout(() => inputRef.current?.focus(), 0);
     return true;
   };
