@@ -165,8 +165,11 @@ minutes in total:
 | Lesson | Why |
 | --- | --- |
 | `math-linear-two-variables` | Class 9. Used in the demo, has Audio Graphs and Solve with me, and is fully in Gujarati |
-| `math-linear-equations` | Class 8. The equation-solving that Moment 2 is built on |
-| `math-percentages` | Class 8. The first lesson most students open |
+| `math-linear-equations` | Class 8. The equation-solving that Moment 2 is built on; fully in Gujarati |
+| `math-percentages` | Class 8. The first lesson most students open; fully in Gujarati |
+
+All three are fully in Gujarati, so a Gujarati-medium maths teacher can check the maths and the Gujarati in one
+sitting (switch with *ગુજરાતીમાં સમજાવો* in the lesson).
 
 1. Print a review sheet for each lesson (it has every line, question and answer):
    ```

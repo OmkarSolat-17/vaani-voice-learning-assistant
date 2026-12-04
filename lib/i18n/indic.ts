@@ -54,6 +54,8 @@ const SPECIAL: Record<string, string> = {
   "आधा": "1/2", "आधी": "1/2", "અડધું": "1/2", "અડધો": "1/2",
   [normIndic("डेढ़")]: "1.5", "દોઢ": "1.5",
   [normIndic("ढाई")]: "2.5", "અઢી": "2.5",
+  // quarter and three quarters, as the percentages lesson teaches them
+  "પા": "1/4", "पाव": "1/4", "પોણું": "3/4", "પોણો": "3/4", "पौना": "3/4", "पौन": "3/4",
 };
 const POINT = new Set(["दशमलव", "દશાંશ", "पॉइंट", "पोइंट"]);
 
@@ -71,7 +73,8 @@ export function indicNumbersToDigits(text: string): string {
       i++;
       continue;
     }
-    const native = w in UNIT_WORDS || w in SPECIAL || ((HUNDRED.has(w) || w in SCALE_WORDS) && out.length === 0);
+    // "सौ" or "હજાર" on its own is a number at the start, or after a word ("દર સો માંથી 40").
+    const native = w in UNIT_WORDS || w in SPECIAL || ((HUNDRED.has(w) || w in SCALE_WORDS) && !/^\d/.test(out.at(-1) ?? ""));
     const digitsThenScale = /^\d+(?:\.\d+)?$/.test(w) && (HUNDRED.has(t[i + 1] ?? "") || (t[i + 1] ?? "") in SCALE_WORDS);
     if (!native && !digitsThenScale) {
       out.push(w);
@@ -114,7 +117,15 @@ const PHRASES: [RegExp, string][] = [
   // "100 में से 40" = 40 out of 100 (order is reversed in Hindi and Gujarati)
   [/(\d+(?:\.\d+)?)\s*(?:में से|मे से)\s*(\d+(?:\.\d+)?)/g, "$2 out of $1"],
   [/(\d+(?:\.\d+)?)\s*માંથી\s*(\d+(?:\.\d+)?)/g, "$2 out of $1"],
-  [/(\d+)\s*(?:बटा|बटे|ભાગ્યા)\s*(\d+)/g, "$1/$2"],
+  [/(\d+)\s*(?:बटा|बटे|ભાગ્યા|બટા|બટે|બટ્ટા)\s*(\d+)/g, "$1/$2"],
+  // "ત્રણ ચતુર્થાંશ" = 3/4, "एक चौथाई" = 1/4, "एक तिहाई" = 1/3
+  [/(\d+)\s*(?:ચતુર્થાંશ|चौथाई|चतुर्थांश)/g, "$1/4"],
+  [/(\d+)\s*(?:તૃતીયાંશ|तिहाई|तृतीयांश)/g, "$1/3"],
+  // "100 માંથી" with nothing after, "દર 100 એ", "हर 100 में": out of / per hundred
+  [/(?:^|\s)(?:દર|हर|प्रति)\s*100\s*(?:એ|પર|માં|માંથી|में|पर|में से)?(?=\s|$)/g, " per hundred "],
+  [/(?:^|\s)100\s*(?:માંથી|में से|मे से)(?=\s*$)/g, " out of 100 "],
+  // an answer that starts "ઓછા 3" or "ऋण 3" is minus 3
+  [/^\s*(?:ઓછા|ऋण|ઋણ)\s+(?=\d)/, " minus "],
   [/(\d+)\s*(?:अनुपात|ઇઝ ટુ|का अनुपात)\s*(\d+)/g, "$1:$2"],
   [/(?:प्रतिशत|परसेंट|फीसदी|ટકા|પ્રતિશત|પરસેન્ટ)/g, " percent "],
   [/(?:रुपये|रुपए|रुपया|रुपयों|રૂપિયા|રૂપિયો)/g, " rupees "],
@@ -129,7 +140,8 @@ const PHRASES: [RegExp, string][] = [
 /** Full input normalisation for grading: digits, number words, phrases. */
 export function indicToLatin(text: string): string {
   if (!/[\u0900-\u097F\u0A80-\u0AFF]/.test(text)) return text;
-  let s = indicNumbersToDigits(text);
+  // "સોમાંથી", "સોએ": split the hundred off so it is read as a number.
+  let s = indicNumbersToDigits(text.replace(/સો(માંથી|એ|માં)(?=\s|$)/g, "સો $1"));
   for (const [re, to] of PHRASES) s = s.replace(re, to);
   return s.replace(/\s+/g, " ").trim();
 }

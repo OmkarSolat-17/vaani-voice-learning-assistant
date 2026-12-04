@@ -93,7 +93,7 @@ get a weekly report in their own language.
 1. Sessions with 3 to 5 blind students at a school for the visually impaired. Fix what
    breaks, and publish what we changed.
 2. A maths teacher reviews the lessons, and native speakers review the Hindi and Gujarati.
-3. Every lesson fully in Hindi and Gujarati (one is done), and more Class 9 and 10
+3. Every lesson fully in Hindi and Gujarati (three are done in Gujarati, one in Hindi), and more Class 9 and 10
    chapters (statistics next).
 4. Science and AI on the keypad-phone line.
 

@@ -41,11 +41,20 @@ describe("recap and common mistakes step", () => {
   });
 
   it("in Gujarati, the recap uses the Gujarati 'simpler' lines and says the mistakes are in English", () => {
-    const gu = getTranslation("math-percentages", "gu-IN")!;
+    // A Gujarati file without mistake fixes (percentages now has them, so remove them here).
+    const gu = structuredClone(getTranslation("math-percentages", "gu-IN")!);
+    delete gu.misconceptions;
     const t = reviewText(pct, gu);
     expect(t).toContain("પુનરાવર્તન");
     expect(t).toContain(gu.sections[pct.sections[0].id].simpler!.trim());
     expect(t).toContain("અંગ્રેજીમાં");
+  });
+
+  it("percentages, now whole in Gujarati, has its recap mistakes in Gujarati too", () => {
+    const gu = getTranslation("math-percentages", "gu-IN")!;
+    const t = reviewText(pct, gu);
+    expect(t).toContain(gu.misconceptions!["m-divide-by-ten"].remediation);
+    expect(t).not.toContain("અંગ્રેજીમાં");
   });
 
   it("uses translated mistake fixes when a translation has them", () => {

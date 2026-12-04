@@ -13,7 +13,7 @@ Respected Sir / Madam,
 We are students who have built **VaaNi**, a free, voice-first maths tutor for students in
 Classes 8 to 10 who are blind or have low vision. Students learn by listening and answer by
 voice, keyboard or screen reader. Every lesson can be explained in English, Hindi or
-Gujarati (one lesson so far is fully in Gujarati, with its questions and feedback), and it
+Gujarati (three lessons so far are fully in Gujarati, with their questions and feedback: Class 8 linear equations and percentages, and Class 9 linear equations in two variables), and it
 can work offline. It has passed automated accessibility checks, but **it has not yet been
 tried by blind students**, and its lessons still need a maths teacher's review.
 

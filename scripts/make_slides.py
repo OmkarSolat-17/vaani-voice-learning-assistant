@@ -297,7 +297,7 @@ s = new_slide(
     "Moment 3",
     "Her own language",
     "In Moment 3, Asha says ગુજરાતીમાં સમજાવો, explain in Gujarati. The same lesson continues in Gujarati. She says સરળ રીતે કહો, say it simply, and then ઉદાહરણ આપો, give an example. "
-    "Every lesson can be explained in Hindi and Gujarati, and one lesson can be done completely in either, with questions and feedback too. "
+    "Every lesson can be explained in Hindi and Gujarati, and three lessons can be done completely in Gujarati, with questions and feedback too. "
     "Answers are always graded against the English key. The Hindi and Gujarati are drafts waiting for a native speaker's review.",
 )
 lines = [

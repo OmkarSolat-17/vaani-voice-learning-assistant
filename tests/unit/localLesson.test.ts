@@ -128,3 +128,57 @@ describe("whole lesson in Hindi", () => {
     expect(say("lt-c-yaxis", "ऋण 6")).toBe(true);
   });
 });
+
+// ---- two more lessons fully in Gujarati (Phase 13) ---------------------------------------
+describe("Class 8 linear equations and percentages, fully in Gujarati", () => {
+  const ids = ["math-linear-equations", "math-percentages"];
+  it.each(ids)("%s covers every section, objective, question, mistake and worked example", (id) => {
+    const l = getLesson(id)!;
+    const t = getTranslation(id, "gu-IN")!;
+    expect(coverage(l, t).complete).toBe(true);
+    expect(translationProblems(l, t)).toEqual([]);
+    for (const s of l.sections) expect(t.sections[s.id].workedExample?.problem, s.id).toMatch(/[\u0A80-\u0AFF]/);
+    for (const q of [...l.checks, ...l.practice, ...l.quiz]) {
+      const lq = localQuestion(q, t);
+      expect(lq.prompt, q.id).toMatch(/[\u0A80-\u0AFF]/);
+      expect(lq.expected).toBe(q.expected);
+    }
+    expect(t.status).toBe("draft");
+    expect(t.note).toMatch(/native Gujarati speaker/);
+    expect(t.note).toMatch(/whole lesson can be followed in Gujarati/);
+  });
+  it("three lessons are now complete in Gujarati", () => {
+    const done = ["math-linear-two-variables", ...ids].filter((id) => coverage(getLesson(id)!, getTranslation(id, "gu-IN")!).complete);
+    expect(done).toHaveLength(3);
+  });
+  it.each([
+    ["math-percentages", "c-fraction-2", "પોણું"],
+    ["math-percentages", "c-fraction-2", "3 બટા 4"],
+    ["math-percentages", "c-fraction-2", "ત્રણ ચતુર્થાંશ"],
+    ["math-percentages", "q2", "પા"],
+    ["math-percentages", "q2", "એક ચતુર્થાંશ"],
+    ["math-percentages", "c-fraction", "1 બટા 2"],
+    ["math-percentages", "c-meaning", "સોમાંથી ચાલીસ"],
+    ["math-percentages", "c-meaning", "દર સો માંથી 40"],
+    ["math-percentages", "q1", "સોમાંથી"],
+    ["math-percentages", "q1", "દર સોએ"],
+    ["math-percentages", "p-discount", "150 રૂપિયા"],
+    ["math-linear-equations", "le-c-check", "હા"],
+    ["math-linear-equations", "le-q4", "ઓછા ત્રણ"],
+    ["math-linear-equations", "le-p-negative", "ઋણ 5"],
+    ["math-linear-equations", "le-c-consecutive", "બાર"],
+  ])("%s %s: the Gujarati answer %s is marked right", (id, qid, said) => {
+    const l = getLesson(id)!;
+    const q = [...l.checks, ...l.practice, ...l.quiz].find((x) => x.id === qid)!;
+    expect(evaluateAnswer(q, said, l.misconceptions).correct).toBe(true);
+  });
+  it("Hindi fraction words too, and a wrong answer stays wrong", () => {
+    expect(indicToLatin("एक चौथाई")).toBe("1/4");
+    expect(indicToLatin("पौना")).toBe("3/4");
+    expect(indicToLatin("सौ में से चालीस")).toBe("40 out of 100");
+    const l = getLesson("math-percentages")!;
+    const q = l.quiz.find((x) => x.id === "q2")!;
+    expect(evaluateAnswer(q, "પોણું", l.misconceptions).correct).toBe(false);
+    expect(evaluateAnswer(l.quiz.find((x) => x.id === "q6")!, "પચાસ", l.misconceptions).correct).toBe(false);
+  });
+});

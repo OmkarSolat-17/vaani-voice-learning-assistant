@@ -13,11 +13,11 @@ been tested with students yet.
 | Numbers spoken the Indian way: 150000 → "1 lakh 50 thousand"; "read 1,50,000"; "5 million in lakh" | ✅ | ✅ | `lib/lab/calculator.ts` |
 | Lesson commands, in Hinglish and native script: *aage*, *phir se bolo*, *samajh nahi aaya*, *udaharan do*, *sanket do*, *main kahan hoon*; *aagal*, *pharithi*, *samjayu nahi* | ✅ | ✅ | `lib/i18n/commandPhrases.ts` |
 | Lesson explanations in the language (every section, simpler version and examples) | ✅ all 20 lessons | ✅ all 20 lessons | `content/lessons/*/hi/`, `content/lessons/*/gu/` |
-| **A whole lesson in the language**: worked examples, recap and common mistakes, every question, hints, explanations and feedback ("सही!", "બરાબર નથી.", "ફરી પ્રયત્ન કરો:"); answers in the language or in English | ✅ linear equations in two variables | ✅ linear equations in two variables | `lib/learning/localLesson.ts`; the lesson page offers it when the translation covers everything |
+| **A whole lesson in the language**: worked examples, recap and common mistakes, every question, hints, explanations and feedback ("सही!", "બરાબર નથી.", "ફરી પ્રયત્ન કરો:"); answers in the language or in English | ✅ linear equations in two variables | ✅ 3 lessons: linear equations in two variables (Class 9), linear equations and percentages (Class 8) | `lib/learning/localLesson.ts`; the lesson page offers it when the translation covers everything |
 | **Talk freely** in the language: "खुलकर बात करें", "baat karein", "વાત કરીએ" to start, "पाठ पर वापस", "પાઠ પર પાછા" to return to the exact step | ✅ (AI replies in Hindi) | ✅ (AI replies in Gujarati) | `lib/learning/talk.ts`; offline, the answer is the English lesson text and only the follow-up question is in the language |
 | Natural recorded voice for the home sample, Asha's demo and the whole demo lesson | ✅ when recorded | ✅ when recorded | [VOICE.md](VOICE.md); nothing is recorded until `npm run voice:record` is run |
 | Page commands: *percentage kholo*, प्रतिशत खोलो, ટકા ખોલો, मेरी प्रगति, गणित लैब | ✅ | ✅ | `lib/voice/pageCommands.ts` |
-| Answers in native script: सौ में से चालीस → 40 out of 100; तीन बटा चार → 3/4; ૧૫૦ રૂપિયા → 150 rupees; हाँ / ના for confirmations | ✅ (0–99 + सौ/हज़ार/लाख/करोड़) | ✅ (0–20, tens, common words) | `lib/i18n/indic.ts` |
+| Answers in native script: सौ में से चालीस → 40 out of 100; तीन बटा चार → 3/4; પોણું, 3 બટા 4, ત્રણ ચતુર્થાંશ → 3/4; પા, एक चौथाई → 1/4; સોમાંથી ચાલીસ → 40 out of 100; ઓછા ત્રણ → −3; ૧૫૦ રૂપિયા → 150 rupees; हाँ / ના for confirmations | ✅ (0–99 + सौ/हज़ार/लाख/करोड़) | ✅ (0–20, tens, common words) | `lib/i18n/indic.ts` |
 | Questions asked in Hindi or Gujarati go to the tutor, not the grader | ✅ | ✅ | `INDIC_QUESTION` |
 | "Hindi mein samjhao" / "Gujarati ma samjavo" / "English mein": switch the explanation language mid-lesson | ✅ | ✅ | `lib/learning/explainLang.ts` |
 | Offline tutor answers Hindi/Gujarati questions (via the glossary) | ✅ (answer in English) | ✅ (answer in English) | `lib/tutor/offline.ts` |
@@ -34,8 +34,9 @@ Deliberate limits:
   against the English key (Hindi and Gujarati number words and maths words are turned
   into English first). Marking works the same way every time, and a translation mistake
   can never mark a right answer wrong.
-- **Only one lesson is translated whole so far** (linear equations in two variables, the
-  demo lesson), in both languages. Translating a whole lesson means its questions,
+- **Three lessons are translated whole in Gujarati so far**: linear equations in two
+  variables (the demo lesson, also whole in Hindi), and Class 8 linear equations and
+  percentages, the lessons a Gujarati-medium teacher is asked to review first. Translating a whole lesson means its questions,
   hints, misconception replies, worked examples and recap, which is about three times
   the text of the explanations.
 - **Romanised Hindi number words are not converted** (*do* = 2 is also the English
@@ -65,7 +66,8 @@ Please review, then change `status` to `"reviewed"` and `verified` to `true` in 
 
 1. `content/lessons/math/{hi,gu}/linear-two-variables.json` first: it is the whole lesson
    a Hindi- or Gujarati-medium student will do from start to end, and the one in the
-   demo. Are the questions and feedback natural for Class 9? Correct terms (रैखिक
+   demo. Then `content/lessons/math/gu/{linear-equations,percentages}.json`, also whole
+   lessons (ત્રાજવું, ક્રમિક સંખ્યાઓ, વળતર, પા and પોણું: natural for Class 8?). Are the questions and feedback natural for Class 9? Correct terms (रैखिक
    समीकरण, ढलान, अक्ष; સુરેખ સમીકરણ, ઢાળ, અક્ષ)?
 2. `content/lessons/math/hi/*.json`: natural school-level Hindi? Correct NCERT Hindi
    terms (भिन्न, अंश, हर, प्रतिशत, अनुपात, समानुपात, ऐकिक नियम, क्रय/विक्रय/अंकित मूल्य)?
